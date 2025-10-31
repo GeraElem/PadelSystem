@@ -1,0 +1,1224 @@
+﻿@{
+    var listaMonedas = BusinessLogic.ClasificadoresAdmin.GetList("Monedas Tipos");
+
+    var clasIdMonedaPesos = listaMonedas.FirstOrDefault(x => x.Clas_Desc == "PESOS").Clas_Id;
+
+    var listaProveedores = BusinessLogic.ProveedoresAdmin.GetList();
+}
+@if (ViewBag.Alta == true)
+{
+    <div class="row">
+        <div class="col-lg-12">
+            <button type="button" class="btn btn-info  btn-block" id="btnAgregarForm"><i class="fa fa-plus"></i> Agregar</button>
+        </div>
+    </div>
+}
+<div class="row">
+    <div class="col-lg-12">
+        <form class="form-horizontal rowAlt" role="form" id="formPrincipal" style="display: none;">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Proveedor</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="proveedor" name="proveedor">
+                                        <option></option>
+                                        @foreach (var item in listaProveedores)
+                                        {
+                                            <option value="@item.Prov_Id">
+                                                @item.Personas.Per_Ape
+                                            </option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Fecha</label>
+                                    <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fecha" name="fecha" value="@DateTime.Now.ToString("dd/MM/yyyy")" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Moneda</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="moneda" name="moneda">
+                                        <option></option>
+                                        @foreach (var item in listaMonedas)
+                                        {
+                                            <option value="@item.Clas_Id">
+                                                @item.Clas_Desc
+                                            </option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Cotización</label>
+                                    <input type="text" class="form-control input-sm" name="cotizacion" id="cotizacion" value="1" disabled/>
+                                    <label id="labelFechaUltimaCotizacion" style=" font-weight: bold; color: blue; font-size: smaller; display:none"></label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-1">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <button type="button" class="btn btn-success btn-rounded" id="btnAltaCotizacion" style="display: none">Alta Cotización</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Costo Proveedor</label>
+                                    <input type="text" class="form-control input-sm" name="importe" id="importe" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Flete %</label>
+                                    <input type="text" class="form-control input-sm" name="fletePorcentaje" id="fletePorcentaje" value="0"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Utilidad %</label>
+                                    <input type="text" class="form-control input-sm" name="utilidadPorcentaje" id="utilidadPorcentaje" value="0"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Precio Venta</label>
+                                    <input type="text" class="form-control input-sm" name="precioVentaTotalizador" id="precioVentaTotalizador" disabled/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Observación</label>
+                                    <textarea rows="2" class="form-control input-sm" name="observacion" id="observacion"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="pull-right btn-Cont">
+                                <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<!-- Grilla -->
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered border-bottom dataTable no-footer" id="dataTables-example" width="100%" style="cursor: pointer"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Alta Cotización -->
+<div class="modal fade" id="confirmAltaCotizacion" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Alta Cotización</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form class="form-horizontal rowAlt" role="form" id="formAltaCotizacion">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Fecha</label>
+                                    <input type="text" class="form-control input-sm bfh-phone datepicker2" id="fechaCotizacionAlta" disabled />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Cotización</label>
+                                    <input type="text" class="form-control input-sm" name="cotizacionAlta" id="cotizacionAlta" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary" id="btnConfirmarAltaCotizacion">Confirmar</button>
+                    <button type="button" class="btn btn-default" data-bs-dismiss="modal">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar-->
+<div class="modal fade" id="confirmEdit" style="display:none" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title"> Editar</h4>
+                <button class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">x</span>
+                </button>
+            </div>
+            <form id="formEdit" class="form-horizontal" method="post">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Proveedor</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="proveedorEdit" name="proveedorEdit">
+                                        <option></option>
+                                        @foreach (var item in listaProveedores)
+                                        {
+                                            <option value="@item.Prov_Id">
+                                                @item.Personas.Per_Ape
+                                            </option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Fecha</label>
+                                    <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaEdit" name="fechaEdit" value="@DateTime.Now.ToString("dd/MM/yyyy")" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Moneda</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="monedaEdit" name="monedaEdit">
+                                        <option></option>
+                                        @foreach (var item in listaMonedas)
+                                        {
+                                            <option value="@item.Clas_Id">
+                                                @item.Clas_Desc
+                                            </option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Cotización</label>
+                                    <input type="text" class="form-control input-sm" name="cotizacionEdit" id="cotizacionEdit" value="1" disabled />
+                                    <label id="labelFechaUltimaCotizacion" style=" font-weight: bold; color: blue; font-size: smaller; display:none"></label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-1">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <button type="button" class="btn btn-success btn-rounded" id="btnAltaCotizacionEdit" style="display: none">Alta Cotización</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Costo Proveedor</label>
+                                    <input type="text" class="form-control input-sm" name="importeEdit" id="importeEdit" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Flete %</label>
+                                    <input type="text" class="form-control input-sm" name="fletePorcentajeEdit" id="fletePorcentajeEdit" value="0" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Utilidad %</label>
+                                    <input type="text" class="form-control input-sm" name="utilidadPorcentajeEdit" id="utilidadPorcentajeEdit" value="0" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Precio Venta</label>
+                                    <input type="text" class="form-control input-sm" name="precioVentaTotalizadorEdit" id="precioVentaTotalizadorEdit" disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Observación</label>
+                                    <textarea rows="2" class="form-control input-sm" name="observacionEdit" id="observacionEdit"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @* <div class="modal-footer">
+                    @if (ViewBag.Alta == true)
+                    {
+                        <div class="pull-left btn-Cont">
+                            <button type="button" class="btn btn-danger btn-rounded" id="btnPreDelete"><i class="glyphicon glyphicon-trash"></i> Eliminar</button>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-rounded" id="btnEditar"><i class="fa fa-check"></i> Confirmar</button>
+                    }
+                    <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                </div> *@
+                <div class="modal-footer d-flex justify-content-between">
+                    @if (ViewBag.Alta == true)
+                    {
+                        <!-- Izquierda -->
+                        <div>
+                            <button type="button" class="btn btn-danger btn-rounded" id="btnPreDelete">
+                                <i class="glyphicon glyphicon-trash"></i> Eliminar
+                            </button>
+                        </div>
+
+                        <!-- Derecha -->
+                        <div>
+                            <button type="submit" class="btn btn-primary btn-rounded" id="btnEditar">
+                                <i class="fa fa-check"></i> Confirmar
+                            </button>
+                            <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal">
+                                <i class="fa fa-times"></i> Cancelar
+                            </button>
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Solo Derecha -->
+                        <div class="ms-auto">
+                            <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal">
+                                <i class="fa fa-times"></i> Cancelar
+                            </button>
+                        </div>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Alta Cotización Edit -->
+<div class="modal fade" id="confirmAltaCotizacionEdit" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Alta Cotización</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form class="form-horizontal rowAlt" role="form" id="formAltaCotizacionEdit">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Fecha</label>
+                                    <input type="text" class="form-control input-sm bfh-phone datepicker2" id="fechaCotizacionAltaEdit" disabled />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Cotización</label>
+                                    <input type="text" class="form-control input-sm" name="cotizacionAltaEdit" id="cotizacionAltaEdit" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary" id="btnConfirmarAltaCotizacionEdit">Confirmar</button>
+                    <button type="button" class="btn btn-default" data-bs-dismiss="modal">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="confirmDelete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Eliminar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                ¿Confirma que desea eliminar?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="btnConfirmarDelete">Confirmar</button>
+                <button type="button" class="btn btn-default" data-bs-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var id = null;
+
+    $(function () {
+        function generarTabla() {
+            var oTable = $('#dataTables-example').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Costos',
+                    }
+                ],
+                "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("MaterialesPreciosGrilla")',
+                    "data": { materialId: $('#materialId').val() },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "proveedor",
+                        "title": 'Proveedor',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fecha",
+                        "title": 'Fecha',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "importe",
+                        "title": 'Costo Proveedor',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "cotizacion",
+                        "title": 'Cotización',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "flete",
+                        "title": 'Flete %',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "costoConFlete",
+                        "title": 'Costo con Flete',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "utilidad",
+                        "title": 'Utilidad %',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "precioVenta",
+                        "title": 'Precio Venta',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "observaciones",
+                        "title": 'Obs.',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if (data != '')
+                                algo += '<button type="button" class="btn btn-success btn-sm" title="' + data + '"><span class="fa fa-check"></span></button>';
+                            else
+                                algo += '<button type="button" class="btn btn-danger btn-sm" title=""><span class="fa fa-times"></span></button>';
+                            return algo;
+                        }
+                    },
+                ],
+                "fnInitComplete": function (oSettings) {
+                    var api = this.api();
+
+                    var datos = api.rows().data().toArray();
+
+                    $(oTable.fnGetNodes()).click(function () {
+                        $("#confirmEdit").modal('show');
+
+                        var iPos = oTable.fnGetPosition(this);
+                        var aData = oSettings.aoData[iPos]._aData;
+
+                        id = aData.id;
+                        $('#proveedorEdit').val(aData.proveedorId).trigger("change.select2");
+                        $('#monedaEdit').val(aData.monedaId).trigger("change.select2");
+                        $('#fechaEdit').val(aData.fecha);
+                        $('#cotizacionEdit').val(aData.cotizacion);
+                        $('#importeEdit').val(aData.importe);
+                        $('#fletePorcentajeEdit').val(aData.flete);
+                        $('#utilidadPorcentajeEdit').val(aData.utilidad);
+                        $('#observacionEdit').val(aData.observaciones);
+
+                        calcularPrecioVentaEdit();
+
+                        if (aData.puedeEliminar)
+                            $("#btnPreDelete").show();
+                        else
+                            $("#btnPreDelete").hide();
+
+                    });
+                },
+            });
+
+            $('#dataTables-example_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        // #region Agregar
+
+        $("#moneda").val(@clasIdMonedaPesos).trigger("change.select2");
+
+        $("#proveedor, #moneda").select2();
+
+        $('#proveedor').on("change", function () {
+            fv.revalidateField('proveedor');
+        });
+
+        $('#moneda').on("change", function () {
+            fv.revalidateField('moneda');
+            getCotizacionFechaExacta();
+        });
+
+        $('#fecha').on("change", function () {
+            fv.revalidateField('fecha');
+            getCotizacionFechaExacta();
+        });
+
+        $('#importe, #fletePorcentaje, #utilidadPorcentaje').on("keyup", function () {
+            calcularPrecioVenta();
+        });
+
+        debugger;
+        function calcularPrecioVenta(){
+            // Tomo el Importe - Costo Proveedor
+            let importe = $("#importe").val() != "" ? parseCurrency($("#importe").val()) : 0;
+
+            // Calculo el importe * cotización
+            let costoProveedor_Cotizacion = importe * parseCurrency($("#cotizacion").val())
+
+            // Tomo el Flete%
+            let fletePorcentajeValue = $("#fletePorcentaje").val() != "" ? parseCurrency($("#fletePorcentaje").val()) : 0;
+
+            let costoProveedor_Flete = 0;
+            if (fletePorcentajeValue != 0)
+                costoProveedor_Flete = costoProveedor_Cotizacion * fletePorcentajeValue / 100;
+
+            let utilidadPorcentajeValue = $("#utilidadPorcentaje").val() != "" ? parseCurrency($("#utilidadPorcentaje").val()) : 0;
+            let costoProveedor_Utilidad = 0;
+            if (utilidadPorcentajeValue != 0)
+                costoProveedor_Utilidad = costoProveedor_Cotizacion * utilidadPorcentajeValue / 100;
+
+
+            let total = costoProveedor_Flete + costoProveedor_Utilidad + costoProveedor_Cotizacion;
+
+            $("#precioVentaTotalizador").val(numeral(total).format('0,0.00'));
+        }
+
+        function getCotizacionFechaExacta(){
+            if ($("#moneda").val() != "" && $("#moneda").select2('data')[0]['text'].trim() != "PESOS" && $("#fecha").val() != ""){
+                $.ajax({
+                    url: '@Url.Action("GetDolarByFechaExactayMoneda", "DolaresCotizaciones")',
+                    data: {
+                        fecha: $("#fecha").val(),
+                        clasMonedaId: $("#moneda").val()
+                    },
+                    success: function (results) {
+                        if (results.success) {
+                            if (results.id == 0){
+                                mostrarNotificacionAdvertencia("No se encontró una cotización para la moneda y fecha seleccionada. Se buscará la ultima cotización cargada.");
+                                // $("#btnGuardar").hide();
+                                getUltimaCotizacionByMoneda();
+                            }else{
+                                $("#cotizacion").val(numeral(results.cotizacionAux).format('0.00'));
+                                calcularPrecioVenta();
+                                $("#labelFechaUltimaCotizacion").hide();
+                                $("#btnGuardar").show();
+                                $("#btnAltaCotizacion").hide();
+                            }
+                        } else {
+                            mostrarNotificacionError(results.msg);
+                            $("#labelFechaUltimaCotizacion").hide();
+                        }
+                    },
+                    type: "POST"
+                });
+            } else if ($("#moneda").select2('data')[0]['text'].trim() == "PESOS"){
+                $("#cotizacion").val("1");
+                calcularPrecioVenta();
+                $("#btnGuardar").show();
+            }
+        }
+
+        function getUltimaCotizacionByMoneda(){
+            $.ajax({
+                url: '@Url.Action("GetDolarByMoneda_UltimaFecha", "DolaresCotizaciones")',
+                data: {
+                    fecha: $("#fecha").val(),
+                    clasMonedaId: $("#moneda").val()
+                },
+                success: function (results) {
+                    if (results.success) {
+                        if (results.id == 0){
+                            mostrarNotificacionAdvertencia("No se encontró una cotización cargada para la moneda seleccionada.");
+                            $("#btnGuardar").hide();
+                            $("#labelFechaUltimaCotizacion").hide();
+
+                        }else{
+                            $("#cotizacion").val(numeral(results.cotizacionAux).format('0.00'));
+                            $("#labelFechaUltimaCotizacion").text("Fecha de Cotización: " + results.fecha);
+                            $("#labelFechaUltimaCotizacion").show();
+                            calcularPrecioVenta();
+                            $("#btnGuardar").show();
+                        }
+                        $("#btnAltaCotizacion").show();
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                        $("#labelFechaUltimaCotizacion").hide();
+                    }
+                },
+                type: "POST"
+            });
+        }
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    // proveedor: {
+                    //     validators: {
+                    //         notEmpty: {
+                    //             message: 'campo requerido'
+                    //         }
+                    //     }
+                    // },
+                    fecha: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "formato incorrecto"
+                            },
+                        }
+                    },
+                    moneda: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    importe: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo numeros',
+                            },
+                            greaterThan : {
+                                message: 'debe ser igual o mayor a 0',
+                                min: 0
+                            }
+                        }
+                    },
+                    fletePorcentaje: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo numeros',
+                            },
+                            greaterThan : {
+                                message: 'debe ser igual o mayor a 0',
+                                min: 0
+                            }
+                        }
+                    },
+                    utilidadPorcentaje: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo numeros',
+                            },
+                            greaterThan : {
+                                message: 'debe ser igual o mayor a 0',
+                                min: 0
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Mat_Id": $("#materialId").val(),
+                "Clas_Moneda_Id": $("#moneda").val(),
+                "MatPrec_Cotizacion": parseCurrency($("#cotizacion").val()),
+                "MatPrec_Fecha": $("#fecha").val(),
+                "MatPrec_Importe": parseCurrency($("#importe").val()),
+                "MatPrec_Flete": parseCurrency($("#fletePorcentaje").val()),
+                "MatPrec_Utilidad": parseCurrency($("#utilidadPorcentaje").val()),
+                "MatPrec_Manual": true,
+                "Prov_Id": $("#proveedor").val(),
+                "MatPrec_Obs": $("#observacion").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("MaterialesPrecios", "Proveedores")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        mostrarNotificacionExito("Registro creado exitosamente");
+
+                        $("#importe, #precioVentaTotalizador, #observacion").val("");
+                        $("#fletePorcentaje, #utilidadPorcentaje").val("0");
+                        $("#cotizacion").val("1");
+                        $("#fecha").val("@DateTime.Now.ToString("dd/MM/yyyy")");
+
+                        $("#proveedor").val(null).trigger("change.select2");
+                        $("#moneda").val(@clasIdMonedaPesos).trigger("change.select2");
+
+                        $('#tabCostos').removeClass('sinInfo text-azure');
+                        $('#tabCostos i').remove();
+
+                        fv.resetForm();
+
+                        generarTabla();
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+                }
+            });
+        });
+
+        // #endregion Agregar
+
+        // #region Alta Cotizacion
+
+        $('body').on('click', '#btnAltaCotizacion', function () {
+
+            $('#confirmAltaCotizacion').modal('show');
+
+            $("#fechaCotizacionAlta").val($("#fecha").val());
+        });
+
+        const fvAltaCotizacion = FormValidation.formValidation(
+            document.getElementById('formAltaCotizacion'),
+            {
+                fields: {
+                    cotizacionAlta: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo numeros',
+                                decimalSeparator: "."
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "DolCot_Fecha": $("#fecha").val(),
+                "DolCot_CotizacionCompra": parseCurrency($("#cotizacionAlta").val()),
+                "DolCot_Obs": "Creado desde Material - Costos",
+                "Clas_TipoMoneda_Id": $("#moneda").val(),
+                "DolCot_CotizacionVenta": 0,
+            };
+            $.ajax({
+                url: '@Url.Action("DolaresCotizaciones", "DolaresCotizaciones")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        mostrarNotificacionExito("Registro creado exitosamente");
+                        $("#cotizacion").val($("#cotizacionAlta").val());
+
+                        $("#cotizacionAlta").val("");
+                        $("#btnAltaCotizacion, #labelFechaUltimaCotizacion").hide();
+
+                        $('#confirmAltaCotizacion').modal('hide');
+
+                        fvAltaCotizacion.resetForm();
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+                }
+            });
+        });
+
+        // #endregion Alta Cotizacion
+
+        // #region Editar
+
+        $("#monedaEdit").val(@clasIdMonedaPesos).trigger("change.select2");
+
+        $("#proveedorEdit, #monedaEdit").select2();
+
+        $('#proveedorEdit').on("change", function () {
+            fvEdit.revalidateField('proveedorEdit');
+        });
+
+        $('#monedaEdit').on("change", function () {
+            fvEdit.revalidateField('monedaEdit');
+            getCotizacionFechaExactaEdit();
+        });
+
+        $('#fechaEdit').on("change", function () {
+            fvEdit.revalidateField('fechaEdit');
+            getCotizacionFechaExactaEdit();
+        });
+
+        $('#importeEdit, #fletePorcentajeEdit, #utilidadPorcentajeEdit').on("keyup", function () {
+            calcularPrecioVentaEdit();
+        });
+
+        debugger;
+        function calcularPrecioVentaEdit(){
+            // Tomo el Importe - Costo Proveedor
+            let importe = $("#importeEdit").val() != "" ? parseCurrency($("#importeEdit").val()) : 0;
+
+            // Calculo el importe * cotización
+            let costoProveedor_Cotizacion = importe * parseCurrency($("#cotizacionEdit").val())
+
+            // Tomo el Flete%
+            let fletePorcentajeValue = $("#fletePorcentajeEdit").val() != "" ? parseCurrency($("#fletePorcentajeEdit").val()) : 0;
+
+            let costoProveedor_Flete = 0;
+            if (fletePorcentajeValue != 0)
+                costoProveedor_Flete = costoProveedor_Cotizacion * fletePorcentajeValue / 100;
+
+            let utilidadPorcentajeValue = $("#utilidadPorcentajeEdit").val() != "" ? parseCurrency($("#utilidadPorcentajeEdit").val()) : 0;
+            let costoProveedor_Utilidad = 0;
+            if (utilidadPorcentajeValue != 0)
+                costoProveedor_Utilidad = costoProveedor_Cotizacion * utilidadPorcentajeValue / 100;
+
+
+            let total = costoProveedor_Flete + costoProveedor_Utilidad + costoProveedor_Cotizacion;
+
+            $("#precioVentaTotalizadorEdit").val(numeral(total).format('0,0.00'));
+        }
+
+        function getCotizacionFechaExactaEdit(){
+            if ($("#monedaEdit").val() != "" && $("#monedaEdit").select2('data')[0]['text'].trim() != "PESOS" && $("#fechaEdit").val() != ""){
+                $.ajax({
+                    url: '@Url.Action("GetDolarByFechaExactayMoneda", "DolaresCotizaciones")',
+                    data: {
+                        fecha: $("#fechaEdit").val(),
+                        clasMonedaId: $("#monedaEdit").val()
+                    },
+                    success: function (results) {
+                        if (results.success) {
+                            if (results.id == 0){
+                                mostrarNotificacionAdvertencia("No se encontró una cotización para la moneda y fecha seleccionada. Se buscará la ultima cotización cargada.");
+                                // $("#btnGuardar").hide();
+                                getUltimaCotizacionByMonedaEdit();
+                            }else{
+                                $("#cotizacionEdit").val(numeral(results.cotizacionAux).format('0.00'));
+                                calcularPrecioVenta();
+                                $("#labelFechaUltimaCotizacionEdit").hide();
+                                $("#btnEdit").show();
+                                $("#btnAltaCotizacionEdit").hide();
+                            }
+                        } else {
+                            mostrarNotificacionError(results.msg);
+                            $("#labelFechaUltimaCotizacionEdit").hide();
+                        }
+                    },
+                    type: "POST"
+                });
+            } else if ($("#monedaEdit").select2('data')[0]['text'].trim() == "PESOS"){
+                $("#cotizacionEdit").val("1");
+                calcularPrecioVentaEdit();
+                $("#btnEdit").show();
+            }
+        }
+
+        function getUltimaCotizacionByMonedaEdit(){
+            $.ajax({
+                url: '@Url.Action("GetDolarByMoneda_UltimaFecha", "DolaresCotizaciones")',
+                data: {
+                    fecha: $("#fechaEdit").val(),
+                    clasMonedaId: $("#monedaEdit").val()
+                },
+                success: function (results) {
+                    if (results.success) {
+                        if (results.id == 0){
+                            mostrarNotificacionAdvertencia("No se encontró una cotización cargada para la moneda seleccionada.");
+                            $("#btnEdit").hide();
+                            $("#labelFechaUltimaCotizacionEdit").hide();
+
+                        }else{
+                            $("#cotizacionEdit").val(numeral(results.cotizacionAux).format('0.00'));
+                            $("#labelFechaUltimaCotizacionEdit").text("Fecha de Cotización: " + results.fecha);
+                            $("#labelFechaUltimaCotizacionEdit").show();
+                            calcularPrecioVentaEdit();
+                            $("#btnEdit").show();
+                        }
+                        $("#btnAltaCotizacionEdit").show();
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                        $("#labelFechaUltimaCotizacionEdit").hide();
+                    }
+                },
+                type: "POST"
+            });
+        }
+
+        const fvEdit = FormValidation.formValidation(
+            document.getElementById('formEdit'),
+            {
+                fields: {
+                    fechaEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "formato incorrecto"
+                            },
+                        }
+                    },
+                    monedaEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    importeEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo numeros',
+                            },
+                            greaterThan : {
+                                message: 'debe ser igual o mayor a 0',
+                                min: 0
+                            }
+                        }
+                    },
+                    fletePorcentajeEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo numeros',
+                            },
+                            greaterThan : {
+                                message: 'debe ser igual o mayor a 0',
+                                min: 0
+                            }
+                        }
+                    },
+                    utilidadPorcentajeEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo numeros',
+                            },
+                            greaterThan : {
+                                message: 'debe ser igual o mayor a 0',
+                                min: 0
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "MatPrec_Id": id,
+                "Mat_Id": $("#materialId").val(),
+                "Clas_Moneda_Id": $("#monedaEdit").val(),
+                "MatPrec_Cotizacion": parseCurrency($("#cotizacionEdit").val()),
+                "MatPrec_Fecha": $("#fechaEdit").val(),
+                "MatPrec_Importe": parseCurrency($("#importeEdit").val()),
+                "MatPrec_Flete": parseCurrency($("#fletePorcentajeEdit").val()),
+                "MatPrec_Utilidad": parseCurrency($("#utilidadPorcentajeEdit").val()),
+                "MatPrec_Manual": true,
+                "Prov_Id": $("#proveedorEdit").val(),
+                "MatPrec_Obs": $("#observacionEdit").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("MaterialesPrecios", "Proveedores")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        mostrarNotificacionExito("Registro actualizado exitosamente");
+                        
+                        fvEdit.resetForm();
+                        $("#confirmEdit").modal('hide');
+
+                        generarTabla();
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+                }
+            });
+        });
+
+        // #endregion Editar
+
+        // #region Alta Cotizacion Edit
+
+        $('body').on('click', '#btnAltaCotizacionEdit', function () {
+
+            $('#confirmAltaCotizacionEdit').modal('show');
+
+            $("#fechaCotizacionAltaEdit").val($("#fechaEdit").val());
+        });
+
+        const fvAltaCotizacionEdit = FormValidation.formValidation(
+            document.getElementById('formAltaCotizacionEdit'),
+            {
+                fields: {
+                    cotizacionAltaEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo numeros',
+                                decimalSeparator: "."
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "DolCot_Fecha": $("#fechaEdit").val(),
+                "DolCot_CotizacionCompra": parseCurrency($("#cotizacionAltaEdit").val()),
+                "DolCot_Obs": "Creado desde Material - Costos",
+                "Clas_TipoMoneda_Id": $("#monedaEdit").val(),
+                "DolCot_CotizacionVenta": 0,
+            };
+            $.ajax({
+                url: '@Url.Action("DolaresCotizaciones", "DolaresCotizaciones")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        mostrarNotificacionExito("Registro creado exitosamente");
+                        $("#cotizacionEdit").val($("#cotizacionAltaEdit").val());
+
+                        $("#cotizacionAltaEdit").val("");
+                        $("#btnAltaCotizacionEdit, #labelFechaUltimaCotizacionEdit").hide();
+
+                        $('#confirmAltaCotizacionEdit').modal('hide');
+
+                        fvAltaCotizacionEdit.resetForm();
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+                }
+            });
+        });
+
+        // #endregion Alta Cotizacion Edit
+
+        // #region Eliminar
+
+        $('body').off('click', 'button#btnPreDelete').on('click', 'button#btnPreDelete', function () {
+            $("#confirmDelete").modal('show');
+        });
+
+        $('body').off('click', 'button#btnConfirmarDelete').on('click', 'button#btnConfirmarDelete', function () {
+                $.ajax({
+                    url: '@Url.Action("MaterialesPreciosDelete")',
+                    data: { id: id },
+                    success: function (results) {
+                        if (results.success) {
+                            new PNotify({
+                                title: 'Exito!',
+                                text: 'Dato eliminado exitosamente',
+                                type: 'success',
+                                hide: true,
+                                styling: 'bootstrap3',
+                                delay: 2000
+                            });
+                        } else {
+                            new PNotify({
+                                title: 'Error!',
+                                text: results.msg,
+                                type: 'danger',
+                                hide: false,
+                                styling: 'bootstrap3',
+                                animation: 'slide'
+                            });
+                        }
+                        id = null;
+                        $('#confirmDelete, #confirmEdit').modal('hide');
+                        generarTabla();
+                    },
+                    type: "POST"
+                });
+            });
+
+        // #endregion Eliminar
+
+        generarTabla();
+    });
+
+</script>

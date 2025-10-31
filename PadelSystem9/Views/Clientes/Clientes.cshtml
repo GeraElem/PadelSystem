@@ -1,0 +1,274 @@
+﻿@model DataAccess.Clientes
+@using System.Globalization
+@using System
+<form class="form-horizontal rowAlt" role="form" id="formPrincipal">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Fecha Alta <span class="marcaCampoObligatorio"> *</span></label>
+                            <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" id="fechaDesde" name="fechaDesde" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" />
+                        </div>
+                    </div>
+                </div>
+                @if (Model != null)
+                {
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label class="form-label">Fecha Baja </label>
+                                <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" id="fechaHasta" name="fechaHasta" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" />
+                            </div>
+                        </div>
+                    </div>
+                }
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Email <span class="marcaCampoObligatorio"> *</span></label>
+                            <input type="text" class="input-sm form-control" id="email" name="email" maxlength="50" @(Model != null ? "disabled" : "") />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Nombre Alternativo</label>
+                            <input type="text" class="input-sm form-control" id="nombreAlternativo" name="nombreAlternativo" />
+                        </div>
+                    </div>
+                </div>
+                @*<div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Condición IVA</label>
+                            <select class="form-control input-sm" style="width: 100%;" id="condicionIva" name="condicionIva">
+                                <option></option>
+                                @foreach (var item in BusinessLogic.AFIP_CondicionesIVAAdmin.GetList())
+                                {
+                                    <option value="@item.AFIP_CondIVA_Cod">@item.AFIP_CondIVA_Desc</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>*@
+                <div class="clearfix"></div>
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Observación</label>
+                            <textarea rows="2" style="width: 100% !important" class="form-control input-sm" id="observacion" name="observacion"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @if (ViewBag.Alta == true)
+            {
+                <div class="pull-right btn-Cont">
+                    <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                </div>
+            }
+        </div>
+    </div>
+</form>
+<script>
+    $(function () {
+        $('#fechaDesde').on("change", function () {
+            fv.revalidateField('fechaDesde');
+        });
+        $('#fechaHasta').on("change", function () {
+            fv.revalidateField('fechaHasta');
+            if ($("#fechaHasta").val() != "") {
+                $("#alertaRendiciones").show();
+            }
+            else {
+                $("#alertaRendiciones").hide();
+            }
+        });
+        getEmailPersona();
+        function getEmailPersona() {
+            $.ajax({
+                url: '@Url.Action("GetEmailActivo", "Personas")',
+                type: 'GET',
+                data: { id: $('#perId').val() },
+                dataType: 'json',
+                success: function(results) {
+                    if (results.success) {
+                        if (results.email != "") {
+                            $("#email").val(results.email);
+                            $("#email").prop("disabled", true);
+                        } else {
+                            $("#email").val("");
+                            $("#email").prop("disabled", false);
+                        }
+                    } else {
+                        new PNotify({
+                            title: 'Error',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        }
+
+        //$('#condicionIva').select2();
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    //condicionIva: {
+                    //    validators: {
+                    //        callback: {
+                    //            message: 'No puede seleccionar una condición diferente a CONSUMIDOR FINAL si la persona no tiene el C.U.I.T./C.U.I.L. cargado',
+                    //            callback: function (value, validator) {
+                    //                if ($('#persona').select2('data') != null && $('#condicionIva').select2('data') != null) {
+                    //                    if ($('#condicionIva').select2('data').text != 'Consumidor Final' && $('#persona').select2('data').cuit == false) {
+                    //                        return false;
+                    //                    } else {
+                    //                        return true;
+                    //                    }
+                    //                } else {
+                    //                    return true;
+                    //                }
+                    //            }
+                    //        }
+                    //    }
+                    //},
+                    fechaDesde: {
+                        validators: {
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "Formato incorrecto"
+                            },
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    fechaHasta: {
+                        validators: {
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "Formato incorrecto"
+                            }
+                        }
+                    },
+                    email: {
+                        validators: {
+                            emailAddress: {
+                                message: 'formato incorrecto'
+                            },
+                            stringLength: {
+                                max: 50,
+                                message: 'el email no puede superar los 50 caracteres'
+                            },
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                        }
+                    },
+                    nombreAlternativo: {
+                        validators: {
+                            stringLength: {
+                                max: 50,
+                                message: 'el nombre no puede superar los 50 caracteres'
+                            },
+                        }
+                    }
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                case 'fechaDesde':
+                                    return '.form-group';
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var model = {
+                "Cli_Id": $("#cliId").val(),
+                "Per_Id": $('#perId').val(),
+                "Cli_FechaDesde": $("#fechaDesde").val(),
+                "Cli_FechaHasta": $("#fechaHasta").val(),
+                "Cli_Obs": $("#observacion").val(),
+                "Cli_NombreAlternativo": $("#nombreAlternativo").val(),
+                //"AFIP_CondicionIVA_Id": $("#condicionIva").val(),
+            };
+
+            var sessionData = {
+                "model": model,
+                "email": $("#email").prop("disabled") ? "" : $("#email").val(),
+            };
+
+            $.ajax({
+                url: '@Url.Action("Clientes","Clientes")',
+                type: 'POST',
+                data: sessionData,
+                success: function(results) {
+                    if (results.success) {
+                        if ($('#cliId').val() > 0) {
+                            new PNotify({
+                                title: 'Éxito',
+                                text: "Datos actualizados exitosamente",
+                                type: 'success',
+                                hide: true,
+                                delay: 3000,
+                                styling: 'bootstrap3',
+                                animation: 'slide'
+                            });
+                            location.reload();
+
+                        } else {
+
+                            window.location.href = '@Url.Action("Index")/?id=' + results.msg;
+                        }
+                    } else {
+                        new PNotify({
+                            title: 'Error',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+    });
+</script>
+@if (Model != null)
+{
+<script>
+        $(function () {
+            $("#fechaDesde").val('@Model.Cli_FechaDesde.ToString("dd/MM/yyyy")');
+            if ("@Model.Cli_FechaHasta.ToString()" != "") {
+                $("#fechaHasta").val("@(Model.Cli_FechaHasta != null ? Model.Cli_FechaHasta.Value.ToString("dd/MM/yyyy") : "")");
+            };
+            $("#observacion").val('@Html.Raw(Model.Cli_Obs)');
+            //$("#condicionIva").val('@Model.AFIP_CondicionIVA_Id').trigger("change.select2");
+
+
+            $("#email").val('@Model.Personas.Per_MAIL');
+            $("#nombreAlternativo").val('@Html.Raw(Model.Cli_NombreAlternativo)');
+        });
+</script>
+}

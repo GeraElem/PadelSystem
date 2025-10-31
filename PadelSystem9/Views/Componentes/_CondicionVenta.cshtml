@@ -1,0 +1,94 @@
+﻿@model string
+<div class="col-md-2">
+    <div class="form-group">
+        <div class="col-lg-12">
+            <label>Condicion Venta</label>
+            <select class="input-sm form-control" id="condicionVenta@(Model)" name="condicionVenta@(Model)"></select>
+            @* <input type="text" class="form-control input-sm" id="condicionVenta@(Model)" name="condicionVenta@(Model)" /> *@
+        </div>
+    </div>
+</div>
+<script>
+
+    function cargarCondicionesVenta@(Model)(fvAux) {
+        $.ajax({
+            url: '@Url.Action("GetClasificador", "Clasificadores")',
+            data: {tabla:'Condiciones de Venta',q:''},
+            dataType: 'json',
+            type: 'GET',
+            success: function (data) {
+                $('#condicionVenta@(Model)').select2({
+                    data: data,
+                }).select2('val', null);
+
+
+
+                //Agrega el campo al validador
+                let nombreFormulario = $('#condicionVenta@(Model)').closest('form').attr('id');
+
+                fvAux.addField('condicionVenta@(Model)',{
+                    validators: {
+                        notEmpty: {
+                            message: 'campo requerido'
+                        },
+                    }
+                });
+                debugger;
+                // $('#'+nombreFormulario).bootstrapValidator('addField', 'condicionVenta@(Model)', {
+                //     validators: {
+                //         notEmpty: {
+                //             message: 'campo requerido'
+                //         },
+                //     }
+                // });
+
+                let tarjetaCuentaCorriente = data.results.find(x => x.text === "CUENTA CORRIENTE");
+                //Debe traer por defecto ya seleccionado: "CUENTA CORRIENTE" -- 1033
+                $('#condicionVenta@(Model)').select2('val', tarjetaCuentaCorriente);
+
+                $('#condicionVenta@(Model)').on('change', function () {
+                    //obtengo el id del formulario en el que esta el campo
+                    let nombreFormulario = $(this).closest('form').attr('id');
+                    // $('#'+nombreFormulario).data('bootstrapValidator')
+                    //     .updateStatus('condicionVenta@(Model)', 'NOT_VALIDATED', null)
+                    //     .validateField('condicionVenta@(Model)');
+                    fvAux.revalidateField('condicionVenta@(Model)');
+                });
+            }
+        });
+    }
+
+    function obtenerCondicionesSeleccionadas@(Model)() {
+        let listaCondicionesVentas=[]
+        let condicionesSeleccionadas = $('#condicionVenta@(Model)').val().split(',')
+        for (var i = 0; i < condicionesSeleccionadas.length; i++) {
+
+            let data = {
+                "Clas_CondicionVenta_Id": condicionesSeleccionadas[i],
+            };
+
+            listaCondicionesVentas.push(data)
+        }
+        return listaCondicionesVentas
+    }
+
+    function limpiarCondicionesVentas@(Model)() {
+       $('#condicionVenta@(Model)').select2('val', null)
+    }
+
+    $(function () {
+
+        // cargarCondicionesVenta@(Model)();
+
+        // $('#condicionVenta@(Model)').on('change', function () {
+        //     //obtengo el id del formulario en el que esta el campo
+        //     let nombreFormulario = $(this).closest('form').attr('id');
+        //     $('#'+nombreFormulario).data('bootstrapValidator')
+        //         .updateStatus('condicionVenta@(Model)', 'NOT_VALIDATED', null)
+        //         .validateField('condicionVenta@(Model)');
+        // });
+
+
+    });
+
+</script>

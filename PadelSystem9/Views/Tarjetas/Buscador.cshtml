@@ -1,0 +1,395 @@
+﻿@{
+    ViewBag.Title = "Tarjetas";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="page-header">
+    <h1 class="page-title">Tarjetas</h1>
+    @if (ViewBag.Alta == true)
+    {
+        <div>
+            <button type="button" class="btn btn-info btn-block" id="botonAgregar"><i class="fa fa-plus"></i>Agregar</button>
+        </div>
+    }
+</div>
+<div class="row cerrado" id="formAgregar" style="display:none">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <form class="form-horizontal rowAlt" role="form" id="formPrincipal">
+                    <div class="panel panel-default">
+                        <div class="panel-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <div class="col-lg-12">
+                                            <label class="form-label">Tarjeta</label>
+                                            <select class="form-control input-sm" style="width: 100%;" id="tarjeta" name="tarjeta">
+                                                @foreach (var item in BusinessLogic.ClasificadoresAdmin.GetList("Tarjetas - Nombres"))
+                                                {
+                                                    <option value="@item.Clas_Id">@item.Clas_Desc</option>
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <div class="col-lg-12">
+                                            <label style="display:block">Tipo</label>
+                                            <input type="checkbox" name="tipo" id="tipo" data-on-color="info" data-on-text="Debito" data-off-text="Credito" checked tabindex="">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <div class="col-lg-12">
+                                            <label class="form-label">Cuenta de Acreditación</label>
+                                            <select class="form-control input-sm" style="width: 100%;" id="cuenta" name="cuenta">
+                                                @foreach (var item in BusinessLogic.CuentasBancariasAdmin.GetList())
+                                                {
+                                                    <option value="@item.CueBan_Id">@(item.CueBan_Den + (item.Clas_Banco != null ? " - " + item.Clas_Banco.Clas_Desc : ""))</option>
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <div class="col-lg-12">
+                                            <label class="form-label">Fecha Desde</label>
+                                            <input type="text" class="input-sm form-control bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaDesde" name="fechaDesde" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <div class="col-lg-12">
+                                            <label class="form-label">Fecha Hasta</label>
+                                            <input type="text" class="input-sm form-control bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaHasta" name="fechaHasta" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <div class="col-lg-12">
+                                            <label class="form-label">Observación</label>
+                                            <textarea class="form-control input-sm" rows="1" id="observacion" name="observacion"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                                @if (ViewBag.Alta == true)
+                                {
+                                    <div class="pull-right btn-Cont">
+                                        <button type="submit" class="btn btn-success btn-rounded pull-right" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered border-bottom dataTable no-footer" title="Tarjetas" id="dataTables-example" style="cursor: pointer" width="100%"></table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script>
+    $(function() {
+        function generarTabla() {
+            var oTable = $('#dataTables-example').dataTable({
+                //"stateSave": true,
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Tarjetas',
+                    }
+                ],
+                "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("BuscadorGrilla")',
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                //"autoWidth": true,
+                "columns": [
+                {
+                    "data": "tarjeta",
+                    "title": 'Tarjeta',
+                    "render": function (data, type, full, meta) {
+                        return '<span id="tarjetaGrid">' +
+                            data +
+                            '</span><input type="hidden" id="hiddenTarjeta" value="' +
+                            full['tarjetaId'] +
+                            '"/>';
+                    }
+                },
+                {
+                    "data": "tipo",
+                    "title": 'Tipo',
+                    "render": function (data, type, full, meta) {
+                        return '<span id="tipoGrid">' + data + '</span>';
+                    }
+                },
+                //{
+                //    "data": "propia",
+                //    "title": 'Propia',
+                //    "render": function (data, type, full, meta) {
+                //        return '<span id="propiaGrid">' + data
+                //            + '</span><input type="hidden" id="hiddenTieneCobro" value="' + full['tieneCobro'] + '"/>'
+                //            + '</span><input type="hidden" id="hiddenTienePago" value="' + full['tienePago'] + '"/>';
+                //    }
+                //},
+                {
+                    "data": "cuentaBancaria",
+                    "title": 'Cta. Bancaria',
+                    "render": function (data, type, full, meta) {
+                        return '<span id="cuentaBancariaGrid">' +
+                            data +
+                            '</span><input type="hidden" id="hiddenCuentaBancaria" value="' +
+                            full['cuentaBancariaId'] +
+                            '"/>';
+                    }
+                },
+                {
+                    "data": "fechaDesde",
+                    "title": 'Fecha Desde',
+                    "render": function (data, type, full, meta) {
+                        return '<span>' + data + '</span>';
+                    }
+                },
+                {
+                    "data": "fechaHasta",
+                    "title": 'Fecha Hasta',
+                    "render": function (data, type, full, meta) {
+                        return '<span>' + data + '</span>';
+                    }
+                },
+                {
+                        "data": "observaciones",
+                        "title": 'Obs.',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if (data != '')
+                                algo += '<button type="button" class="btn btn-success btn-sm" title="' + data + '"><span class="fa fa-check"></span></button>';
+                            else
+                                algo += '<button type="button" class="btn btn-danger btn-sm" title=""><span class="fa fa-times"></span></button>';
+                            return algo;
+                        }
+                    },
+            ],
+            "fnInitComplete": function(oSettings) {
+                //On click in row, redirect to page Product of ID
+                $(oTable.fnGetNodes()).click(function() {
+                    var iPos = oTable.fnGetPosition(this);
+                    var aData = oSettings.aoData[iPos]._aData;
+                    //redirect
+                    document.location.href = "@Url.Action("Index")/?id=" + aData.id;
+                });
+                }
+        });
+        }
+
+        /*Agregar*/
+        $("#tarjeta").select2();
+        $("#cuenta").select2();
+
+        $("[name='tipo']").bootstrapSwitch('state',true,false);
+
+
+        $('#fechaDesde').on("change", function () {
+            fv.revalidateField('fechaHasta');
+            fv.revalidateField("fechaDesde");
+        });
+
+        $('#fechaHasta').on("change", function () {
+            fv.revalidateField('fechaHasta');
+        });
+
+
+        const fechaMayor = function () {
+            return {
+                validate: function (input) {
+
+                    if ($('#fechaHasta').val() == '')
+                        return { valid: true };
+
+                    var d1 = $('#fechaDesde').val();
+                    var d2 = $('#fechaHasta').val();
+                    d1 = d1.split('/');
+                    d2 = d2.split('/');
+                    d1 = new Date(d1.pop(), d1.pop() - 1, d1.pop());
+                    d2 = new Date(d2.pop(), d2.pop() - 1, d2.pop());
+                    return {
+                        valid: d2 >= d1,
+                    };
+                },
+            };
+        };
+
+        FormValidation.validators.dates = fechaMayor;
+
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    tarjeta: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    cuenta: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    fechaDesde: {
+                        validators: {
+                            date: {
+                                max : "@DateTime.Now",
+                                format: 'DD/MM/YYYY',
+                                message: "La fecha no puede ser posterior a la fecha actual"
+                            },
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                        }
+                    },
+                    fechaHasta: {
+                        validators: {
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "formato incorrecto"
+                            },
+                            dates: {
+                                message: "La fecha debe ser posterior a la fecha de alta"
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                case 'tarjeta':
+                                case 'tipo':
+                                case 'cuenta':
+                                case 'fechaDesde':
+                                case 'fechaHasta':
+                                    return '.form-group';
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+
+                "Clas_Tarjeta_Id": $("#tarjeta").val(),
+                "Tar_Debito": $('[name="tipo"]').bootstrapSwitch('state'),
+                "CueBan_Id": $("#cuenta").val(),
+                "Tar_FechaDesde": $("#fechaDesde").val(),
+                "Tar_FechaHasta": $("#fechaHasta").val(),
+                "Tar_Obs": $("#observacion").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Tarjetas")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        if ($('#cuentaId').val() > 0) {
+                            new PNotify({
+                                title: 'Exito!',
+                                text: 'Datos actualizados exitosamente',
+                                type: 'success',
+                                hide: true,
+                                styling: 'bootstrap3',
+                                delay: 3000
+                            });
+                        } else {
+                            window.location.href = '@Url.Action("Index")/?id=' + results.msg;
+                        }
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3'
+                        });
+                    }
+                }
+            });
+        });
+
+        $(document).ready(function () {
+            $('body').on('click', '#botonAgregar', function () {
+                if ($("#formAgregar").hasClass("cerrado")) {
+                    $("#formAgregar").show();
+                    $("#formAgregar").removeClass("cerrado");
+                }
+                else {
+                    $("#formAgregar").hide();
+                    $("#formAgregar").addClass("cerrado");
+                }
+
+            });
+        });
+
+        generarTabla();
+    });
+</script>

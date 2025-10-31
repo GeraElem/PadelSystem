@@ -1,0 +1,349 @@
+﻿@{
+    ViewBag.Title = "Unidades de Medidas";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="page-header">
+    <h1 class="page-title">Unidades de Medidas</h1>
+    @if (ViewBag.Alta == true)
+    {
+        <div>
+            <button type="button" class="btn btn-info btn-block" id="btnAgregarForm"><i class="fa fa-plus"></i>Agregar</button>
+        </div>
+    }
+</div>
+<form class="form-horizontal rowAlt" role="form" id="formPrincipal" style="display: none">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="panel panel-default">
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <div class="col-lg-12">
+                                        <label>Nombre</label>
+                                        <input type="text" class="form-control input-sm" name="nombre" id="nombre" maxlength="20" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-10">
+                                <div class="form-group">
+                                    <div class="col-lg-12">
+                                        <label>Descripción</label><span class="marcaCampoObligatorio"> *</span>
+                                        <input type="text" class="form-control input-sm" name="descripcion" id="descripcion" maxlength="500" />
+                                    </div>
+                                </div>
+                            </div>
+                                
+                        </div>
+                        <div class="row">
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <div class="col-lg-12">
+                                        <label style="display:block">Cantidad</label>
+                                        <input type="checkbox" name="cantidad" id="cantidad" data-on-color="info" data-on-text="SI" data-off-text="NO" checked tabindex="">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <div class="col-lg-12">
+                                        <label style="display:block">Largo</label>
+                                        <input type="checkbox" name="largo" id="largo" data-on-color="info" data-on-text="SI" data-off-text="NO" checked tabindex="">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <div class="col-lg-12">
+                                        <label style="display:block">Ancho</label>
+                                        <input type="checkbox" name="ancho" id="ancho" data-on-color="info" data-on-text="SI" data-off-text="NO" checked tabindex="">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <div class="col-lg-12">
+                                        <label style="display:block">Espesor</label>
+                                        <input type="checkbox" name="espesor" id="espesor" data-on-color="info" data-on-text="SI" data-off-text="NO" checked tabindex="">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <div class="col-lg-12">
+                                        <label style="display:block">Cantos</label>
+                                        <input type="checkbox" name="cantos" id="cantos" data-on-color="info" data-on-text="SI" data-off-text="NO" checked tabindex="">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <div class="col-lg-12">
+                                        <label class="form-label">Observación</label>
+                                        <textarea class="form-control input-sm" rows="1" id="observacion" name="observacion"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        @if (ViewBag.Alta == true)
+                        {
+                            <div class="pull-right btn-Cont">
+                                <button type="submit" class="btn btn-success btn-rounded pull-right" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</form>
+
+<!-- Grilla -->
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered border-bottom dataTable no-footer" title="Unidades de Medidas" id="dataTables-example" style="cursor: pointer" width="100%"></table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script>
+    $(function() {
+        function generarTabla() {
+            var oTable = $('#dataTables-example').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Unidades de Medidas',
+                    }
+                ],
+                "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("BuscadorGrilla")',
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "columns": [
+                    {
+                        "data": "nombre",
+                        "title": 'Nombre',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "descripcion",
+                        "title": 'Descripción',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "cantidad",
+                        "title": 'Cantidad',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "largo",
+                        "title": 'Largo',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "ancho",
+                        "title": 'Ancho',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "espesor",
+                        "title": 'Espesor',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "cantos",
+                        "title": 'Cantos',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "activo",
+                        "title": 'Act.',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "observaciones",
+                        "title": 'Obs.',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if (data != '')
+                                algo += '<button type="button" class="btn btn-success btn-sm" title="' + data + '"><span class="fa fa-check"></span></button>';
+                            else
+                                algo += '<button type="button" class="btn btn-danger btn-sm" title=""><span class="fa fa-times"></span></button>';
+                            return algo;
+                        }
+                    },
+                ],
+                "fnInitComplete": function(oSettings) {
+                    //On click in row, redirect to page Product of ID
+                    $(oTable.fnGetNodes()).click(function() {
+                        var iPos = oTable.fnGetPosition(this);
+                        var aData = oSettings.aoData[iPos]._aData;
+                        //redirect
+                        document.location.href = "@Url.Action("Index")/?id=" + aData.id;
+                    });
+                }
+            });
+        }
+
+        // #region Agregar
+
+        $("[name='cantidad'], [name='largo'], [name='ancho'], [name='espesor'], [name='cantos']").bootstrapSwitch('state', false, true);
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    nombre: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+
+            // Compruebo que por lo menos se haya seleccionado un switch en si
+            if (!$('[name="cantidad"]').bootstrapSwitch('state')
+                && !$('[name="largo"]').bootstrapSwitch('state')
+                && !$('[name="ancho"]').bootstrapSwitch('state')
+                && !$('[name="espesor"]').bootstrapSwitch('state')
+                && !$('[name="cantos"]').bootstrapSwitch('state')
+                ){
+                new PNotify({
+                    title: 'Atención!',
+                    text: "Debe seleccionar por lo menos un switch en SI",
+                    type: 'danger',
+                    hide: true,
+                    styling: 'bootstrap3',
+                    delay: 3000
+                });
+                return false;
+            }
+
+            var sessionData = {
+                "UnidMed_Nombre": $("#nombre").val(),
+                "UnidMed_Descripcion": $("#descripcion").val(),
+                "UnidMed_Cantidad": $('[name="cantidad"]').bootstrapSwitch('state'),
+                "UnidMed_Largo": $('[name="largo"]').bootstrapSwitch('state'),
+                "UnidMed_Ancho": $('[name="ancho"]').bootstrapSwitch('state'),
+                "UnidMed_Espesor": $('[name="espesor"]').bootstrapSwitch('state'),
+                "UnidMed_Cantos": $('[name="cantos"]').bootstrapSwitch('state'),
+                "UnidMed_Activo": true,
+                "UnidMed_Obs": $("#observacion").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("UnidadesMedidas")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        if ($('#cuentaId').val() > 0) {
+                            new PNotify({
+                                title: 'Exito!',
+                                text: 'Datos actualizados exitosamente',
+                                type: 'success',
+                                hide: true,
+                                styling: 'bootstrap3',
+                                delay: 3000
+                            });
+                        } else {
+                            window.location.href = '@Url.Action("Index")/?id=' + results.id;
+                        }
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3'
+                        });
+                    }
+                }
+            });
+        });
+
+        // #endregion Agregar
+
+        generarTabla();
+    });
+</script>

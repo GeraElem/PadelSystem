@@ -1,0 +1,214 @@
+﻿@model DataAccess.MaterialesMedidas
+@using System
+@using System.Text.Json
+@using System.Globalization
+
+<div class="row">
+    <div class="col-lg-12">
+        <form class="form-horizontal rowAlt" role="form" id="formPrincipal">
+            <input type="hidden" value="@(Model != null ? Model.MatMed_Id : 0)" name="materialMedidaId" id="materialMedidaId" />
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Largo</label>
+                                    <input type="text" class="form-control input-sm" name="largo" id="largo" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Ancho</label>
+                                    <input type="text" class="form-control input-sm" name="ancho" id="ancho" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Espesor</label>
+                                    <input type="text" class="form-control input-sm" name="espesor" id="espesor" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Observación</label>
+                                    <textarea rows="2" class="form-control input-sm" name="observacion" id="observacion"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="pull-right btn-Cont">
+                                <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    $(function () {
+        // #region Agregar
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    largo: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo numeros',
+                            },
+                            greaterThan : {
+                                message: 'debe ser igual o mayor a 0',
+                                min: 0
+                            }
+                        }
+                    },
+                    ancho: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo numeros',
+                            },
+                            greaterThan : {
+                                message: 'debe ser igual o mayor a 0',
+                                min: 0
+                            }
+                        }
+                    },
+                    espesor: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo numeros',
+                            },
+                            greaterThan : {
+                                message: 'debe ser igual o mayor a 0',
+                                min: 0
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Mat_Id": $("#materialId").val(),
+                "MatMed_Id": $("#materialMedidaId").val(),
+                "MatMed_Largo": parseCurrency($("#largo").val()),
+                "MatMed_Ancho": parseCurrency($("#ancho").val()),
+                "MatMed_Espesor": parseCurrency($("#espesor").val()),
+                "MatMed_Obs": $("#observacion").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("MaterialesMedidas")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Éxito',
+                            text: "Registro creado exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+
+                        $('#tabMedidas').removeClass('sinInfo text-azure');
+                        $('#tabMedidas i').remove();
+
+                        fv.resetForm();
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        function habilitarCampos(){
+            if ($("#largoFromUnidadMedida").val() == "True"){
+                $("#largo").prop("disabled", false);
+                fv.enableValidator("largo");
+            } else {
+                $("#largo").prop("disabled", true);
+                fv.disableValidator("largo");
+            }
+
+            if ($("#anchoFromUnidadMedida").val() == "True"){
+                $("#ancho").prop("disabled", false);
+                fv.enableValidator("ancho");
+            } else {
+                $("#ancho").prop("disabled", true);
+                fv.disableValidator("ancho");
+            }
+
+            if ($("#espesorFromUnidadMedida").val() == "True"){
+                $("#espesor").prop("disabled", false);
+                fv.enableValidator("espesor");
+            } else {
+                $("#espesor").prop("disabled", true);
+                fv.disableValidator("espesor");
+            }
+        }
+
+        habilitarCampos();
+
+        // #endregion Agregar
+    });
+
+</script>
+@if (Model != null)
+{
+    <script>
+        $(function () {
+            $("#largo").val(parseCurrency("@Model.MatMed_Largo.ToString("N", CultureInfo.CreateSpecificCulture("en-US"))"));
+            $("#ancho").val(parseCurrency("@Model.MatMed_Ancho.ToString("N", CultureInfo.CreateSpecificCulture("en-US"))"));
+            $("#espesor").val(parseCurrency("@Model.MatMed_Espesor.ToString("N", CultureInfo.CreateSpecificCulture("en-US"))"));
+
+            $("#observacion").val(@Html.Raw(JsonSerializer.Serialize(Model.MatMed_Obs ?? "")));
+        });
+    </script>
+}

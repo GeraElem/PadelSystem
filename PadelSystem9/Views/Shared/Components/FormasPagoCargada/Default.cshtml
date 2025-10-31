@@ -1,0 +1,2095 @@
+﻿@using BusinessLogic
+@{
+    var listaFormasPagos = BusinessLogic.ClasificadoresAdmin.GetList("Formas de Pago")
+                                            .Where(x => x.Clas_Abrev != "TER" && x.Clas_Abrev != "REI" && x.Clas_Abrev != "NC" && x.Clas_Abrev != "VOU");
+
+    var request = ViewContext.HttpContext.Request;
+    string urlSitio = $"{request.Scheme}://{request.Host}{request.Path}{request.QueryString}";
+}
+<style>
+    th span {
+        color: blue;
+    }
+
+    .pnotify-center {
+        right: calc(50% - 150px) !important;
+    }
+</style>
+<input type="hidden" id="hiddenTipoMonedaComprobante" value="PESOS" />
+<div class="modal fade" id="confirmFormaPago" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">
+                    <div class="row">
+                        <div class="col-md-12">
+                            Formas de Pago <span id="tipoNombre"></span>
+                        </div>
+                        <div class="col-md-8 text-center">
+                            <span id="totalSaldado" style="background-color: limegreen; display: none; padding: 5px; border-radius: 5px;">
+                                Total Saldado
+                            </span>
+                        </div>
+                        <div class="col-md-2">
+                        </div>
+                    </div>
+                </h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form class="form-horizontal" id="formEdit" method="post">
+                <div class="modal-body rowAlt">
+                    <div class="alert alert-info alert-dismissible" id="contadoSinMonedero" role="alert" style="display: none;">
+                        <strong>Atención:</strong> El usuario asignado no tiene monederos asignados en el tipo de moneda seleccionado.
+                    </div>
+                    <div class="alert alert-warning alert-dismissible" id="alertaProductosPuntosVentasSaldo" role="alert" style="display: none;">
+                        <strong>A continuación se muestran los Servicios que tienen Punto de Venta asignado y cuanto falta Facturar:</strong>
+                        <ul id="pAlertaProductosPuntosVentas"></ul>
+                    </div>
+                    @*<div class="alert alert-info alert-dismissible" id="tabInfo" role="alert" style="display: none;">
+                    <strong>Información:</strong> Se está cobrando un monto superior al del comprobante.
+                </div>*@
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Forma de Pago</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="formaPago" name="formaPago">
+                                        <option></option>
+                                        @foreach (var item in listaFormasPagos)
+                                        {
+                                            <option value="@item.Clas_Id">@item.Clas_Desc</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Fecha</label>
+                                    <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" id="formaPagoFecha" name="formaPagoFecha" data-format="dd/dd/dddd" value="@DateTime.Now.ToString("dd/MM/yyyy")" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Tipo de Moneda</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="tipoMoneda" name="tipoMoneda">
+                                        <option></option>
+                                        @foreach (var item in BusinessLogic.ClasificadoresAdmin.GetList("Monedas Tipos"))
+                                        {
+                                            if (item.Clas_Desc == "PESOS")
+                                            {
+                                                <option selected="selected" value="@item.Clas_Id">@item.Clas_Desc</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@item.Clas_Id">@item.Clas_Desc</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Cotización</label>
+                                    <input type="text" class="form-control input-sm numeros" id="formaPagoCotizacion" name="formaPagoCotizacion" autocomplete="off" value="1" disabled="disabled" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Importe</label>
+                                    <input type="text" class="form-control input-sm numeros" id="formaPagoImporte" name="formaPagoImporte" autocomplete="off" value="" />
+                                    @*<span id="spanAdvertenciaImporte" style="display:none; font-size: 13px;color: blue;"><i class="glyphicon glyphicon-exclamation-sign"></i><strong>El importe es superior al del comprobante</strong></span>*@
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label id="importeLabelMensaje">Importe en Pesos</label>
+                                    <label class="labelResult" id="labelImportePesos">0.00</label>
+                                </div>
+                            </div>
+                        </div>
+                        @*<div class="col-md-4" id="divCobrador" style="display: none;">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Cobrador</label>
+                                <select class="form-control input-sm" style="width: 100%;" id="empleado" name="empleado">
+                                    <option></option>
+                                    @foreach (var item in BusinessLogic.EmpleadosAdmin.GetListActivos())
+                                    {
+                                        <option value="@item.Emp_Id">@item.Personas.NombreCompleto</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>*@
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Observación</label>
+                                    <textarea class="form-control input-sm" maxlength="200" rows="1" id="formaPagoDesc" name="formaPagoDesc"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="divAdjuntarComprobante" class="row" style="display: none">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Adjuntar Comprobante</label>
+                                    <input id="input-id" type="file" class="file input-sm" name="adjunto" data-show-preview="false" onchange="encodeImageFileAsURL(this)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="divTransferencia" class="row" style="display: none;">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Cta. Bancaria de Destino</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="cuentaBancariaDestino" name="cuentaBancariaDestino">
+                                    </select>
+                                    @*<input type="text" class="input-sm form-control" id="cuentaBancariaDestino" name="cuentaBancariaDestino" />*@
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>N° Comprobante</label>
+                                    <input type="text" class="input-sm form-control" id="comprobante" name="comprobante" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row" id="divCheque" style="display: none;">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label style="display: block;">Cheque Nuevo</label>
+                                    <input type="checkbox" name="chequesSituacion" id="chequesSituacion" data-on-color="success" data-off-color="success" data-on-text="Si" data-off-text="No" checked>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6" id="divChequeLista" style="display: none;">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label style="display: block;">Cheques Disponibles</label>
+                                    <input type="text" class="form-control input-sm" id="cheque" name="cheque" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Banco</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="banco" name="banco">
+                                        <option></option>
+                                        @foreach (var item in ClasificadoresAdmin.GetList("Bancos"))
+                                        {
+                                            <option value="@item.Clas_Id" data-abrev="@item.Clas_Abrev">@item.Clas_Desc</option>
+                                        }
+                                    </select>
+                                    @*<input id="banco" name="banco" type="text" class="form-control input-sm" maxlength="50" />*@
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Número</label>
+                                    <input type="text" class="form-control input-sm datosCheque" id="numeroCheque" name="numeroCheque" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label style="display: block;">Diferido</label>
+                                    <input type="checkbox" name="diferido" id="diferido" data-on-color="success" data-off-color="success" data-on-text="Si" data-off-text="No" checked>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Fecha Emisión</label>
+                                    <input type="text" class="input-sm form-control bfh-phone datepicker2 datosCheque" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaEmision" name="fechaEmision" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Fecha Pago</label>
+                                    <input type="text" class="input-sm form-control bfh-phone datepicker2 datosCheque" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaPago" name="fechaPago" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-12">
+                                    <label>Detalle</label>
+                                    <input type="text" class="form-control input-sm datosCheque" id="detalle" name="detalle" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="divMovivimientoMonedero" class="row" style="display: none;">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Monedero</label>
+                                    <input type="text" class="form-control input-sm" id="monedero" name="monedero" />
+                                </div>
+                            </div>
+                        </div>
+                        @*<div class="col-md-9">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Movimiento de Monedero</label>
+                                <input type="text" class="form-control input-sm" id="monederoMovimiento" name="monederoMovimiento" />
+                            </div>
+                        </div>
+                    </div>*@
+                    </div>
+                    <div id="divTarjetas" class="row" style="display: none;">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Tarjetas</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="tarjetas" name="tarjetas">
+                                        <option></option>
+                                        @foreach (var item in BusinessLogic.TarjetasAdmin.GetListCobrosGastos(false).OrderBy(x => x.Clasificadores.Clas_Desc))
+                                        {
+                                            <option value="@item.Tar_Id">@(item.Clasificadores.Clas_Desc + " - " + (item.Tar_Debito ? "Débito" : "Crédito") + " - " +item.CuentasBancarias.CueBan_Den)</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-1">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>N° Tarjeta</label>
+                                    <input type="text" class="input-sm form-control" id="tarjetaComprobante" name="tarjetaComprobante" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Cuotas</label>
+                                    <div class="input-group">
+                                        <input type="text" class="input-sm form-control" id="tarjetaCuotas" name="tarjetaCuotas" />
+                                        <span class="input-group-btn">
+                                            <button type="button" class="btn btn-default btn-success" id="btnDetallesCuotas" title="Ver Detalles Cuotas" style="height: 30px;"><i style="margin-left: -4px" class="glyphicon glyphicon-list"></i></button>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-1">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label> </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-1">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Interés</label>
+                                    <label class="labelResult" id="labelTarjetaInteres">0.00</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-1">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Cupon</label>
+                                    <input type="text" class="input-sm form-control" id="tarjetaCupon" name="tarjetaCupon" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-1">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Lote</label>
+                                    <input type="text" class="input-sm form-control" id="tarjetaLote" name="tarjetaLote" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Importe + Interés</label>
+                                    <label class="labelResult" id="labelTarjetaImporteInteres">0.00</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="divCompensacion" class="row" style="display: none;">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Nota de Crédito a Compensar</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="notaCreditoCompensar" name="notaCreditoCompensar">
+                                    </select>
+                                    @*<input type="text" class="form-control input-sm" id="notaCreditoCompensar" name="notaCreditoCompensar" />*@
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (ViewBag.Formulario == "REMITO" || ViewBag.Formulario.Contains("FACTURA"))
+                    {
+                        <div class="pull-right btn-Cont">
+                            <button type="submit" class="btn btn-info btn-rounded" id="btnAgregar"><i class="fa fa-plus"></i> Agregar</button>
+                        </div>
+                    }
+                    <div class="clearfix"></div>
+                    <div class="row">
+                        <div id="avisoImporteFormaPago" class="alert alert-danger text-center" style="font-size: 18px;" role="alert" hidden><strong>El pago supera el saldo de la reserva, verificar o cargar vuelto.</strong></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="panel panel-default">
+                                <div class="panel-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-striped table-bordered table-hover" id="dataTables-formasPagos" style="min-width: 100%;">
+                                            <tfoot>
+                                                <tr>
+                                                    <th colspan="2" style="text-align: right;">
+                                                        <div>Monto a Cancelar: </div>
+                                                        <div>Interes: </div>
+                                                        <div>Total Cancelado: </div>
+                                                        <div>Total Facturado: </div>
+                                                        <div>Saldo Restante: </div>
+                                                    </th>
+                                                    @if (ViewBag.Moneda == "PESOS")
+                                                    {
+                                                        <th colspan="4">
+                                                            <span id="montoCancelar" style="display: block;">0.00</span>
+                                                            <span id="montoInteres" style="display: block;">0.00</span>
+                                                            <span id="montoCancelado" style="display: block;">0.00</span>
+                                                            <span id="montoFacturado" style="display: block;">0.00</span>
+                                                            <span id="montoSaldo" style="display: block;">0.00</span>
+                                                        </th>
+                                                    }
+                                                    else
+                                                    {
+                                                        <th colspan="2">
+                                                            <span id="montoCancelar" style="display: block;">0.00</span>
+                                                            <span id="montoInteres" style="display: block;">0.00</span>
+                                                            <span id="montoCancelado" style="display: block;">0.00</span>
+                                                            <span id="montoFacturado" style="display: block;">0.00</span>
+                                                            <span id="montoSaldo" style="display: block;">0.00</span>
+                                                        </th>
+                                                        <th colspan="2" style="text-align: right;">
+                                                            <div>Monto a Cancelar PESOS: </div>
+                                                            <div>Interes PESOS: </div>
+                                                            <div>Total Cancelado PESOS: </div>
+                                                            <div>Total Facturado PESOS: </div>
+                                                            <div>Saldo Restante PESOS: </div>
+                                                        </th>
+                                                        <th colspan="2">
+                                                            <span id="montoCancelarPesos" style="display: block;">0.00</span>
+                                                            <span id="montoInteresPesos" style="display: block;">0.00</span>
+                                                            <span id="montoCanceladoPesos" style="display: block;">0.00</span>
+                                                            <span id="montoFacturadoPesos" style="display: block;">0.00</span>
+                                                            <span id="montoSaldoPesos" style="display: block;">0.00</span>
+                                                        </th>
+                                                    }
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+                </div>
+                <div class="modal-footer">
+                    @if (ViewBag.Formulario == "REMITO")
+                    {
+                        <button type="button" class="btn btn-info btn-rounded" id="btnVerFacturas" data-toggle="modal" data-target="#confirmVerFacturas"><i class="fa fa-list-alt"></i>Ver Facturas</button>
+                        if (ViewBag.Importe != 0)
+                        {
+                            <button type="button" class="btn btn-success btn-rounded" id="btnFacturar"><i class="fa fa-list-alt"></i> Facturar</button>
+                        }
+                        <button type="button" class="btn btn-info btn-rounded pull-left" id="btnSenia"><span class="fa fa-file-pdf"></span> Generar Seña</button>
+                        <button type="button" class="btn btn-info btn-rounded pull-left" id="btnEnviarSenia"><span class="fa fa-envelope"></span> Enviar Comprobante Seña</button>
+                    }
+                    <button type="button" class="btn btn-default" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="confirmDelete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Eliminar </h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                ¿Quiere eliminar la Forma de Pago relacionada?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary delete"> Confirmar</button>
+                <button type="button" class="btn btn-default" data-bs-dismiss="modal"> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+@*@Html.Action("_Facturar")*@
+
+<!-- Modal Imagen Comprobante -->
+<div class="modal fade" id="confirmComprobante" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog" style="width: 90%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Comprobante </h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="row" style="padding-top: 20px;">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <div class="col-lg-12" style="border: solid 1px;">
+                                <img id="comprobanteImagen" src="" style="width: 100%" />
+                                <iframe id="comprobantePdf" src="" style="width: 100%; height: 500px;"></iframe>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal"> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Adjuntar Comprobante -->
+<div class="modal fade" id="confirmAdjuntoComprobante" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog" style="width: 90%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Agregar Comprobante </h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Adjuntar Comprobante</label>
+                                <input id="inputEdit-id" type="file" class="file input-sm" name="adjuntoEdit" data-show-preview="false" onchange="encodeImageFileAsURL(this)">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary confirmarAdjuntoComprobante"> Confirmar</button>
+                <button type="button" class="btn btn-default" data-bs-dismiss="modal"> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Adjuntar Comprobante desde VerFormasPago -->
+<div class="modal fade" id="confirmAdjuntoComprobanteDesdeVerFormasPago" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog" style="width: 90%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Agregar Comprobante </h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Adjuntar Comprobante</label>
+                                <input id="inputEditVFP-id" type="file" class="file input-sm" name="adjuntoEditVFP" data-show-preview="false" onchange="encodeImageFileAsURL(this)">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary confirmarAdjuntoComprobanteVFP"> Confirmar</button>
+                <button type="button" class="btn btn-default" data-bs-dismiss="modal"> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ver Detalle Cuotas-->
+<div class="modal fade" id="confirmDetalleCuotas" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog" style="width: 90%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="tituloConfirmDetallesCuotas"></h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="panel panel-default">
+                            <div class="panel-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-bordered table-hover" id="dataTables-detalleCuotas" style="min-width: 100%;">
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-bs-dismiss="modal"> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    var ventaId = 0;
+    var id = 0;
+    var facturaIdTemporal;
+    var montoCancelado = 0.00;
+    var montoEliminar = 0.00;
+    var imagebase64 = "";
+    var formaPagoId=0;
+    function encodeImageFileAsURL(element) {
+        var file = element.files[0];
+        var reader = new FileReader();
+        reader.onloadend = function () {
+            imagebase64 = reader.result;
+        }
+        reader.readAsDataURL(file);
+    }
+
+    //var prueba = false;
+    function generarTablaFormasPagos() {
+
+        $('#dataTables-formasPagos').dataTable({
+            "language": languageDatatablesOptions,
+            "destroy": true,
+            "iDisplayLength": 100,
+            "ajax": {
+                "type": "GET",
+                "url": '@Url.Action("_FormasPagoGrilla")',
+                "data": { id: (ventaId > 0 ? ventaId : $('#ventaId').val()) },
+                "dataType": 'json',
+                "dataSrc": function (data) {
+                    //debería convertirse en una función en el layout? => compruebaGrilla(nombretabla){}
+                    if (!data.success && typeof data.success !== 'undefined') {
+
+                        // Accede al tbody de la tabla
+                        var tbody = $('table#dataTables-formasPagos tbody');
+
+                        // Borra todo lo que tenga dentro
+                        tbody.empty();
+
+                        // Agrega el div de error
+                        tbody.append('<div class="alert alert-danger">' + data.msg + '</div>');
+                    } else {
+                        return data;
+                    }
+                }
+            },
+            "ordering": false,
+            "searching": false,
+            "paging": false,
+            "info": false,
+            "autoWidth": true,
+            "columns": [
+                {
+                    "data": "formaPago",
+                    "title": 'Forma de Pago',
+                    "render": function (data, type, full, meta) {
+                        return "<span id='formaPagoGrid'>" + data + "</span>";
+                    }
+                },
+                {
+                    "data": "fecha",
+                    "title": 'Fecha',
+                    "render": function(data, type, full, meta) {
+                        return "<span id='detalleGrid'>" + data + "</span>";
+                    }
+                },
+                {
+                    "data": "moneda",
+                    "title": 'Moneda',
+                    "render": function (data, type, full, meta) {
+                        return "<span id='monedaGrid'>" + data + "</span>";
+                    }
+                },
+                {
+                    "sClass": "textAlignRight",
+                    "data": "importe",
+                    "title": 'Importe',
+                    "render": function(data, type, full, meta) {
+                        return "<span class='numero' id='importeGrid'>" + data + "</span>" +
+                            "<input type='hidden' id='hiddenInteres' value='" + full['importeInteres']+"' />";
+                    }
+                },
+                {
+                    "sClass": "textAlignRight",
+                    "data": "cotizacion",
+                    "title": 'Cotización',
+                    "visible": ($('#labelMoneda').text() != "PESOS"),
+                    "render": function (data, type, full, meta) {
+                        return "<span class='numero' id='cotizacionGrid'>" + data + "</span>";
+                    }
+                },
+                {
+                    "sClass": "textAlignRight",
+                    "data": "importePesos",
+                    "title": 'Importe Pesos',
+                    "visible": ($('#labelMoneda').text() != "PESOS"),
+                    "render": function (data, type, full, meta) {
+                        return "<span class='numero' id='importePesosGrid'>" + data + "</span>";
+                    }
+                },
+                {
+                    "data": "detalle",
+                    "title": 'Detalle',
+                    "render": function(data, type, full, meta) {
+                        return "<span id='subtotalGrid'>" + data + "</span>";
+                    }
+                },
+                {
+                    "data": "cobrador",
+                    "title": 'Cobrador',
+                    "render": function(data, type, full, meta) {
+                        return "<span id='cobradorGrid'>" + data + "</span>";
+                    }
+                },
+                {
+                    "data": "desc",
+                    "width": '50px',
+                    "title": 'Obs.',
+                    "render": function (data, type, full, meta) {
+                        var algo = "";
+                        if (data != "" && data != null) {
+                            algo += '<a class="btn btn-success btn-sm" title="' + data + '"><span class="glyphicon glyphicon-ok"></span></a>';
+                        }
+                        else {
+                            algo += '<button type="button" class="btn btn-danger btn-sm" title=""><span class="glyphicon glyphicon-remove"></span></button>';
+                        }
+                        return algo;
+                    }
+                },
+                {
+                    "data": "adjuntoArchivo",
+                    "title": 'Adjunto',
+                    "width":'50px',
+                    "render": function (data, type, full, meta) {
+                        var algo = "";
+                        if (data != "" && data != null) {
+                            algo += '<a class="btn btn-success btn-sm comprobanteImagenGrilla" title="Ver Comprobante" id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#confirmComprobante"><span class="glyphicon glyphicon-download-alt"></span></a>';
+                        } else if (full['adjuntoNombre'] != "" && full['adjuntoNombre'] != null)
+                            algo += '<a class="btn btn-success btn-sm comprobanteImagenGrilla" title="Ver Comprobante" id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#confirmComprobante"><span class="glyphicon glyphicon-download-alt"></span></a>';
+                        else {
+                            algo += '<button type="button" class="btn btn-danger btn-sm adjuntarComprobanteDesdeGrilla" title="Adjuntar Comprobante" id="' + full['id'] + '" data-toggle="modal" data-target="#confirmAdjuntoComprobante"><span class="glyphicon glyphicon-remove"></span></button>';
+                        }
+                        return algo;
+                    }
+                },
+                {
+                    "data": "id",
+                    "title":"Acciones",
+                    "width": '10px',
+                    "render": function (data, type, full, meta) {
+                        algo=""
+                        if ('@ViewBag.Alta' == 'True' &&
+                                ('@ViewBag.Formulario' == "REMITO" || ('@ViewBag.EsFactura' == "True" && '@ViewBag.EsAdmin' == 'True'))
+                                && full['conciliado'] == false
+                                && full['formaPago'] != 'COMPENSACION 00' //&&
+                            //full['chequeRendido'] == false &&
+                            /*full['formaPago'] != 'CANCELACIÓN POR N.C./FACT.'*/) {
+                            algo += '<button type="button" class="btn btn-danger btn-sm preDelete" title="Eliminar Pago" id="' +
+                                data +
+                                '"><span class="glyphicon glyphicon-trash"></span></button>';
+
+                            return algo;
+                        }
+                        else {
+
+
+                            return algo;
+                        }
+                    }
+                }
+            ],
+            "initComplete": function(row, data, start, end, display) {
+                var api = this.api(), data;
+                montoCancelado = 0;
+                montoCanceladoPesos = 0;
+                montoInteresPendientes = 0;
+                montoImporte = 0;
+                var montoInteres = typeof $("#hiddenInteresDeFacturasCreadas").val() !== 'undefined' ? numeral(parseCurrency($("#hiddenInteresDeFacturasCreadas").val())) : 0;
+
+                for (var i = 0; i < data.length; i++) {
+                    console.log(parseCurrency(data[i].importeInteres));
+                    montoCancelado = parseFloat(montoCancelado) + parseCurrency(data[i].importe);
+                    montoInteres += parseCurrency(data[i].importeInteres);
+                    //montoInteres += parseCurrency(data[i].importe) -
+                    //    (100 * parseCurrency(data[i].importe) / (100 + parseCurrency(data[i].interes)));
+                    montoCanceladoPesos = parseFloat(montoCanceladoPesos) + parseCurrency(data[i].importePesos);
+                    montoInteresPendientes += parseCurrency(data[i].importeInteres);
+                    //montoImporte += parseCurrency(data[i].importe) - (parseCurrency(data[i].importe) -
+                    //    (100 * parseCurrency(data[i].importe) / (100 + parseCurrency(data[i].interes))));
+                }
+                if ('@ViewBag.Formulario' != 'REMITO') {
+                    $('#montoCancelar').text(numeral(parseCurrency($('#montoCancelar').text()) -
+                        parseCurrency(montoInteres)).format('0,0.00'));
+                }
+
+                //separo el interes de cada cobro para mostrarlo en el emergente de Facturar
+                $('#labelImporteDistribuirInteres').text(numeral(montoInteresPendientes).format('0,0.00'));
+                //separo el interes dejando el NETO para poner en "Importe a Distribuir"
+                $('#labelImporteDistribuir').text(numeral(montoImporte).format('0,0.00'));
+
+                //pongo en el label del encabezado el Importe + Intereses
+                $('#labelImporteTotalConInteres').text(numeral(montoImporte + montoInteresPendientes).format('0,0.00'));
+
+                //ACA SI EL COMPROBANTE ES EN OTRA MONEDA COMPLETO LO Q ES EL TOTALIZADOR PESIFICADO
+                if ($('#hiddenTipoMonedaComprobante').val() != "PESOS"){
+                    $('#montoCanceladoPesos').text(numeral(montoCanceladoPesos).format('0,0.00'));
+                    $('#montoSaldoPesos')
+                        .text(numeral(parseCurrency($('#montoCancelarPesos').text()) +
+                            parseCurrency($('#montoInteresPesos').text()) -
+                            parseCurrency($('#montoFacturadoPesos').text()) -
+                            (parseCurrency($('#montoCanceladoPesos').text()) < 0 ? parseCurrency($('#montoCanceladoPesos').text()) * -1 : parseCurrency($('#montoCanceladoPesos').text()))).format('0,0.00'));
+                }
+                //FIN
+
+                $('#montoInteres').text(numeral(montoInteres).format('0,0.00'));
+                $('#montoCancelado').text(numeral(montoCancelado).format('0,0.00'));
+                $('#montoSaldo')
+                    .text(numeral(parseCurrency($('#montoCancelar').text()) +
+                        parseCurrency($('#montoInteres').text()) -
+                        parseCurrency($('#montoFacturado').text()) -
+                        (parseCurrency($('#montoCancelado').text()) < 0 ? parseCurrency($('#montoCancelado').text()) * -1 : parseCurrency($('#montoCancelado').text()))).format('0,0.00'));
+
+                if (parseFloat(($('#montoFacturado').text())) < 0) {
+                    $('#formaPago').select2('val', 838);
+                    $('#formaPago').select2('data')[0].disabled = false;
+                    $('#formaPagoImporte').val(parseCurrency($('#montoSaldo').text()) * -1).keyup();
+
+                    $('#formaPago').change();
+                } else {
+                    $('#formaPago').select2('val', 838);
+                    $('#formaPago').select2('data')[0].disabled = true;
+                    $('#formaPago').select2('data', null);
+                }
+
+                if (montoCancelado > 0) {
+                    $('#btnAnular').hide()
+                } else {
+                    $('#btnAnular').show()
+                }
+
+                if (parseCurrency($('#montoSaldo').text()) > 0 && ( ($('#moneda').length > 0 && $('#moneda').select2('data')[0].text == 'PESOS') || $('#moneda').length == 0)  )
+                    $('#confirmFormaPago').modal('show');
+
+                if (parseCurrency($('#montoSaldo').text())<0) {
+                    $('#avisoImporteFormaPago').show();
+                } else {
+                    $('#avisoImporteFormaPago').hide();
+                }
+
+                //si es pago parcial
+                if (parseCurrency($('#montoSaldo').text()) > 0 ) {
+                    $('#observacionFactura').val("Pago Parcial - " + "@ViewBag.ObservacionReporte");
+                } else {
+                    $('#observacionFactura').val("@ViewBag.ObservacionReporte");
+                }
+
+                //se hace esto para que pueda realizar la distribución luego de que se cargue alguna forma de pago
+
+                if ($('#montoCancelar').text() == $('#montoCancelado').text()) {
+                    $('#totalSaldado').show();
+                } else {
+                    $('#totalSaldado').hide();
+                }
+                //generarTablaIVA();
+            }
+        });
+
+        $('#dataTables-example_wrapper .row').remove();
+    }
+
+    $(function () {
+
+        function uploadComprobante(id, inputID) {
+
+            var bannerImage = $("#"+inputID).val();
+            if (bannerImage) {
+                var file = document.getElementById(inputID).files[0];
+                var formData = new FormData();
+                formData.append(file.name, file);
+                var xhr = new XMLHttpRequest();
+                var url = "@Url.Action("UploadComprobante")/" + id;
+                xhr.open('POST', url, true);
+                xhr.onload = function (e) {
+                    var response = $.parseJSON(e.target.response);
+                    if (response.success == false) {
+                        new PNotify({
+                            title: 'ERROR SUBIDA DE ARCHIVO!',
+                            text: response.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+
+                };
+                xhr.send(formData); // multipart/form-data
+
+            }
+        }
+
+        $('body').off('click', '#btnEnviarSenia').on('click', '#btnEnviarSenia', function () {
+            if ($("#hiddenMail").val() == "") {
+                mostrarNotificacionError("reserva no tiene un mail cargado.");
+            } else {
+                $.ajax({
+                    url: '@Url.Action("SendEmail_Seña", "Emails")',
+                    data: { id: $("#reservaId").val() },
+                    success: function (mydata) {
+                        if (mydata.success) {
+                            mostrarNotificacionExito("Email enviado exitosamente");
+                        } else {
+                            mostrarNotificacionError(mydata.msg);
+                        }
+                    },
+                    type: "POST"
+                });
+            }
+        });
+
+        $('#tipoMoneda').select2();
+
+        $('#formaPagoImporte,#formaPagoCotizacion').on("keyup",
+            function() {
+                if ($('#tipoMoneda').select2('data')[0].text != "PESOS") {
+                    $('#labelImportePesos').text(numeral($('#formaPagoImporte').val() * $('#formaPagoCotizacion').val())
+                        .format('0,0.00'));
+                } else {
+                    if ($('#hiddenTipoMonedaComprobante').val() != "PESOS")
+                        $('#labelImportePesos').text(numeral($('#formaPagoImporte').val() / $('#formaPagoCotizacion').val())
+                            .format('0,0.00'));
+                    else
+                        $('#labelImportePesos').text(numeral($('#formaPagoImporte').val() * $('#formaPagoCotizacion').val())
+                            .format('0,0.00'));
+                }
+            });
+
+        // #region Cheques
+
+        $("#banco").select2({ dropdownParent: $("#confirmFormaPago") });
+
+        $('#cheque').on("change",
+            function () {
+                fvEdit.revalidateField('cheque');
+
+                fvEdit.revalidateField('formaPagoImporte');
+
+                $('#fechaEmision').val($('#cheque').select2('data')[0].fechaEmision);
+                $('#fechaPago').val($('#cheque').select2('data')[0].fechaPago);
+                $('#detalle').val($('#cheque').select2('data')[0].detalle);
+                $('#numeroCheque').val($('#cheque').select2('data')[0].numero);
+                $('#banco').val($('#cheque').select2('data')[0].banco).trigger("change.select2");
+
+                $("[name='diferido']").bootstrapSwitch('disabled', false);
+                $("[name='diferido']").bootstrapSwitch('disabled', false);
+                $("[name='diferido']").bootstrapSwitch('state', $('#cheque').select2('data')[0].diferido);
+                $("[name='diferido']").bootstrapSwitch('disabled', true);
+
+                fvEdit.revalidateField('fechaPago');
+                fvEdit.revalidateField('fechaEmision');
+            });
+
+        $("[name='diferido'],[name='chequesSituacion']").bootstrapSwitch('state', true, true);
+
+        $('#chequesSituacion').on('switchChange.bootstrapSwitch',
+            function(event, state) {
+                if (state == true) {
+                    $('#divChequeLista').hide();
+                    $('#banco,#cheque').val(null).trigger("change.select2");
+                    $('#numeroCheque,#detalle').val('');
+                    $('#fechaPago,#fechaEmision').val('');
+                    $('.datosCheque').removeAttr('readonly');
+                    $("[name='diferido']").bootstrapSwitch('disabled', false);
+                    $('#banco').prop('disabled', false);
+
+                    fvEdit.disableValidator('cheque');
+                } else {
+                    $('#divChequeLista').show();
+                    $('.datosCheque').attr('readonly', 'readonly');
+                    $("[name='diferido']").bootstrapSwitch('disabled', true);
+                    $('#banco').prop('disabled', true);
+                    //fvEdit.enableValidator('cheque');
+                }
+            });
+
+        $('#diferido').on('switchChange.bootstrapSwitch',
+            function(event, state) {
+                if (state == true) {
+                    $('#fechaPago').removeAttr('readonly');
+                    fvEdit.enableValidator('fechaPago');
+                } else {
+                    $('#fechaPago').attr('readonly', 'readonly');
+                    fvEdit.disableValidator('fechaPago');
+                    $('#fechaPago').val($('#fechaEmision').val());
+                }
+            });
+
+        $('#fechaEmision').on("change",
+            function () {
+                fvEdit.revalidateField('fechaEmision');
+
+                if ($('[name="diferido"]').bootstrapSwitch('state') == false) {
+                    $('#fechaPago').val($('#fechaEmision').val());
+                } else {
+                    fvEdit.updateValidatorOption('fechaPago',
+                        'date',
+                        'min',
+                        $('#fechaEmision').val());
+                }
+            });
+
+        $('#fechaPago').on("change",
+            function () {
+                fvEdit.revalidateField('fechaPago');
+            });
+
+        //$.fn.bootstrapValidator.validators.importeCheque = {
+        //    validate: function(validator, $field, options) {
+        //        if ($('#formaPago').select2('val') == '' || ($('#formaPago').select2('data')[0].text != "CHEQUE" ||
+        //            ($('#formaPago').select2('data')[0].text == "CHEQUE" && $('#cheque').select2('val') == '')))
+        //            return true;
+
+        //        return parseCurrency($('#cheque').select2('data')[0].saldo) >= parseCurrency($('#formaPagoImporte').val());
+        //    }
+        //};
+
+        //$.fn.bootstrapValidator.validators.compensacionSuperaNC = {
+        //    validate: function (validator, $field, options) {
+        //        if (
+        //            ($('#notaCreditoCompensar').val() != "" &&
+        //                (parseCurrency($('#formaPagoImporte').val()) > parseCurrency($('#notaCreditoCompensar').select2('data')[0].saldo)
+        //                )
+        //            )) {
+        //            return false;
+        //        } else {
+        //            return true
+        //        }
+        //    }
+        //};
+
+        //$.fn.bootstrapValidator.validators.compensacionSuperaSaldo = {
+        //    validate: function (validator, $field, options) {
+        //        if (
+        //            ($('#notaCreditoCompensar').val() != "" &&
+        //                (
+        //                    parseCurrency($('#formaPagoImporte').val()) > parseCurrency($('#montoSaldo').text()))
+        //            )) {
+        //            return false;
+        //        } else {
+        //            return true
+        //        }
+        //    }
+        //};
+
+        // Validación: importeCheque
+        FormValidation.validators.importeCheque = function () {
+            return {
+                validate: function (input) {
+                    if (
+                        $('#formaPago').val() === '' ||
+                        ($('#formaPago').select2('data')[0]?.text !== "CHEQUE" ||
+                            ($('#formaPago').select2('data')[0]?.text === "CHEQUE" && $('#cheque').val() === ''))
+                    ) {
+                        return { valid: true };
+                    }
+
+                    const saldoCheque = parseCurrency($('#cheque').select2('data')[0]?.saldo);
+                    const importe = parseCurrency($('#formaPagoImporte').val());
+
+                    return {
+                        valid: saldoCheque >= importe,
+                        message: 'El importe no puede ser superior al disponible en el cheque.'
+                    };
+                }
+            };
+        };
+
+        // Validación: compensacionSuperaNC
+        FormValidation.validators.compensacionSuperaNC = function () {
+            return {
+                validate: function (input) {
+                    const notaCredito = $('#notaCreditoCompensar').select2('data')[0];
+                    const importe = parseCurrency($('#formaPagoImporte').val());
+
+                    if (notaCredito && importe > parseCurrency(notaCredito.saldo)) {
+                        return {
+                            valid: false,
+                            message: 'El monto ingresado supera el saldo de la Nota de Crédito'
+                        };
+                    }
+                    return { valid: true };
+                }
+            };
+        };
+
+        // Validación: compensacionSuperaSaldo
+        FormValidation.validators.compensacionSuperaSaldo = function () {
+            return {
+                validate: function (input) {
+                    const notaCredito = $('#notaCreditoCompensar').select2('data')[0];
+                    const importe = parseCurrency($('#formaPagoImporte').val());
+                    const saldoFactura = parseCurrency($('#montoSaldo').text());
+
+                    if (notaCredito && importe > saldoFactura) {
+                        return {
+                            valid: false,
+                            message: 'El monto ingresado supera el saldo de la Factura'
+                        };
+                    }
+                    return { valid: true };
+                }
+            };
+        };
+
+        // #endregion Cheques
+
+        // #region Transferencias
+
+        $('#cuentaBancariaDestino').select2();
+        function listaCuentasBancarias() {
+            $.ajax({
+                url: '@Url.Action("GetCuentasBancarias", "CuentasBancarias")',
+                data: { tipoMonedaId: $('#tipoMoneda').select2('val') },
+                dataType: 'json',
+                type: 'GET',
+                success: function (data) {
+                    $('#cuentaBancariaDestino').empty().trigger("change.select2");
+
+                    $('#cuentaBancariaDestino').select2('destroy').select2({
+                        data: data.msg,
+                    });
+                }
+            });
+        }
+
+        $('#cuentaBancariaDestino').on("change",
+            function () {
+                fvEdit.revalidateField('cuentaBancariaDestino');
+            });
+
+        listaCuentasBancarias();
+
+        // #endregion Transferencias
+
+        // #region Tarjetas
+
+        $('#tarjetas').select2();
+        $('#tarjetaCuotas').select2();
+
+        function cargarCuotas() {
+            $.ajax({
+                url: '@Url.Action("GetCuotasByTarjeta", "Tarjetas")',
+                data: { id: $('#tarjetas').select2('val') },
+                dataType: 'json',
+                type: 'GET',
+                success: function (data) {
+                    $('#tarjetaCuotas').empty().trigger("change.select2");
+
+                    $('#tarjetaCuotas').select2('destroy').select2({
+                        data: data.msg,
+                    });
+
+                    //$('#tarjetaCuotas').val(data.msg[0].id).trigger("change.select2");
+
+                    //$('#labelTarjetaInteres')
+                    //    .text(numeral($('#tarjetaCuotas').select2('data')[0].interes * $('#formaPagoImporte').val() / 100)
+                    //        .format('0,0.00'));
+
+                    //// Muestro el calculo de Importe + Interes
+                    //var labelTarjetaInteresValor = parseCurrency($('#formaPagoImporte').val()) + parseCurrency(numeral($('#labelTarjetaInteres').text()).format('0,0.00'));
+
+                    //$('#labelTarjetaImporteInteres')
+                    //    .text(numeral(parseCurrency($('#formaPagoImporte').val() != "" ? $('#formaPagoImporte').val() : 0) + parseCurrency(numeral($('#labelTarjetaInteres').text()).format('0,0.00')))
+                    //        .format('0,0.00'));
+                    fvEdit.revalidateField('tarjetaCuotas');
+                    fvEdit.revalidateField('tarjetaComprobante');
+                }
+            });
+        }
+
+        $('#tarjetas').on("change",
+            function() {
+                cargarCuotas();
+                fvEdit.revalidateField('tarjetaComprobante');
+            });
+
+        $('#tarjetaCuotas').on("change",
+            function() {
+                $('#labelTarjetaInteres')
+                    .text(numeral($('#tarjetaCuotas').select2('data')[0].interes * $('#formaPagoImporte').val() / 100)
+                        .format('0,0.00'));
+
+                // Muestro el calculo de Importe + Interes
+                $('#labelTarjetaImporteInteres')
+                    .text(numeral(parseCurrency(($('#formaPagoImporte').val() != "" ? $('#formaPagoImporte').val() : 0)) + parseCurrency($('#labelTarjetaInteres').text()))
+                        .format('0,0.00'));
+                fvEdit.revalidateField('formaPagoImporte');
+            });
+
+        $('#tarjetaComprobante').on("change", function(){
+            fvEdit.revalidateField('tarjetaComprobante');
+        });
+
+
+        $('#formaPagoImporte').on("keyup",
+            function() {
+                if ($('#tarjetaCuotas').val() != "") {
+                    $('#labelTarjetaInteres')
+                        .text(numeral($('#tarjetaCuotas').select2('data')[0].interes * $('#formaPagoImporte').val() / 100)
+                            .format('0,0.00'));
+
+                    // Muestro el calculo de Importe + Interes
+                    $('#labelTarjetaImporteInteres')
+                        .text(numeral(parseCurrency(($('#formaPagoImporte').val() != "" ? $('#formaPagoImporte').val() : 0)) + parseCurrency(numeral($('#labelTarjetaInteres').text()).format('0,0.00')))
+                            .format('0,0.00'));
+                }
+
+                if ($('#notaCreditoCompensar').val() != "") {
+                    fvEdit.revalidateField('formaPagoImporte');
+                }
+            });
+
+        // #endregion Tarjetas
+
+        // #region Monedero
+
+        $('#monedero').select2();
+        function cargarMonedero() {
+            $('#contadoSinMonedero').hide();
+            $.ajax({
+                url: '@Url.Action("GetMonederosAutorizadoTipoMoneda", "Monedero")',
+                data: { tipoMoneda: $('#tipoMoneda').select2('val') },
+                dataType: 'json',
+                type: 'GET',
+                success: function (data) {
+                    $('#monedero').empty().trigger("change.select2");
+
+                    $('#monedero').select2('destroy').select2({
+                        data: data,
+                    });
+
+                    if (data.length > 0)
+                        $('#monedero').val(data[0].id).trigger("change.select2");
+                    else {
+                        $('#contadoSinMonedero').show();
+                    }
+                    fvEdit.revalidateField('monedero');
+                }
+            });
+        }
+
+        //cargarMonedero();
+
+        $('#monedero').on("change",
+            function () {
+                fvEdit.revalidateField('formaPagoImporte');
+                fvEdit.revalidateField('monedero');
+            });
+
+        // #endregion Monedero
+
+        // #region Compensacion
+
+        $('#notaCreditoCompensar').select2();
+        function cargarCompensacion() {
+            $.ajax({
+                url: '@Url.Action("GetNotasCreditoCompensar", "Ventas")',
+                data: { id: $('#proveedor').val() },
+                dataType: 'json',
+                type: 'GET',
+                success: function (data) {
+                    $('#notaCreditoCompensar').empty().trigger("change.select2");
+
+                    $('#notaCreditoCompensar').select2('destroy').select2({
+                        data: data,
+                    });
+                }
+            });
+        }
+
+        $('#notaCreditoCompensar').on("change", function () {
+            fvEdit.revalidateField('formaPagoImporte');
+            fvEdit.revalidateField('notaCreditoCompensar');
+        });
+
+        // #endregion Compensacion
+
+        $('#formaPago').select2();
+        $('#formaPago').on("change",
+            function () {
+                $('#formaPagoImporte').val('');
+                fvEdit.resetField("formaPagoImporte");
+                $('#contadoSinMonedero').hide();
+                $('#divCheque,#divTransferencia,#divMovivimientoMonedero,#divCobrador,#divTarjetas,#divCompensacion, #divAdjuntarComprobante').hide();
+                $('#monedero,#cheque,#cuentaBancaria,#cuentaBancariaDestino, #tarjetas, #tarjetaCuotas, #notaCreditoCompensar').val(null).trigger("change.select2");
+                $("#labelTarjetaInteres, #labelTarjetaImporteInteres").text('0.00');
+
+                
+                //fvEdit.disableValidator("cuentaBancaria", "notEmpty");
+                desactivarTODASLasValidaciones();
+
+                if ($('#formaPago').select2('data')[0].text == "CHEQUE 03") {
+                    $('#divCheque, #divAdjuntarComprobante').show();
+
+                    //fvEdit.enableValidator("cheque", "notEmpty");
+                    //fvEdit.enableValidator("cuentaBancaria", "notEmpty");
+                    //fvEdit.enableValidator("notaCreditoCompensar", "notEmpty");
+                    fvEdit.enableValidator("fechaEmision");
+                    fvEdit.enableValidator("fechaPago");
+
+                    //$('#cuentaBancaria').prop('disabled', false);
+                    $('#cheque').removeAttr('readonly');
+                    $('#monedero').prop('disabled', true);
+                } else if ($('#formaPago').select2('data')[0].text == "TRANSFERENCIA 23") {
+                    $('#divTransferencia, #divAdjuntarComprobante').show();
+
+                    //fvEdit.enableValidator("cheque", "notEmpty");
+                    //fvEdit.enableValidator("cuentaBancaria", "notEmpty");
+                    //fvEdit.enableValidator("notaCreditoCompensar", "notEmpty");
+
+                    $('#cheque').val('').attr('readonly', 'readonly');
+                    $('#cuentaBancaria').prop('disabled', false);
+                    $('#monedero').prop('disabled', true);
+                } else if ($('#formaPago').select2('data')[0].text == "CONTADO 08" ||
+                    $('#formaPago').select2('data')[0].text == "VUELTO 00") {
+                    $('#divMovivimientoMonedero').show();
+                    fvEdit.enableValidator("formaPagoImporte", "callback");
+
+                    $('#cuentaBancaria').prop('disabled', true);
+                    $('#cheque').val('').attr('readonly', 'readonly');
+                    $('#monedero').prop('disabled', false);
+                    cargarMonedero();
+                } else if ($('#formaPago').select2('data')[0].text == "TARJETA 99" || $('#formaPago').select2('data')[0].text == "BOTON DE PAGO 99") {
+                    $('#divTarjetas, #divAdjuntarComprobante').show();
+                    fvEdit.enableValidator("formaPagoImporte", "callback");
+                    fvEdit.enableValidator("tarjetas", "notEmpty");
+                    //fvEdit.enableValidator("notaCreditoCompensar", "notEmpty");
+
+                    $('#monedero,#cuentaBancaria').prop('disabled', true);
+                    $('#cheque').val('').attr('readonly', 'readonly');
+                } else if ($('#formaPago').select2('data')[0].text == "COMPENSACION 00") {
+                    $('#divCompensacion').show();
+                    fvEdit.enableValidator("formaPagoImporte", "compensacionSuperaNC");
+                    fvEdit.enableValidator("formaPagoImporte", "compensacionSuperaSaldo");
+                    fvEdit.enableValidator("tarjetas", "notEmpty");
+                    fvEdit.enableValidator("notaCreditoCompensar", "notEmpty");
+
+                    $('#monedero,#cuentaBancaria').prop('disabled', true);
+                    $('#cheque').val('').attr('readonly', 'readonly');
+                    cargarCompensacion();
+                } else if ($('#formaPago').select2('data')[0].text == "REDONDEO 00") {
+                    $('#divAdjuntarComprobante').show();
+                }
+            });
+
+        function desactivarTODASLasValidaciones() {
+            fvEdit.disableValidator("notaCreditoCompensar");
+            fvEdit.disableValidator("monedero");
+            fvEdit.disableValidator("tarjetas");
+            fvEdit.disableValidator("tarjetaComprobante");
+            fvEdit.disableValidator("tarjetaCuotas");
+            fvEdit.disableValidator("cuentaBancariaDestino");
+            fvEdit.disableValidator("comprobante");
+            fvEdit.disableValidator("cheque");
+            fvEdit.disableValidator("numeroCheque");
+            fvEdit.disableValidator("banco");
+            fvEdit.disableValidator("detalle");
+            fvEdit.disableValidator("fechaEmision");
+            fvEdit.disableValidator("fechaPago");
+            fvEdit.disableValidator("adjunto");
+            fvEdit.disableValidator("formaPagoImporte", "callback");
+            fvEdit.disableValidator("formaPagoImporte", "importeCheque");
+            fvEdit.disableValidator("formaPagoImporte", "compensacionSuperaSaldo");
+            fvEdit.disableValidator("formaPagoImporte", "compensacionSuperaNC");
+        }
+
+        $('#cuentaBancaria').select2({ allowClear: false });
+        $('#cuentaBancaria').prop('disabled', true);
+
+        $("#input-id").fileinput({
+            previewFileType: "image",
+            browseClass: "btn btn-sm btn-success",
+            browseLabel: " Buscar",
+            browseIcon: '<i class="glyphicon glyphicon-picture"></i>',
+            removeClass: "btn btn-sm btn-danger",
+            removeLabel: " Borrar",
+            removeIcon: '<i class="glyphicon glyphicon-trash"></i>',
+            showUpload: false
+        });
+
+        $('#formaPagoFecha').on("change",
+            function () {
+                fvEdit.revalidateField('formaPagoFecha');
+            });
+
+        //$.fn.bootstrapValidator.validators.importeSuperiorAComprobante = {
+        //    validate: function (validator, $field, options) {
+        //        if (parseCurrency($('#montoSaldo').text()) < parseFloat($('#formaPagoImporte').val()) && $('#formaPago').select2('data') !=null ? $('#formaPago').select2('data')[0].text != 'VUELTO 00' : false) {
+        //            return false;
+        //        } else {
+        //            return true;
+        //        }
+        //    }
+        //};
+
+        FormValidation.validators.importeSuperiorAComprobante = function () {
+            return {
+                validate: function (input) {
+                    const formaPagoData = $('#formaPago').select2('data');
+                    const formaPagoText = formaPagoData && formaPagoData.length > 0 ? formaPagoData[0].text : null;
+
+                    const montoSaldo = parseCurrency($('#montoSaldo').text());
+                    const importe = parseFloat($('#formaPagoImporte').val());
+
+                    if (montoSaldo < importe && formaPagoText !== 'VUELTO 00') {
+                        return {
+                            valid: false,
+                            message: 'El importe ingresado no puede superar el saldo del comprobante.'
+                        };
+                    }
+
+                    return { valid: true };
+                }
+            };
+        };
+
+        const fvEdit = FormValidation.formValidation(
+            document.getElementById('formEdit'),
+                {
+                fields: {
+                    formaPago: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    notaCreditoCompensar: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    monedero: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    tarjetas: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    tarjetaComprobante: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo números'
+                            },
+                            stringLength: {
+                                min: 4,
+                                max: 4,
+                                message: 'debe ingresar 4 numeros'
+                            }
+                        }
+                    },
+                    tarjetaCuotas: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                        }
+                    },
+                    cuentaBancariaDestino: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    comprobante: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    //cuentaBancaria: {
+                    //    validators: {
+                    //        notEmpty: {
+                    //            message: 'campo requerido'
+                    //        }
+                    //    }
+                    //},
+                    cheque: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    numeroCheque: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    banco: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    detalle: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    fechaEmision: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "formato incorrecto"
+                            }
+                        }
+                    },
+                    fechaPago: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            callback: {
+                                message: 'La fecha de pago debe ser posterior a la de emisión',
+                                callback: function(value, validator) {
+                                    var m = new moment($('#fechaPago').val(), 'DD/MM/YYYY', true);
+                                    var m2 = new moment($('#fechaEmision').val(), 'DD/MM/YYYY', true);
+                                    if (!m.isValid()) {
+                                        return false;
+                                    }
+                                    return m.isAfter(m2);
+                                }
+                            }
+                        }
+                    },
+                    formaPagoImporte: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            greaterThan: {
+                                message: 'solo números',
+                                min: 0,
+                                inclusive: false
+                            },
+                            callback: {
+                                message: 'El monto ingresado supera el saldo de la Nota de Crédito',
+                                callback: function (value, validator) {
+                                    //if (prueba) {
+                                    //    return true;
+                                    //} else {
+                                    //    si es false entonces se muestra el validador
+                                    //    return false;
+                                    //}
+
+                                    //if (
+                                    //    ( $('#notaCreditoCompensar').val() != "" &&
+                                    //    ( parseCurrency($('#formaPagoImporte').val()) > parseCurrency($('#notaCreditoCompensar').select2('data')[0].saldo) ||
+                                    //        parseCurrency($('#formaPagoImporte').val()) > parseCurrency($('#montoSaldo').text()) )
+                                    //)) {
+                                    //    return false;
+                                    //} else
+                                    if ($('#monedero').val() != "" && parseFloat($('#monedero').select2('data')[0].saldo) <
+                                            parseCurrency($('#formaPagoImporte').val())) {
+                                        return false;
+                                    } else {
+                                        return true;
+                                    }
+                                }
+                            },
+                            importeCheque: {
+                                message: 'El importe no puede ser superior al disponible en el cheque.'
+                            },
+                            compensacionSuperaNC: {
+                                message: 'El monto ingresado supera el saldo de la Nota de Crédito'
+                            },
+                            compensacionSuperaSaldo: {
+                                message: 'El monto ingresado supera el saldo de la Factura'
+                            },
+                        }
+                    },
+                    formaPagoCotizacion: {
+                        validators: {
+                            numeric: {
+                                message: 'solo números'
+                            },
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            greaterThan: {
+                                inclusive:false,
+                                min: 0,
+                                message: 'Debe ser mayor a 0'
+                            },
+                        }
+                    },
+                    formaPagoFecha: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "formato incorrecto"
+                            }
+                        }
+                    },
+                    adjunto: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+                debugger;
+                montoCancelado = montoCancelado + parseCurrency($('#formaPagoImporte').val());
+                if (parseCurrency(montoCancelado) == parseCurrency($('#montoCancelar').text())) {
+                    $('#btnAgregar').hide();
+                }
+
+                var sessionData = {
+                    "Ven_Id": $("#ventaId").val(),
+                    "Clas_ForPag_Id": $("#formaPago").select2("val"),
+                    "VenForPag_Imp": $('#hiddenTipoMonedaComprobante').val() == "PESOS" ? (parseCurrency($("#formaPagoImporte").val()) +
+                            +parseCurrency($("#labelTarjetaInteres").text())) *
+                        parseCurrency($("#formaPagoCotizacion").val())
+                        : $("#tipoMoneda").select2('data')[0].text == "PESOS" ? (parseCurrency($("#formaPagoImporte").val()) +
+                            +parseCurrency($("#labelTarjetaInteres").text())) / parseCurrency($("#formaPagoCotizacion").val()) : (parseCurrency($("#formaPagoImporte").val()) +
+                            +parseCurrency($("#labelTarjetaInteres").text())) *
+                        parseCurrency($("#formaPagoCotizacion").val()),
+                    "VenForPag_Cotizacion": parseCurrency($("#formaPagoCotizacion").val()),
+                    "VenForPag_ImporteRecibido": parseCurrency($("#formaPagoImporte").val()) +
+                        parseCurrency($("#labelTarjetaInteres").text()),
+                    "Clas_MonedasTipos_Id": $("#tipoMoneda").select2("val"),
+                    "VenForPag_Fec": $("#formaPagoFecha").val(),
+                    "VenForPag_Desc": $('#formaPagoDesc').val(),
+                    "MonederoId": $("#monedero").val() != ""
+                        ? $("#monedero").val()
+                        : "",
+                    //"BilMov_Id": $("#monedero").select2("val"),
+                    "VenForPag_Nro": $('#comprobante').val() != ''
+                        ? $('#comprobante').val()
+                        : $('#tarjetaComprobante').val() != ''
+                        ? $("#tarjetaComprobante").val()
+                        : $("#numeroCheque").val(),
+                    //"CheqRec_Id": $("#cheque").select2("val"),
+                    //"Emp_Cobro_Id": $("#empleado").select2("val"),
+                    "Tar_Id": $("#tarjetas").select2("val"),
+                    "TarCuo_Id": $("#tarjetaCuotas").select2("val"),
+                    "VenForPag_Cant": $('#tarjetaCuotas').val() != ""
+                        ? $('#tarjetaCuotas').select2('data')[0].cantidad
+                        : null,
+                    "VenForPag_Cupon": $('#tarjetaCupon').val(),
+                    "VenForPag_Lote": $('#tarjetaLote').val(),
+                    "NotaCreditoId": $("#notaCreditoCompensar").select2("val"),
+                    "VenForPag_AdjuntoNombre": $('#input-id')[0].files.length > 0 ? $('#input-id')[0].files[0].name : "",
+                    //"VenForPag_AdjuntoArchivo": imagebase64,
+                };
+
+                var chequeData = {
+                    "Clas_Banco_Id": $("#banco").val(),
+                    "CheqRec_Dif": $('[name="diferido"]').bootstrapSwitch('state'),
+                    "CheqRec_FechaEmi": $("#fechaEmision").val(),
+                    "CheqRec_FechaPago": $("#fechaPago").val(),
+                    "CheqRec_Imp": parseCurrency($("#formaPagoImporte").val()),
+                    "CheqRec_Detalle": $("#detalle").val(),
+                    "CheqRec_Nro": $("#numeroCheque").val(),
+                    "Per_Id": $('#personaId').val()
+                };
+                var parameter = {
+                    model: sessionData,
+                    chequeNuevo: chequeData,
+                    cuentaBancariaId: $("#cuentaBancariaDestino").val(),
+                    nroComprobante: $('#comprobante').val() != ''
+                        ? $('#comprobante').val()
+                        : $('#tarjetaComprobante').val(),
+                };
+                $.ajax({
+                    url: '@Url.Action("_FormasPago")',
+                    type: 'POST',
+                    data: parameter,
+                    success: function (results) {
+
+                        if ($("#input-id").val() != "")
+                            uploadComprobante(results.msg, "input-id");
+
+
+
+                        if (results.success) {
+                            mostrarNotificacionExito('Pago generado exitosamente');
+
+                            //if ($('#formaPago').select2('data')[0].text == "REDONDEO 00")
+                            //    verFacturas();
+
+                            $('#formaPago,#cuentaBancaria,#cuentaBancariaDestino').val(null).trigger("change.select2");
+                            $('#formaPagoImporte,#formaPagoDesc,#cheque,#comprobante').val('');
+                            $('#input-id').fileinput('clear');
+                            $("#labelTarjetaInteres, #labelTarjetaImporteInteres").text('0.00');
+                            fvEdit.resetForm();
+
+                            //cheque
+                            $('#numeroCheque,#detalle, #fechaPago,#fechaEmision').val('');
+                            $('#banco').val(null).trigger("change.select2");
+                            //fin cheque
+                            //tarjeta
+                            $('#tarjetas,#tarjetaCuotas').val(null).trigger("change.select2");
+                            $('#tarjetaCupon,#tarjetaComprobante,#tarjetaLote').val('');
+                            //fin tarjeta
+
+                            // Oculto todos los divs despues de guardar
+                            $('#divCheque,#divTransferencia,#divMovivimientoMonedero,#divCobrador,#divTarjetas,#divCompensacion, #divAdjuntarComprobante').hide();
+                            $('#labelImportePesos').text(numeral(0)
+                                .format('0,0.00'))
+
+                            imagebase64 = "";
+
+                            cargarMonedero();
+                            generarTablaFormasPagos();
+                            cargarCompensacion();
+
+                            $(document).trigger('generarTablaPago', { });
+                        } else {
+                            mostrarNotificacionError(results.msg);
+
+                            $('#btnAgregar').show();
+                        }
+                    }
+                });
+            });
+
+        $('#tipoMoneda').on("change",
+            function () {
+
+                if ($('#tipoMoneda').select2('data')[0].text == "PESOS") {
+                    fvEdit.resetForm();
+                    $('#formaPagoCotizacion').val('1').attr('disabled', 'disabled');
+                    $('#importeLabelMensaje').text("Importe en Moneda Extranjera");
+                } else {
+                    $('#formaPagoCotizacion').removeAttr('disabled');
+                    $('#importeLabelMensaje').text("Importe en Pesos");
+                }
+
+                if ($('#hiddenTipoMonedaComprobante').val() == "PESOS") {
+                    $('#importeLabelMensaje').text("Importe en Pesos");
+                    $('#labelImportePesos').text(numeral($('#formaPagoCotizacion').val() * $('#formaPagoImporte').val()).format('0,0.00'));
+                }
+                else {
+                    if ($('#tipoMoneda').select2('data')[0].text == "PESOS")
+                        $('#labelImportePesos').text(numeral($('#formaPagoImporte').val() / $('#formaPagoCotizacion').val()).format('0,0.00'));
+                    else
+                        $('#labelImportePesos').text(numeral($('#formaPagoImporte').val() * $('#formaPagoCotizacion').val()).format('0,0.00'));
+
+                    $('#formaPagoCotizacion').removeAttr('disabled');
+                }
+
+                cargarMonedero();
+                listaCuentasBancarias();
+            });
+
+        // #region Eliminar
+
+        $('body').on('click',
+            'button.preDelete',
+            function () {
+                var table = $('#dataTables-formasPagos').DataTable();
+                var aData = table.row($(this).parents('tr')).data();
+                id=aData.id
+                montoEliminar = parseCurrency(aData.importe)
+
+                $(this).parent().parent().find('td').css('background-color', 'red');
+
+                $('#confirmDelete').modal('show');
+            });
+
+        $('body').off('click', 'button.delete').on('click',
+            'button.delete',
+            function() {
+                $.ajax({
+                    url: '@Url.Action("_FormasPagoDelete")',
+                    data: { id: id },
+                    success: function(results) {
+                        if (results.success) {
+                            mostrarNotificacionExito('Registro eliminado exitosamente');
+                            fvEdit.resetForm();
+                            montoCancelado = montoCancelado - montoEliminar;
+                            montoEliminar = 0.00;
+
+                            //$('#formFacturar').bootstrapValidator('resetForm');
+                            cargarMonedero();
+
+
+                            //listaCheques();
+                            $('#btnAgregar').show();
+                        } else {
+                            mostrarNotificacionError(results.msg);
+                        }
+                        id = null;
+                        $('#confirmDelete').modal('hide');
+
+                    },
+                    type: "POST"
+                });
+            });
+
+        $('#confirmDelete').on('hidden.bs.modal',
+            function(e) {
+                $('td').css('background-color', '');
+                if (id == null)
+                    generarTablaFormasPagos();
+            });
+
+        // #endregion Eliminar
+
+        $('#confirmFormaPago').on('shown.bs.modal',
+            function(e) {
+                $('#formaPago').select2('focus');
+            });
+
+        $('body').on('click',
+            'button#btnSenia',
+            function() {
+                location.href = '@Url.Action("Senia", "Reportes")/?id=' + $('#reservaId').val();
+            });
+
+
+        // #region Adjuntar Comprobante
+
+        $('body').off('click', '.comprobanteImagenGrilla').on('click', '.comprobanteImagenGrilla', function () {
+            var table = $('#dataTables-formasPagos').DataTable();
+            var aData = table.row($(this).parents('tr')).data();
+            id = aData.id;
+
+            // Si el archivo es pdf y esta subido en el servidor
+            if (aData.adjuntoNombre.indexOf("pdf")) {
+                $('#comprobanteImagen').hide();
+                $('#comprobantePdf').show();
+                $('#comprobantePdf').attr('src', "/Uploads/Comprobantes/" + aData.id + "/" + aData.adjuntoNombre);
+                // Si el archivo es jpg y esta subido en el servidor
+            } else if (aData.adjuntoNombre.indexOf("jpg")) {
+                $('#comprobantePdf').hide();
+                $('#comprobanteImagen').show();
+                $('#comprobanteImagen').attr('src', "/Uploads/Comprobantes/" + aData.id + "/" + aData.adjuntoNombre);
+                // Si el archivo es pdf y esta subido en la base de datos
+            }else if (aData.adjuntoArchivo.indexOf("application/pdf;base64") >= 0) {
+                $('#comprobanteImagen').hide();
+                $('#comprobantePdf').show();
+                $('#comprobantePdf').attr('src', aData.adjuntoArchivo);
+                // Si el archivo es jpg y esta subido en la base de datos
+            } else {
+                $('#comprobantePdf').hide();
+                $('#comprobanteImagen').show();
+                $('#comprobanteImagen').attr('src', aData.adjuntoArchivo);
+            }
+        });
+
+        $('body').off('click', '.comprobanteImagenGrillaFacturas').on('click', '.comprobanteImagenGrillaFacturas', function () {
+            var table = $('#dataTables-verFormasPagoDeFacturas').DataTable();
+            var aData = table.row($(this).parents('tr')).data();
+            id = aData.id;
+
+            // Si el archivo es pdf y esta subido en el servidor
+            if (aData.adjuntoNombre.indexOf("pdf")) {
+                $('#comprobanteImagen').hide();
+                $('#comprobantePdf').show();
+                $('#comprobantePdf').attr('src', "/Uploads/Comprobantes/" + aData.id + "/" + aData.adjuntoNombre);
+                // Si el archivo es jpg y esta subido en el servidor
+            } else if (aData.adjuntoNombre.indexOf("jpg")) {
+                $('#comprobantePdf').hide();
+                $('#comprobanteImagen').show();
+                $('#comprobanteImagen').attr('src', "/Uploads/Comprobantes/" + aData.id + "/" + aData.adjuntoNombre);
+                // Si el archivo es pdf y esta subido en la base de datos
+            } else if (aData.adjuntoArchivo.indexOf("application/pdf;base64") >= 0) {
+                $('#comprobanteImagen').hide();
+                $('#comprobantePdf').show();
+                $('#comprobantePdf').attr('src', aData.adjuntoArchivo);
+                // Si el archivo es jpg y esta subido en la base de datos
+            } else {
+                $('#comprobantePdf').hide();
+                $('#comprobanteImagen').show();
+                $('#comprobanteImagen').attr('src', aData.adjuntoArchivo);
+            }
+        });
+
+        $('#input-id').on("fileclear", function () {
+            fvEdit.revalidateField('adjunto');
+        });
+
+        // #endregion
+
+        // #region Adjuntar Comprobante - Edit
+
+        $('body').off('click', '.adjuntarComprobanteDesdeGrilla').on('click', '.adjuntarComprobanteDesdeGrilla', function () {
+            var table = $('#dataTables-formasPagos').DataTable();
+            var aData = table.row($(this).parents('tr')).data();
+            id = aData.id;
+
+        });
+
+        $("#inputEdit-id").fileinput({
+            previewFileType: "image",
+            browseClass: "btn btn-sm btn-success",
+            browseLabel: " Buscar",
+            browseIcon: '<i class="glyphicon glyphicon-picture"></i>',
+            removeClass: "btn btn-sm btn-danger",
+            removeLabel: " Borrar",
+            removeIcon: '<i class="glyphicon glyphicon-trash"></i>',
+            showUpload: false
+        });
+
+        $('#inputEdit-id').on("fileclear", function () {
+            fvEdit.revalidateField('adjunto');
+        });
+
+        $('body').off('click', 'button.confirmarAdjuntoComprobante').on('click','button.confirmarAdjuntoComprobante',
+            function() {
+                $.ajax({
+                    url: '@Url.Action("AdjuntarComprobante")',
+                    data: {
+                        id: id,
+                        nombre: $('#inputEdit-id')[0].files.length > 0 ? $('#inputEdit-id')[0].files[0].name : ""
+                    },
+                    success: function(results) {
+                        if (results.success) {
+                            if ($("#inputEdit-id").val() != "")
+                                uploadComprobante(results.msg, "inputEdit-id");
+
+                            mostrarNotificacionExito('Comprobante adjuntado exitosamente');
+
+                            id = null;
+                            imagebase64 = "";
+                            generarTablaFormasPagos();
+                            $('#confirmAdjuntoComprobante').modal('hide');
+                        } else {
+                            mostrarNotificacionError(results.msg);
+                        }
+                    },
+                    type: "POST"
+                });
+            });
+
+        // #endregion
+
+        // #region Adjuntar Comprobante - VerFormasPago
+
+        $('body').off('click', '.adjuntarComprobanteVerFormasPagoGrilla').on('click', '.adjuntarComprobanteVerFormasPagoGrilla', function () {
+            var table = $('#dataTables-verFormasPagoDeFacturas').DataTable();
+            var aData = table.row($(this).parents('tr')).data();
+            id = aData.id;
+        });
+
+        $("#inputEditVFP-id").fileinput({
+            previewFileType: "image",
+            browseClass: "btn btn-sm btn-success",
+            browseLabel: " Buscar",
+            browseIcon: '<i class="glyphicon glyphicon-picture"></i>',
+            removeClass: "btn btn-sm btn-danger",
+            removeLabel: " Borrar",
+            removeIcon: '<i class="glyphicon glyphicon-trash"></i>',
+            showUpload: false
+        });
+
+        $('#inputEditVFP-id').on("fileclear", function () {
+            fvEdit.revalidateField('adjunto');
+        });
+
+        $('body').off('click', 'button.confirmarAdjuntoComprobanteVFP').on('click','button.confirmarAdjuntoComprobanteVFP',
+            function() {
+                $.ajax({
+                    url: '@Url.Action("AdjuntarComprobante")',
+                    data: {
+                        id: id,
+                        nombre: $('#inputEditVFP-id')[0].files.length > 0 ? $('#inputEditVFP-id')[0].files[0].name : ""
+                    },
+                    success: function(results) {
+                        if (results.success) {
+                            if ($("#inputEditVFP-id").val() != "")
+                                uploadComprobante(results.msg, "inputEditVFP-id");
+
+                            mostrarNotificacionExito('Comprobante adjuntado exitosamente');
+
+                            imagebase64 = "";
+                            verFormasPagoDeFacturas(facturaIdTemporal);
+                            id = null;
+                            facturaIdTemporal = null;
+
+                            $('#confirmAdjuntoComprobanteDesdeVerFormasPago').modal('hide');
+                        } else {
+                            mostrarNotificacionError(results.msg);
+                        }
+                    },
+                    type: "POST"
+                });
+            });
+
+        // #endregion
+
+        // #region Tarjetas - Detalles Cuotas
+
+        $('body').off('click', 'button#btnDetallesCuotas').on('click', 'button#btnDetallesCuotas', function () {
+            if ($("#tarjetas").select2("val") == "" || $("#formaPagoImporte").val() == "") {
+                mostrarNotificacionAdvertencia("Debe ingresar un importe y seleccionar una tarjeta.");
+            } else {
+                $('#confirmDetalleCuotas').modal('show');
+                $("#tituloConfirmDetallesCuotas").text("Ver Detalle Cuotas con " + $('#tarjetas').select2('data')[0].text);
+                verDetallesCuotas($("#tarjetas").select2("val"));
+            }
+        });
+
+        function verDetallesCuotas(tarjetaId) {
+            $('#dataTables-detalleCuotas').dataTable({
+                "language": languageDatatablesOptions,
+                "destroy": true,
+                "iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("BuscadorCuotasGrilla", "Tarjetas")',
+                    "data": { id: tarjetaId, activo:true },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "searching": false,
+                "paging": false,
+                "info": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "cuotas",
+                        "title": 'Cantidad de Cuotas',
+                        "render": function(data, type, full, meta) {
+                            return "<span id='cantidadGrid'>" + data + "</span>";
+                        }
+                    },
+                    {
+                        "data": "interes",
+                        "title": 'Porcentaje',
+                        "render": function(data, type, full, meta) {
+                            return "<span id='porcentajeGrid'>" + data + "</span>";
+                        }
+                    },
+                    {
+                        "sClass": "textAlignRight",
+                        "title": 'Importe Total',
+                        "render": function (data, type, full, meta) {
+                            var interes = 0
+                            if (parseCurrency(full['interes']) != 0)
+                                interes = parseCurrency($("#formaPagoImporte").val()) * parseCurrency(full['interes']) / 100;
+                            var importeTotal = parseCurrency($("#formaPagoImporte").val()) + interes;
+                            return "<span class='numero' id='importeGrid'>" + numeral(importeTotal).format('0,0.00') + "</span>";
+                        }
+                    },
+                    {
+                        "sClass": "textAlignRight",
+                        "title": 'Importe Por Cuota',
+                        "render": function (data, type, full, meta) {
+                            var interes = 0
+                            if (parseCurrency(full['interes']) != 0)
+                                interes = parseCurrency($("#formaPagoImporte").val()) * parseCurrency(full['interes']) / 100;
+                            var importeTotal = parseCurrency($("#formaPagoImporte").val()) + interes;
+
+                            var importeCuota = importeTotal / parseCurrency(full['cuotas']);
+                            return "<span class='numero' id='importePorCuotaGrid'>" + numeral(importeCuota).format('0,0.00') + "</span>";
+                        }
+                    },
+                ],
+            });
+        }
+
+        // #endregion Tarjetas - Detalles Cuotas
+
+        if ($('#hiddenTipoMonedaComprobante').val() != "PESOS")
+            $('#formaPagoCotizacion').removeAttr('disabled');
+
+        generarTablaFormasPagos();
+
+        $('body').on('click',
+            '#btnFormasPagos',
+            function() {
+                ventaId = $(this).attr('name');
+                $('#montoCancelar').text($(this).attr('importe'));
+                generarTablaFormasPagos();
+            });
+    });
+</script>

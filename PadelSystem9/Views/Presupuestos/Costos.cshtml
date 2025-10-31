@@ -1,0 +1,540 @@
+﻿<!-- Grilla Fabricados -->
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-header">Fabricados - Total:  <span id="spanTotalFabricado"></span></div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered border-bottom dataTable no-footer" style="cursor: pointer" id="dataTables-fabricados" width="100%"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Grilla No Fabricados -->
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-header">No Fabricados - Total:  <span id="spanTotalNoFabricado"></span></div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered border-bottom dataTable no-footer" style="cursor: pointer" id="dataTables-nofabricados" width="100%"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Desglosado -->
+<div class="modal fade" id="confirmDesglosado" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="z-index: 9990 !important">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Costos Desglosados</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="table-responsive">
+                            <table class="table table-bordered border-bottom dataTable no-footer" id="dataTables-desglose" width="100%"></table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-bs-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(function () {
+
+        $.ajax({
+            url: '@Url.Action("CostosGrilla")',
+            "data": {
+                id: $("#presupuestoId").val()
+            },
+            dataType: 'json',
+            type: 'GET',
+            success: function (data) {
+                generarTablaFabricados(data.listFabricado);
+                generarTablaNoFabricados(data.listNoFabricado);
+            }
+        });
+
+        function generarTablaFabricados(data) {
+            var oTableF = $('#dataTables-fabricados').DataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Costos - Fabricados',
+                    }
+                ],
+                "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "data": data,
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "material",
+                        "title": 'Material',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "unidadMedida",
+                        "title": 'Unid. Med.',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "rubro",
+                        "title": 'Rubro',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "subrubro",
+                        "title": 'Subrubro',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "proveedor",
+                        "title": 'Proveedor',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fecha",
+                        "title": 'Fecha',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "precio",
+                        "title": 'Precio',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "volumenAgrupado",
+                        "title": 'Volumen',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "calculoPrecioVentaAgrupado",
+                        "title": 'Costo Total',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    // {
+                    //     "data": "observaciones",
+                    //     "title": 'Obs.',
+                    //     "className": 'text-center',
+                    //     "render": function (data, type, full, meta) {
+                    //         var algo = "";
+                    //         if (data != '')
+                    //             algo += '<button type="button" class="btn btn-success btn-sm" title="' + data + '"><span class="fa fa-check"></span></button>';
+                    //         else
+                    //             algo += '<button type="button" class="btn btn-danger btn-sm" title=""><span class="fa fa-times"></span></button>';
+                    //         return algo;
+                    //     }
+                    // },
+                ],
+                // "fnInitComplete": function (oSettings) {
+                //     //On click in row, redirect to page Product of ID
+                //     $(oTableF.fnGetNodes()).click(function () {
+                //         var iPos = oTable.fnGetPosition(this);
+                //         var aData = oSettings.aoData[iPos]._aData;
+                //         //redirect
+                //         $('#confirmDesglosado').modal('show');
+
+                //         // Generar registros con datos heredados + detalle
+                //         var detalle = aData.desagregado.map(function (d) {
+                //             return {
+                //                 material: aData.material,
+                //                 unidadMedida: aData.unidadMedida,
+                //                 rubro: aData.rubro,
+                //                 subrubro: aData.subrubro,
+                //                 proveedor: aData.proveedor,
+                //                 fecha: aData.fecha,
+                //                 precio: d.precio,
+                //                 volumen: d.volumen,
+                //                 costoTotal: d.costoTotal
+                //             };
+                //         });
+
+                //         generarTablaDesglosados(detalle);
+                //     });
+                // },
+                "fnInitComplete": function (oSettings) {
+                    // acá ya tenemos la instancia DataTable
+                    var api = this.api();
+
+                    $(api.rows().nodes()).on('click', function () {
+                        var aData = api.row(this).data();
+
+                        $('#confirmDesglosado').modal('show');
+
+                        // Generar registros con datos heredados + detalle
+                        var detalle = aData.desagregado.map(function (d) {
+                            return {
+                                material: aData.material,
+                                unidadMedida: aData.unidadMedida,
+                                rubro: aData.rubro,
+                                subrubro: aData.subrubro,
+                                proveedor: aData.proveedor,
+                                fecha: aData.fecha,
+                                precio: d.precio,
+                                volumen: d.volumen,
+                                costoTotal: d.costoTotal,
+                                observaciones: d.observaciones
+                            };
+                        });
+
+                        generarTablaDesglosados(detalle);
+                    });
+                },
+                "drawCallback": function (settings) {
+                    var api = this.api();
+                    var totalCalculado = 0;
+
+                    api.rows().data().each(function (rowData) {
+                        totalCalculado += parseCurrency(rowData.volumenAgrupado);
+                    });
+
+                    $('#spanTotalFabricado').text(numeral(totalCalculado).format('0,0.00'));
+                },
+            });
+
+            $('#dataTables-example_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        function generarTablaNoFabricados(data) {
+            var oTableNF = $('#dataTables-nofabricados').DataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Costos - No Fabricados',
+                    }
+                ],
+                "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "data": data,
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "material",
+                        "title": 'Material',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "unidadMedida",
+                        "title": 'Unid. Med.',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "rubro",
+                        "title": 'Rubro',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "subrubro",
+                        "title": 'Subrubro',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "proveedor",
+                        "title": 'Proveedor',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fecha",
+                        "title": 'Fecha',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "precio",
+                        "title": 'Precio',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "volumenAgrupado",
+                        "title": 'Volumen',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "calculoPrecioVentaAgrupado",
+                        "title": 'Costo Total',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    // {
+                    //     "data": "observaciones",
+                    //     "title": 'Obs.',
+                    //     "className": 'text-center',
+                    //     "render": function (data, type, full, meta) {
+                    //         var algo = "";
+                    //         if (data != '')
+                    //             algo += '<button type="button" class="btn btn-success btn-sm" title="' + data + '"><span class="fa fa-check"></span></button>';
+                    //         else
+                    //             algo += '<button type="button" class="btn btn-danger btn-sm" title=""><span class="fa fa-times"></span></button>';
+                    //         return algo;
+                    //     }
+                    // },
+                ],
+                "fnInitComplete": function (oSettings) {
+                    // acá ya tenemos la instancia DataTable
+                    var api = this.api();
+
+                    $(api.rows().nodes()).on('click', function () {
+                        var aData = api.row(this).data();
+
+                        $('#confirmDesglosado').modal('show');
+
+                        // Generar registros con datos heredados + detalle
+                        var detalle = aData.desagregado.map(function (d) {
+                            return {
+                                material: aData.material,
+                                unidadMedida: aData.unidadMedida,
+                                rubro: aData.rubro,
+                                subrubro: aData.subrubro,
+                                proveedor: aData.proveedor,
+                                fecha: aData.fecha,
+                                precio: d.precio,
+                                volumen: d.volumen,
+                                costoTotal: d.costoTotal,
+                                observaciones: d.observaciones
+                            };
+                        });
+
+                        generarTablaDesglosados(detalle);
+                    });
+                },
+                "drawCallback": function (settings) {
+                    var api = this.api();
+                    var totalCalculado = 0;
+
+                    api.rows().data().each(function (rowData) {
+                        totalCalculado += parseCurrency(rowData.volumenAgrupado);
+                    });
+
+                    $('#spanTotalNoFabricado').text(numeral(totalCalculado).format('0,0.00'));
+                }
+            });
+
+            $('#dataTables-example_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        function generarTablaDesglosados(data){
+            var oTable1 = $('#dataTables-desglose').DataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Costos - Desglose',
+                    }
+                ],
+                // "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "data": data,
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "material",
+                        "title": 'Material',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "unidadMedida",
+                        "title": 'Unid. Med.',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "rubro",
+                        "title": 'Rubro',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "subrubro",
+                        "title": 'Subrubro',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "proveedor",
+                        "title": 'Proveedor',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fecha",
+                        "title": 'Fecha',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "precio",
+                        "title": 'Precio',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "volumen",
+                        "title": 'Volumen',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "costoTotal",
+                        "title": 'Costo Total',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "observaciones",
+                        "title": 'Obs.',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if (data != '')
+                                algo += '<button type="button" class="btn btn-success btn-sm" title="' + data + '"><span class="fa fa-check"></span></button>';
+                            else
+                                algo += '<button type="button" class="btn btn-danger btn-sm" title=""><span class="fa fa-times"></span></button>';
+                            return algo;
+                        }
+                    },
+                ],
+            });
+        }
+
+        $('#confirmDesglosado').on('shown.bs.modal', function () {
+            $('#dataTables-desglosados').DataTable().columns.adjust().draw();
+        });
+    });
+</script>

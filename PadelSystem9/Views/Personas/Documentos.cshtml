@@ -1,0 +1,784 @@
+﻿@* @using Entities *@
+@if (ViewBag.Alta == true)
+{
+    <!-- Modal Agregar-->
+    <div class="row">
+        <div class="col-lg-12">
+            <button type="button" class="btn btn-info  btn-block" id="btnAgregarForm"><i class="fa fa-plus"></i> Agregar</button>
+        </div>
+    </div>
+}
+<form class="form-horizontal rowAlt" role="form" id="formPrincipal" style="display: none;">
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Tipo <span class="marcaCampoObligatorio"> *</span></label>
+                            <select class="form-control input-sm form-select" style="width: 100%;" id="tipo" name="tipo">
+                                @foreach (var item in BusinessLogic.ClasificadoresAdmin.GetList("Documentos Tipos"))
+                                {
+                                    <option value="@item.Clas_Id">@item.Clas_Desc</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Fecha Aprobado <span class="marcaCampoObligatorio"> *</span></label>
+                            <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaAprobado" name="fechaAprobado" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Fecha Vigencia</label>
+                            <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaVigencia" name="fechaVigencia" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Adjunto</label>
+                            <input id="input-id" type="file" class="form-control" name="imagen" data-show-preview="false">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Observaciones</label>
+                            <textarea rows="2" class="form-control input-sm" name="observaciones" id="observaciones"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="pull-right btn-Cont">
+                <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered table-hover" id="dataTables-example">
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal Editar-->
+<div class="modal fade" id="confirmEdit" style="display:none" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title"> Editar</h4>
+                <button class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">x</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="formEdit" class="form-horizontal" method="post">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Tipo <span class="marcaCampoObligatorio"> *</span></label>
+                                    <select class="form-control input-sm form-select" style="width: 100%;" id="tipoEdit" name="tipoEdit">
+                                        @foreach (var item in BusinessLogic.ClasificadoresAdmin.GetList("Documentos Tipos"))
+                                        {
+                                            <option value="@item.Clas_Id">@item.Clas_Desc</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Fecha Aprobado <span class="marcaCampoObligatorio"> *</span></label>
+                                    <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaAprobadoEdit" name="fechaAprobadoEdit" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Fecha Vigencia</label>
+                                    <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaVigenciaEdit" name="fechaVigenciaEdit" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Subir Archivo</label>
+                                    <input id="input-idEdit" type="file" class="form-control" name="imagenEdit" data-show-preview="false">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Adjunto</label>
+                                    <input type="text" class="form-control input-sm" id="textoAdjuntoEdit" name="textoAdjuntoEdit" disabled />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Observaciones</label>
+                                    <textarea rows="2" class="form-control input-sm" name="observacionesEdit" id="observacionesEdit"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                        <div class="modal-footer">
+                            @if (ViewBag.Alta == true)
+                            {
+                                <button type="submit" class="btn btn-primary btn-rounded" id="btnEditar"><i class="fa fa-check"></i> Confirmar</button>
+                            }
+                            <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Modal Eliminar-->
+<div class="modal fade" id="confirmDelete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog" style="width: 90%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Eliminar</h4>
+                <input type="hidden" id="idDelete" />
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                ¿Confirma que desea eliminar el registro?
+            </div>
+            <div class="modal-footer">
+                @if (ViewBag.Alta == true)
+                {
+                    <button type="button" class="btn btn-danger btn-rounded deleteRegistro"><i class="fa fa-check"></i> Confirmar</button>
+                }
+                <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+    var id;
+    $(function () {
+         //Select2//
+        $("#tipo").select2();
+        $("#tipoEdit").select2();
+        //inicializarInputFile("input-id");
+
+        //Grilla Principal//
+        function generarTabla(){
+            $('#dataTables-example').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Documentos',
+                    }
+                ],
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("DocumentosGrilla")',
+                    "data": { id: $('#personaId').val() },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "tipo",
+                        "title": 'Tipo',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="tipoGrid">' + data + '</span><input type="hidden" id="hiddenTipo" value="' + full['tipoId'] + '"/>';
+                        }
+                    },
+                    {
+                        "data": "fechaAprobado",
+                        "title": 'Fecha Aprobado',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="fechaAprobadoGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fechaVigencia",
+                        "title": 'Fecha Vigencia',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="fechaVigenciaGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "",
+                        "title": 'Adjunto',
+                        "class": "text-center",
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if (full['adjunto'] == "") {
+                                algo += '<button type="button" class="btn btn-danger btn-sm " title="Cargar Documento" id="' + full['id'] + '" target="_blank" ><span class="fa fa-times"></span></button>';
+                            }
+                            else {
+                                algo += '<a type="button" class="btn btn-success btn-sm " title="Ver Documento" id="' + full['id'] + '" target="_blank" href="/Uploads/PersonasDocumentos/' + full['adjunto'] + '"><span style="margin-right:0px;" class="fa fa-check"></span></a>';
+                            }
+                            return algo;
+                        }
+                    },
+                    {
+                        "data": "observaciones",
+                        "title": 'Observaciones',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="observacionesGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "",
+                        "title": 'Acciones',
+                        "class": "text-center",
+                        "render": function (data, type, full, meta) {
+
+                            var algo = "";
+                            if ('@ViewBag.Alta' == 'True') {
+                                algo += '<button type="button" class="btn btn-success btn-sm editarRegistro" title="Editar" id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#confirmEdit"><span class="glyphicon glyphicon-pencil"></span></button>';
+                                algo += '<button type="button" class="btn btn-danger btn-sm preDelete" title="Eliminar" id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#confirmDelete" style="margin-left: 5px;"><span class="glyphicon glyphicon-trash"></span></button>';
+                            }
+                            return algo;
+                        }
+                    }
+                ],
+            });
+
+            $('.dataTables_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+         //Agregar//
+
+
+
+        $('#fechaAprobado').on("change", function () {
+            fv.revalidateField('fechaAprobado');
+            fv.revalidateField('fechaVigencia');
+        });
+
+        $('#fechaVigencia').on("change", function () {
+            fv.revalidateField('fechaVigencia');
+        });
+
+        debugger;
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    tipo: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    fechaAprobado: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                           date: {
+                                max: "@DateTime.Now.ToString("dd/MM/yyyy")",
+                                format: 'DD/MM/YYYY',
+                                message: 'la fecha aprobado no puede ser mayor a la fecha actual'
+                            }
+                        }
+                    },
+                    fechaVigencia: {
+                        validators: {
+                            date: {
+                                min : "@DateTime.Now.ToString("dd/MM/yyyy")",
+                                format: 'DD/MM/YYYY',
+                                message: 'la fecha vencimiento no puede ser menor a la fecha actual'
+                            }
+                        }
+                    },
+                    imagen: {
+                        validators: {
+                            file: {
+                                maxSize: "@ViewBag.TamañoArchivo" * 1048576,
+                                message: 'el tamaño del archivo no puede superar el tamaño definido en Parametros Generales'
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                case 'tipo':
+                                case 'fechaAprobado':
+                                case 'fechaVigencia':
+                                case 'imagen':
+                                    return '.form-group';
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Per_Id": $("#personaId").val(),
+                "Clas_TipoDoc_Id": $("#tipo").val(),
+                "PerDoc_FechaAprobado": $("#fechaAprobado").val(),
+                "PerDoc_FechaVigencia": $("#fechaVigencia").val(),
+                "PerDoc_Obs": $("#observaciones").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Documentos")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        if ($("#input-id").val() != "")
+                            uploadfile(results.msg);
+                        new PNotify({
+                            title: 'Éxito',
+                            text: "Registro guardado exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+
+                        $('#tabDocumentos').removeClass('sinInfo text-info');
+                        $('#tabDocumentos i').remove();
+
+                        $('#observaciones,#tipo,#fechaAprobado,#fechaVigencia').val('');
+                        $("#formPrincipal").hide();
+                        fv.resetForm();
+                        generarTabla();
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+
+        //Funcion Adjunto Agregar//
+        function uploadfile(docId) {
+            var bannerImage = $("#input-id").val();
+            if (bannerImage) {
+                var file = document.getElementById('input-id').files[0];
+                var formData = new FormData();
+
+                // Cambiar el nombre clave para coincidir con el parámetro del método ASP.NET Core
+                formData.append("bannerImage", file);
+                formData.append("id", docId); // Pasar el ID como parte del FormData
+
+                var xhr = new XMLHttpRequest();
+                var url = "@Url.Action("UploadArchivo")"; // Endpoint del controlador ASP.NET Core
+                xhr.open('POST', url, true); // Cambiado a asíncrono (true) para mejor rendimiento
+
+                xhr.onload = function (e) {
+                    if (xhr.status === 200) {
+                        var response = JSON.parse(xhr.responseText);
+                        if (response.success == false) {
+                            new PNotify({
+                                title: 'Error!',
+                                    text: response.msg,
+                                type: 'warning',
+                                hide: true,
+                                delay: 3000,
+                                styling: 'bootstrap3',
+                                animation: 'slide'
+                            });
+
+                        } else {
+                            new PNotify({
+                                title: "Éxito!",
+                                text: "Archivo subido correctamente",
+                                type: 'success',
+                                hide: true,
+                                delay: 3000,
+                                styling: 'bootstrap3',
+                                animation: 'slide'
+                            });
+                            // Aquí puedes manejar la respuesta si necesitas mostrar algo
+                        }
+                    } else {
+                            new PNotify({
+                                    title: 'Error!',
+                                    text: "Hubo un problema al comunicarse con el servidor.",
+                                    type: 'warning',
+                                    hide: true,
+                                    delay: 3000,
+                                    styling: 'bootstrap3',
+                                    animation: 'slide'
+                                });
+                    }
+                };
+
+                xhr.onerror = function () {
+                        new PNotify({
+                            title: 'Error!',
+                                text: "No se pudo completar la solicitud.",
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                };
+
+                xhr.send(formData); // multipart/form-data
+                $('#input-id').fileinput('reset');
+            }
+        }
+@* 
+        function uploadfile(docId) {
+            var bannerImage = $("#input-id").val();
+            if (bannerImage) {
+                var file = document.getElementById('input-id').files[0];
+                var formData = new FormData();
+                formData.append(file.name, file);
+                var xhr = new XMLHttpRequest();
+                var url = "@Url.Action("UploadArchivo")/" + docId;
+                xhr.open('POST', url, false);
+                xhr.onload = function (e) {
+                    var response = $.parseJSON(e.target.response);
+                    if (response.success == false) {
+                        $.growl.error({
+                            title: "Error!",
+                            message: response.msg,
+                            size: 'large'
+                        });
+                    } else {
+                       // $('#divDescargar').show();
+                    }
+                };
+                xhr.send(formData);  // multipart/form-data
+                $('#input-id').fileinput('reset');
+            }
+        } *@
+        //Funcion Adjunto Editar//
+
+        function uploadfileEdit(docId) {
+                var bannerImage = $("#input-idEdit").val();
+                if (bannerImage) {
+                        var file = document.getElementById('input-idEdit').files[0];
+                    var formData = new FormData();
+
+                    // Cambiar el nombre clave para coincidir con el parámetro del método ASP.NET Core
+                    formData.append("bannerImage", file);
+                    formData.append("id", docId); // Pasar el ID como parte del FormData
+
+                    var xhr = new XMLHttpRequest();
+                    var url = "@Url.Action("UploadArchivo")"; // Endpoint del controlador ASP.NET Core
+                    xhr.open('POST', url, true); // Cambiado a asíncrono (true) para mejor rendimiento
+
+                    xhr.onload = function (e) {
+                        if (xhr.status === 200) {
+                            var response = JSON.parse(xhr.responseText);
+                            if (response.success == false) {
+                                new PNotify({
+                                    title: 'Error!',
+                                        text: response.msg,
+                                    type: 'warning',
+                                    hide: true,
+                                    delay: 3000,
+                                    styling: 'bootstrap3',
+                                    animation: 'slide'
+                                });
+
+                            } else {
+                                new PNotify({
+                                    title: "Éxito!",
+                                    text: "Archivo subido correctamente",
+                                    type: 'success',
+                                    hide: true,
+                                    delay: 3000,
+                                    styling: 'bootstrap3',
+                                    animation: 'slide'
+                                });
+                                // Aquí puedes manejar la respuesta si necesitas mostrar algo
+                            }
+                        } else {
+                                new PNotify({
+                                        title: 'Error!',
+                                        text: "Hubo un problema al comunicarse con el servidor.",
+                                        type: 'warning',
+                                        hide: true,
+                                        delay: 3000,
+                                        styling: 'bootstrap3',
+                                        animation: 'slide'
+                                    });
+                        }
+                    };
+
+                    xhr.onerror = function () {
+                            new PNotify({
+                                title: 'Error!',
+                                    text: "No se pudo completar la solicitud.",
+                                type: 'warning',
+                                hide: true,
+                                delay: 3000,
+                                styling: 'bootstrap3',
+                                animation: 'slide'
+                            });
+                    };
+
+                    xhr.send(formData); // multipart/form-data
+                    $('#input-id').fileinput('reset');
+                }
+        }
+
+
+
+        //Editar//
+        $('#confirmEdit').on('hidden.bs.modal', function (e) {
+            $('td').css('background-color', '');
+            if (id == null)
+                generarTabla();
+        });
+
+        $('body').off('click', '.editarRegistro').on('click', '.editarRegistro', function () {
+            id = this.id;
+            $(this).parent().parent().find('td').css('background-color', 'yellow');
+            $('#observacionesEdit').val($(this).parents('tr').find('#observacionesGrid').text());
+            $('#fechaAprobadoEdit').val($(this).parents('tr').find('#fechaAprobadoGrid').text());
+            $('#fechaVigenciaEdit').val($(this).parents('tr').find('#fechaVigenciaGrid').text());
+            var table = $('#dataTables-example').DataTable();
+            var aData = table.row($(this).parents('tr')).data();
+            $('#tipoEdit').val(aData.tipoId).trigger('change.select2');
+            $("#textoAdjuntoEdit").val(aData.adjunto)
+        });
+
+
+        $('#fechaEdit').on("change", function () {
+            fvEdit.revalidateField('fechaEdit');
+            fvEdit.revalidateField('fechaVencimientoEdit');
+        });
+
+        $('#fechaVencimientoEdit').on("change", function () {
+            fvEdit.revalidateField('fechaVencimientoEdit');
+        });
+
+         const fvEdit = FormValidation.formValidation(
+            document.getElementById('formEdit'),
+            {
+                fields: {
+                    tipoEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    fechaAprobadoEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                           date: {
+                                max: "@DateTime.Now.ToString("dd/MM/yyyy")",
+                                format: 'DD/MM/YYYY',
+                                message: 'la fecha aprobado no puede ser mayor a la fecha actual'
+                            }
+                        }
+                    },
+                    fechaVigenciaEdit: {
+                        validators: {
+                            date: {
+                                min : "@DateTime.Now.ToString("dd/MM/yyyy")",
+                                format: 'DD/MM/YYYY',
+                                message: 'la fecha vencimiento no puede ser menor a la fecha actual'
+                            }
+                        }
+                    },
+                    imagenEdit: {
+                        validators: {
+                            file: {
+                                maxSize: "@ViewBag.TamañoArchivo" * 1048576,
+                                message: 'el tamaño del archivo no puede superar el tamaño definido en Parametros Generales'
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                case 'tipoEdit':
+                                case 'fechaAprobadoEdit':
+                                case 'fechaVigenciaEdit':
+                                case 'imagenEdit':
+                                    return '.form-group';
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "PerDoc_Id": id,
+                "Per_Id": $("#personaId").val(),
+                "Clas_TipoDoc_Id": $("#tipoEdit").val(),
+                "PerDoc_FechaAprobado": $("#fechaAprobadoEdit").val(),
+                "PerDoc_FechaVigencia": $("#fechaVigenciaEdit").val(),
+                "PerDoc_Obs": $("#observacionesEdit").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Documentos")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        if ($("#input-idEdit").val() != "")
+                            console.log($("#input-idEdit").val());
+                            uploadfileEdit(results.msg);
+
+                            new PNotify({
+                                title: "Éxito",
+                                text: "Registro guardado exitosamente",
+                                type: 'success',
+                                hide: true,
+                                delay: 3000,
+                                styling: 'bootstrap3',
+                                animation: 'slide'
+                            });
+
+                        id = 0;
+                        $('#observacionesEdit,#tipoEdit, #fechaAprobadoEdit, #fechaVigenciaEdit').val('');
+                        $("#confirmEdit").modal('hide');
+                        fvEdit.resetForm();
+                        generarTabla();
+                    } else {
+                        new PNotify({
+                            title: "Error!",
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+
+        $('#confirmEdit, #confirmDelete, #visualizarRegistro').on('hidden.bs.modal', function (e) {
+                $('td').css('background-color', '');
+                if (id == null)
+                    generarTabla();
+        });
+        $('body').off('click', '.preDelete').on('click', '.preDelete', function () {
+            $("#idDelete").val(this.id);
+        });
+        $('body').off('click', '.deleteRegistro').on('click', '.deleteRegistro', function () {
+            $.ajax({
+                url: '@Url.Action("DocumentosDelete")',
+                data: { id: $("#idDelete").val() },
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Éxito',
+                                text: "Registro eliminado exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                        $('#confirmEdit, #confirmDelete').modal('hide');
+                        id = null;
+                        generarTabla();
+
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                },
+                type: "POST"
+            });
+        });
+        generarTabla();
+    });
+
+</script>

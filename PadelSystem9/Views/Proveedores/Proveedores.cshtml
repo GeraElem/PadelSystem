@@ -1,0 +1,181 @@
+﻿@model DataAccess.Proveedores
+@using System
+<form class="form-horizontal rowAlt" role="form" id="formPrincipal">
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Código</label>
+                            <input type="text" class="input-sm form-control" id="codigo" name="codigo" maxlength="10" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Fecha Desde <span class="marcaCampoObligatorio"> *</span></label>
+                            <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" id="fechaDesde" name="fechaDesde" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Fecha Hasta</label>
+                            <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" id="fechaHasta" name="fechaHasta" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" />
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Observación</label>
+                            <textarea rows="2" style="width: 100% !important" class="form-control input-sm" id="observacion" name="observacion"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="pull-right btn-Cont">
+                <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+    $(function () {
+
+        $('#fechaDesde').on("change", function () {
+            fv.revalidateField('fechaDesde');
+            fv.revalidateField('fechaHasta');
+        });
+
+        $('#fechaHasta').on("change", function () {
+            fv.revalidateField('fechaHasta');
+        });
+
+        const fechaMayor = function () {
+            return {
+                validate: function (input) {
+
+                    if ($('#fechaHasta').val() == '')
+                        return { valid: true };
+
+                    var d1 = $('#fechaDesde').val();
+                    var d2 = $('#fechaHasta').val();
+                    d1 = d1.split('/');
+                    d2 = d2.split('/');
+                    d1 = new Date(d1.pop(), d1.pop() - 1, d1.pop());
+                    d2 = new Date(d2.pop(), d2.pop() - 1, d2.pop());
+                    return {
+                        valid: d2 >= d1,
+                    };
+                },
+            };
+        };
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    fechaDesde: {
+                        validators: {
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "no puede ser mayor a la actual",
+                                max: '@(DateTime.Now.ToString("dd/MM/yyyy"))'
+                            },
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    fechaHasta: {
+                        validators: {
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "Formato incorrecto"
+                            },
+                            dates: {
+                                message: "La fecha debe ser posterior a la fecha de presupuesto"
+                            },
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var parametro = {
+                "Prov_Id": $("#provId").val(),
+                "Per_Id": $('#perId').val(),
+                "Prov_Codigo": $("#codigo").val(),
+                "Prov_FechaDesde": $("#fechaDesde").val(),
+                "Prov_FechaHasta": $("#fechaHasta").val(),
+                "Prov_Obs": $("#observacion").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Proveedores")',
+                type: 'POST',
+                data: parametro,
+                success: function(results) {
+                    if (results.success) {
+                        if ($('#provId').val() > 0) {
+                            new PNotify({
+                                title: 'Éxito',
+                                text: "Datos actualizados exitosamente",
+                                type: 'success',
+                                hide: true,
+                                delay: 3000,
+                                styling: 'bootstrap3',
+                                animation: 'slide'
+                            });
+                            location.reload();
+
+                        } else {
+
+                            window.location.href = '@Url.Action("Index")/?id=' + results.perId;
+                        }
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+    });
+</script>
+@if (Model != null)
+{
+    <script>
+        $(function () {
+            $("#persona").val('@Model.Per_Id').change();
+            $("#codigo").val('@(Model.Prov_Codigo ?? "")');
+            $("#fechaDesde").val('@Model.Prov_FechaDesde.ToString("dd/MM/yyyy")');
+            $("#fechaHasta").val('@(Model.Prov_FechaHasta != null ? Model.Prov_FechaHasta.Value.ToString("dd/MM/yyyy") : "")');
+            $("#observacion").val('@Html.Raw(Model.Prov_Obs ?? "")');
+        });
+    </script>
+}

@@ -1,0 +1,418 @@
+﻿@*
+    Creado por Fede 🦅
+
+    La idea de este componente es centralizar todo el funcionamiento de "favoritos".
+
+    Las funciones que deberian estar implementadas son:
+        _ Agregar dinamicamente el icono de favoritos en el header de cada vista
+        _ Permitir dar de alta el favorito
+        _ Permitir dar de baja el favorito
+*@
+@using Microsoft.AspNetCore.Http.Extensions
+
+@{
+    string url = Context.Request.GetDisplayUrl();
+}
+
+<style>
+    #ulDropdownFavoritos li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 5px;
+    }
+
+        #ulDropdownFavoritos li a {
+            flex-grow: 1;
+            text-decoration: none;
+        }
+
+        #ulDropdownFavoritos li .removerFavoritoMenu {
+            cursor: pointer;
+            color: red;
+            margin-left: 10px; /* Espacio entre el link y el icono */
+        }
+</style>
+
+<!-- Estructura para el icono de favorito que se va a ver a la derecha del header -->
+<script type="text/template" id="favoritoTemplate">
+    <span id="estrellaFavorito" class="glyphicon glyphicon-star-empty" style="color: #ff9b00e3; cursor: pointer" title="Agregar a favoritos"></span>
+</script>
+
+<!-- Estructura para las opciones en el menu Favoritos -->
+<script type="text/template" id="opcionMenufavoritoTemplate">
+    <li class="opcionMenuFavorito slide-item"><a href=""></a><span class="glyphicon glyphicon-remove removerFavoritoMenu" title="Eliminar favorito"></span></li>
+</script>
+
+<!-- Estructura para la opción de menú que informa que no hay favoritos -->
+<script type="text/template" id="opcionMenufavoritoSinFavoritosTemplate">
+    <li class="sin-favoritos"><span class="text-muted">Sin favoritos registrados</span></li>
+</script>
+
+<!-- Modal Agregar-->
+<div class="modal fade" id="confirmAgregarFavorito" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" style="width: 90%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Agregar Favorito</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form class="form-horizontal" id="formAgregarFavorito" method="post">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>URL</label>
+                                    <input type="text" class="form-control input-sm" id="urlAgregarFavorito" name="urlAgregarFavorito" disabled />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Nombre</label>
+                                    <input type="text" class="form-control input-sm" id="nombreAgregarFavorito" name="nombreAgregarFavorito" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary btn-rounded" id="btnAgregarFavorito"><i class="fa fa-check"></i> Confirmar</button>
+                    <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function obtenerUrlActual() {
+        return window.location.pathname + window.location.search;
+    }
+
+    function agregarFavoritoAHeader() {
+        // Encuentra el elemento con la clase 'page-title'
+        var pageHeader = $(".page-title");
+
+        // Obtiene el contenido del template del icono de favorito
+        var favoritoTemplateHTML = $("#favoritoTemplate").html();
+
+        // Agrega un espacio y luego el contenido al final del h4.page-title
+        pageHeader.append(" " + favoritoTemplateHTML);
+
+        // Obtener la lista de favoritos del localStorage
+        var favoritos = JSON.parse(localStorage.getItem('favoritos')) || [];
+
+        // Obtener la URL actual
+        var currentURL = obtenerUrlActual();
+
+        // Buscar si la URL actual está en la lista de favoritos
+        var favorito = favoritos.find(fav => fav.url === currentURL);
+
+        // Obtener el icono de favorito
+        var estrellaFavorito = $("#estrellaFavorito");
+
+        // Si existe, asignamos el ID al atributo data-id y marcamos la estrella como activa
+        if (favorito) {
+            estrellaFavorito
+                .attr("data-id", favorito.id)  // Guardamos el ID en data-id
+                .removeClass("glyphicon-star-empty")
+                .addClass("glyphicon-star")
+                .attr("title", "Eliminar favorito"); // Cambia el tooltip
+        } else {
+            // Si no es favorito, aseguramos que la estrella quede vacía
+            estrellaFavorito
+                .removeAttr("data-id")
+                .removeClass("glyphicon-star")
+                .addClass("glyphicon-star-empty")
+                .attr("title", "Agregar a favoritos"); // Cambia el tooltip
+        }
+    }
+
+    $(function () {
+        // #region Carga inicial
+
+        var ulDropdown = $("#ulDropdownFavoritos");
+
+        function obtenerUrlAbsoluta(urlRelativa) {
+            return new URL(urlRelativa, window.location.origin).href;
+        }
+
+        function agregarFavoritosAlMenu(favoritos) {
+            $(".opcionMenuFavorito").remove();
+
+            if (favoritos.length === 0) {
+                var opcion = $($("#opcionMenufavoritoSinFavoritosTemplate").html());
+
+                // Agregar al menú
+                ulDropdown.append(opcion);
+            } else {
+                favoritos.forEach(function (favorito) {
+                    // Clonar la plantilla
+                    var opcion = $($("#opcionMenufavoritoTemplate").html());
+
+                    // Convertimos la URL a absoluta
+                    var urlAbsoluta = obtenerUrlAbsoluta(favorito.url);
+
+                    // Configurar los valores
+                    opcion.find("a").attr("href", urlAbsoluta).text(favorito.nombre);
+
+                    // Agregar el data-id al botón de eliminar
+                    opcion.find(".removerFavoritoMenu").attr("data-id", favorito.id);
+
+                    // Agregar al menú
+                    ulDropdown.append(opcion);
+                });
+            }
+        }
+
+        // Si entro a la vista de inicio, precargo los favoritos
+        if (('@url').includes("Home/Index")) {
+            $.ajax({
+                url: '@Url.Action("FavoritosGrilla", "Seguridad")',
+                type: 'GET',
+                success: function (results) {
+                    // Guardamos los favoritos en localStorage
+                    localStorage.setItem('favoritos', JSON.stringify(results));
+
+                    // Agregamos al menú
+                    agregarFavoritosAlMenu(results);
+                }
+            });
+        } else { // Si no, busco los favoritos del local storage y los agrego al menu
+            var favoritosIniciales = JSON.parse(localStorage.getItem('favoritos')) || [];
+
+            agregarFavoritosAlMenu(favoritosIniciales);
+        }
+
+        // #endregion Carga inicial
+
+        agregarFavoritoAHeader();
+
+        $('body').off('click', '#estrellaFavorito').on('click', '#estrellaFavorito', function () {
+
+            if ($("#estrellaFavorito").hasClass("glyphicon-star-empty")) {
+                // Obtener el path y los parámetros de la URL
+                var currentPathWithParams = obtenerUrlActual();
+
+                // Asignar el resultado al campo #urlAgregarFavorito
+                $('#urlAgregarFavorito').val(currentPathWithParams);
+
+                // Obtener el texto del breadcrumb (sin el icono)
+                var breadcrumbText = $(".page-title").text().trim();
+
+                // Extraer el texto después del último ">"
+                var nombreFavorito = breadcrumbText.split(">").pop().trim();
+
+                // Obtener los textos de los elementos con la clase "sugerenciaNombreFavorito"
+                var sugerencias = $(".sugerenciaNombreFavorito").map(function () {
+                    return $(this).text().trim(); // Obtener y limpiar el texto
+                }).get().join(" - "); // Unirlos con " - "
+
+                // Si hay sugerencias, las concatenamos al nombreFavorito
+                if (sugerencias) {
+                    nombreFavorito += " - " + sugerencias;
+                }
+
+                // Asignar el resultado al campo #nombreAgregarFavorito
+                $('#nombreAgregarFavorito').val(nombreFavorito);
+
+                $('#confirmAgregarFavorito').modal('show');
+            } else {
+                eliminarFavorito();
+            }
+        });
+
+        fv = FormValidation.formValidation(
+            document.getElementById('formAgregarFavorito'),
+            {
+                fields: {
+                    nombreAgregarFavorito: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "SegUsuFav_Nombre": $("#nombreAgregarFavorito").val(),
+                "SegUsuFav_URL": $("#urlAgregarFavorito").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Favoritos", "Seguridad")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        if (results.segUsuFavId) {
+                            // Obtener la lista actual de favoritos o inicializar un array vacío
+                            var favoritos = JSON.parse(localStorage.getItem('favoritos')) || [];
+
+                            // Crear el nuevo objeto de favorito
+                            var nuevoFavorito = {
+                                id: results.segUsuFavId,
+                                url: $("#urlAgregarFavorito").val(),
+                                nombre: $("#nombreAgregarFavorito").val()
+                            };
+
+                            // Verificar si el ID ya existe para no duplicarlo
+                            var existe = favoritos.some(fav => fav.id === results.segUsuFavId);
+                            if (!existe) {
+                                favoritos.push(nuevoFavorito);
+                            }
+
+                            // Guardar la lista actualizada en localStorage
+                            localStorage.setItem('favoritos', JSON.stringify(favoritos));
+
+                            // Si es el primer favorito, eliminar el mensaje "Sin favoritos cargados"
+                            $(".sin-favoritos").remove();
+
+                            agregarFavoritosAlMenu(favoritos);
+                        }
+
+                        // Vacia los campos
+                        $('#nombreAgregarFavorito,#urlAgregarFavorito').val('');
+
+                        // Agregar el ID como atributo al icono de estrella
+                        $("#estrellaFavorito")
+                            .attr("data-id", results.segUsuFavId)
+                            .removeClass("glyphicon-star-empty")
+                            .addClass("glyphicon-star")
+                            .attr("title", "Eliminar favorito"); // Cambia el tooltip
+
+                        // Resetea el formulario
+                            fv.resetForm();
+
+                        // Oculta el emergente
+                        $('#confirmAgregarFavorito').modal('hide');
+                    } else {
+                        new PNotify({
+                            title: 'Error',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        // #region Eliminar Favorito
+
+        function eliminarFavorito() {
+            var idFavorito = parseInt($("#estrellaFavorito").attr("data-id")); // Obtener el ID guardado en data-id
+
+            if (!idFavorito) return;
+
+            $.ajax({
+                url: '@Url.Action("FavoritosEliminar", "Seguridad")',
+                type: 'POST',
+                data: { id: idFavorito  },
+                success: function (results) {
+                    if (results.success) {
+                        var favoritos = JSON.parse(localStorage.getItem('favoritos')) || [];
+                        favoritos = favoritos.filter(fav => fav.id != idFavorito); // Eliminar por ID
+                        localStorage.setItem('favoritos', JSON.stringify(favoritos));
+
+                        desmarcarEstrella();
+
+                        // Eliminar el <li> del menú
+                        $('.removerFavoritoMenu[data-id="' + idFavorito + '"]').closest('li').remove();
+
+                        comprobarSiNoQuedanFavoritos(favoritos);
+                    } else {
+                        new PNotify({
+                            title: 'Error',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        }
+
+        $('body').off('click', '.removerFavoritoMenu').on('click', '.removerFavoritoMenu', function () {
+            var idFavorito = $(this).data('id'); // Obtiene el valor de data-id
+            eliminarFavoritoDelMenu(idFavorito);
+        });
+
+        function eliminarFavoritoDelMenu(idFavorito) {
+            $.ajax({
+                url: '@Url.Action("FavoritosEliminar", "Seguridad")',
+                type: 'POST',
+                data: { id: idFavorito  },
+                success: function (results) {
+                    if (results.success) {
+                        var favoritos = JSON.parse(localStorage.getItem('favoritos')) || [];
+                        favoritos = favoritos.filter(fav => fav.id != idFavorito); // Eliminar por ID
+                        localStorage.setItem('favoritos', JSON.stringify(favoritos));
+
+                        // Eliminar el <li> del menú
+                        $('.removerFavoritoMenu[data-id="' + idFavorito + '"]').closest('li').remove();
+
+                        // Verificar si el favorito eliminado es el que está en la estrella
+                        var idEstrella = parseInt($("#estrellaFavorito").attr("data-id"));
+                        if (idEstrella === idFavorito) {
+                            desmarcarEstrella();
+                        }
+
+                        comprobarSiNoQuedanFavoritos(favoritos);
+                    } else {
+                        new PNotify({
+                            title: 'Error',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        }
+
+        function desmarcarEstrella() {
+            $("#estrellaFavorito")
+                .removeAttr("data-id")  // Quitamos el atributo data-id
+                .removeClass("glyphicon-star")
+                .addClass("glyphicon-star-empty")
+                .attr("title", "Agregar a favoritos"); // Cambia el tooltip
+        }
+
+        function comprobarSiNoQuedanFavoritos(favoritos) {
+            if (favoritos.length === 0) {
+                var opcion = $($("#opcionMenufavoritoSinFavoritosTemplate").html());
+
+                // Agregar al menú
+                ulDropdown.append(opcion);
+            }
+        }
+
+        // #endregion Eliminar Favorito
+
+    });
+</script>

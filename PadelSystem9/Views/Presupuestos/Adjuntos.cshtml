@@ -1,0 +1,521 @@
+﻿@if (ViewBag.Alta == true)
+{
+    <div class="row">
+        <div class="col-lg-12">
+            <button type="button" class="btn btn-info  btn-block" id="btnAgregarForm"><i class="fa fa-plus"></i> Agregar</button>
+        </div>
+    </div>
+}
+<div class="row">
+    <div class="col-lg-12">
+        <form class="form-horizontal rowAlt" role="form" id="formPrincipal" style="display: none;">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Referencia</label>
+                                    <input type="text" class="form-control input-sm" name="referencia" id="referencia" maxlength="100" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Fecha</label>
+                                    <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" id="fecha" name="fecha" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" value="@DateTime.Now.ToString("dd/MM/yyyy")" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-group">Subir Archivo</label>
+                                    <input id="adjunto" type="file" class="form-control" name="adjunto" data-show-preview="false">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Observación</label>
+                                    <textarea rows="2" class="form-control input-sm" name="observacion" id="observacion"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pull-right btn-Cont">
+                        <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Grilla -->
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered border-bottom dataTable no-footer" id="dataTables-example" width="100%"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar-->
+<div class="modal fade" id="confirmEdit" style="display:none" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title"> Editar</h4>
+                <button class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">x</span>
+                </button>
+            </div>
+            <form id="formEdit" class="form-horizontal" method="post">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Referencia</label>
+                                    <input type="text" class="form-control input-sm" name="referenciaEdit" id="referenciaEdit" maxlength="100" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Fecha</label>
+                                    <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" id="fechaEdit" name="fechaEdit" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" value="@DateTime.Now.ToString("dd/MM/yyyy")" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-group">Subir Archivo</label>
+                                    <input id="adjuntoEdit" type="file" class="form-control" name="adjuntoEdit" data-show-preview="false">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Adjunto cargado</label>
+                                    <input type="text" class="form-control input-sm" name="adjuntoCargadoEdit" id="adjuntoCargadoEdit" disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Observación</label>
+                                    <textarea rows="2" class="form-control input-sm" name="observacionEdit" id="observacionEdit"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer d-flex justify-content-between">
+                    @if (ViewBag.Alta == true)
+                    {
+                        <!-- Izquierda -->
+                        <div>
+                            <button type="button" class="btn btn-danger btn-rounded" id="btnPreDelete">
+                                <i class="glyphicon glyphicon-trash"></i> Eliminar
+                            </button>
+                        </div>
+
+                        <!-- Derecha -->
+                        <div>
+                            <button type="submit" class="btn btn-primary btn-rounded" id="btnEditar">
+                                <i class="fa fa-check"></i> Confirmar
+                            </button>
+                            <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal">
+                                <i class="fa fa-times"></i> Cancelar
+                            </button>
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Solo Derecha -->
+                        <div class="ms-auto">
+                            <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal">
+                                <i class="fa fa-times"></i> Cancelar
+                            </button>
+                        </div>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="confirmDelete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Eliminar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                ¿Confirma que desea eliminar?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="btnConfirmarDelete">Confirmar</button>
+                <button type="button" class="btn btn-default" data-bs-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var id = null;
+
+    $(function () {
+        function generarTabla() {
+            var oTable = $('#dataTables-example').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Adjuntos',
+                    }
+                ],
+                "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("AdjuntosGrilla")',
+                    "data": { id: $('#presupuestoId').val() },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "referencia",
+                        "title": 'Rereferencia',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fecha",
+                        "title": 'Fecha',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "adjunto",
+                        "title": 'Adjunto',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+
+                            algo += '<a type="button" class="btn btn-success btn-sm" title="Ver Documento" ' +
+                                    'target="_blank" ' +
+                                    'href="/Uploads/PresupuestosAdjuntos/' + data + '">' +
+                                    '<span class="fa fa-check"></span></a>';
+                            return algo;
+                        }
+                    },
+                    {
+                        "data": "observaciones",
+                        "title": 'Obs.',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if (data != '')
+                                algo += '<button type="button" class="btn btn-success btn-sm" title="' + data + '"><span class="fa fa-check"></span></button>';
+                            else
+                                algo += '<button type="button" class="btn btn-danger btn-sm" title=""><span class="fa fa-times"></span></button>';
+                            return algo;
+                        }
+                    },
+                ],
+                "fnInitComplete": function (oSettings) {
+                    var api = this.api();
+
+                    var datos = api.rows().data().toArray();
+
+                    $(oTable.fnGetNodes()).click(function (e) {
+                        if ($(e.target).closest('a, button').length > 0) {
+                            return;
+                        }
+                        $("#confirmEdit").modal('show');
+
+                        var iPos = oTable.fnGetPosition(this);
+                        var aData = oSettings.aoData[iPos]._aData;
+
+                        id = aData.id;
+                        $('#referenciaEdit').val(aData.referencia);
+                        $('#fechaEdit').val(aData.fecha);
+                        $('#adjuntoCargadoEdit').val(aData.adjunto);
+                        $('#observacionEdit').val(aData.observaciones);
+                    });
+                },
+            });
+
+            $('#dataTables-example_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+
+        // #region Agregar
+
+        $('#fecha').on("change", function () {
+            fv.revalidateField('fecha');
+        });
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    fecha: {
+                        validators: {
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "formato inválido",
+                            },
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    adjunto: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Pres_Id": $("#presupuestoId").val(),
+                "PresAdj_Referencia": $("#referencia").val(),
+                "PresAdj_Fecha": $("#fecha").val(),
+                "PresAdj_Obs": $("#observacion").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Adjuntos")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        uploadFile(results.id, "adjunto");
+
+                        mostrarNotificacionExito("Registro creado exitosamente");
+
+                        $("#referencia, #fecha, #adjunto, #observacion").val("");
+
+                        $('#tabAdjuntos').removeClass('sinInfo text-azure');
+                        $('#tabAdjuntos i').remove();
+
+                        fv.resetForm();
+
+                        generarTabla();
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+                }
+            });
+        });
+        debugger;
+        function uploadFile(docId, input) {
+            var bannerImage = $("#" + input).val();
+            if (bannerImage) {
+                var file = document.getElementById(input).files[0];
+                var formData = new FormData();
+                formData.append("archivo", file); // 👈 nombre debe coincidir con el parámetro en C#
+
+                var xhr = new XMLHttpRequest();
+                var url = "@Url.Action("UploadArchivo_Adjunto")/" + docId; // ojo que el nombre debe coincidir con el método
+                xhr.open('POST', url, false);
+                xhr.onload = function (e) {
+                    var response = $.parseJSON(e.target.response);
+                    if (response.success == false) {
+                        new PNotify({
+                            title: "Error!",
+                            text: response.msg, // 👈 corregido: antes tenías "results.msg" que no existía
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3'
+                        });
+                    } else {
+                        // $('#divDescargar').show();
+                    }
+                };
+                xhr.send(formData);  // multipart/form-data
+                $(input).fileinput('clear');
+            }
+        }
+
+        // #endregion Agregar
+
+        // #region Edit
+
+        $('#fechaEdit').on("change", function () {
+            fvEdit.revalidateField('fechaEdit');
+        });
+
+        const fvEdit = FormValidation.formValidation(
+            document.getElementById('formEdit'),
+            {
+                fields: {
+                    fechaEdit: {
+                        validators: {
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "formato inválido",
+                            },
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "PresAdj_Id": id,
+                "Pres_Id": $("#presupuestoId").val(),
+                "PresAdj_Referencia": $("#referenciaEdit").val(),
+                "PresAdj_Fecha": $("#fechaEdit").val(),
+                "PresAdj_Obs": $("#observacionEdit").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Adjuntos")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        if ($("#adjuntoEdit").val() != "")
+                            uploadFile(results.id, "adjuntoEdit");
+
+                        mostrarNotificacionExito("Registro actualizado exitosamente");
+
+                        fvEdit.resetForm();
+
+                        generarTabla();
+
+                        $("#confirmEdit").modal('hide');
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+                }
+            });
+        });
+
+        // #endregion Edit
+
+        // #region Eliminar
+
+        $('body').off('click', 'button#btnPreDelete').on('click', 'button#btnPreDelete', function () {
+            $("#confirmDelete").modal('show');
+        });
+
+        $('body').off('click', 'button#btnConfirmarDelete').on('click', 'button#btnConfirmarDelete', function () {
+                $.ajax({
+                    url: '@Url.Action("AdjuntosDelete")',
+                    data: { id: id },
+                    success: function (results) {
+                        if (results.success) {
+                            new PNotify({
+                                title: 'Exito!',
+                                text: 'Dato eliminado exitosamente',
+                                type: 'success',
+                                hide: true,
+                                styling: 'bootstrap3',
+                                delay: 2000
+                            });
+                        } else {
+                            new PNotify({
+                                title: 'Error!',
+                                text: results.msg,
+                                type: 'danger',
+                                hide: false,
+                                styling: 'bootstrap3',
+                                animation: 'slide'
+                            });
+                        }
+                        id = null;
+                        $('#confirmDelete, #confirmEdit').modal('hide');
+                        generarTabla();
+                    },
+                    type: "POST"
+                });
+            });
+
+        // #endregion Eliminar
+
+        generarTabla();
+    });
+
+</script>

@@ -1,0 +1,199 @@
+﻿@model DataAccess.Segmentos
+@using System
+@using System.Text.Json
+
+<form class="form-horizontal rowAlt" role="form" id="formPrincipal">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-md-1">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Código</label>
+                            <input type="text" class="form-control input-sm" name="codigo" id="codigo" disabled />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Descripción</label><span class="marcaCampoObligatorio"> *</span>
+                            <input type="text" class="form-control input-sm" name="descripcion" id="descripcion" maxlength="100" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label style="display: block;">Activo</label>
+                            <input type="checkbox" name="activo" id="activo" data-on-color="info" data-on-text="SI" data-off-text="NO" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Observación</label>
+                            <textarea rows="2" class="form-control input-sm" name="observacion" id="observacion"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @if (ViewBag.Alta == true)
+            {
+                if (ViewBag.PuedeEliminar == true)
+                {
+                    <div class="pull-left btn-Cont">
+                        <button type="button" class="btn btn-danger btn-rounded pull-right" style="margin-left:5px;" data-bs-toggle="modal" data-bs-target="#confirmDelete" id="btnDelete"><i class="glyphicon glyphicon-trash"></i> Eliminar</button>
+                    </div>
+                }
+                <div class="pull-right btn-Cont">
+                    <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                </div>
+            }
+        </div>
+    </div>
+</form>
+
+<!-- Modal Eliminar -->
+<div class="modal fade" id="confirmDelete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Eliminar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                ¿Confirma que desea eliminar el registro?
+            </div>
+            <div class="modal-footer">
+                @if (ViewBag.Alta == true)
+                {
+                    <button type="button" class="btn btn-primary btn-rounded delete"><i class="fa fa-check"></i> Confirmar</button>
+                }
+                <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var fv = null;
+    $(function () {
+        fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    descripcion: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Segm_Id": $("#segmentoId").val(),
+                "Segm_Codigo": $("#codigo").val(),
+                "Segm_Descripcion": $("#descripcion").val(),
+                "Segm_Activo": $('[name="activo"]').bootstrapSwitch('state'),
+                "Segm_Obs": $("#observacion").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Segmentos")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Éxito',
+                            text: "Registro actualizado exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'error',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        $('body').off('click', 'button.delete').on('click', 'button.delete', function () {
+            $.ajax({
+                url: '@Url.Action("SegmentosDelete")',
+                data: { id: $("#segmentoId").val() },
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Éxito',
+                            text: "Registro actualizado exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                        window.location.href = '@Url.Action("Buscador")';
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'error',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+
+               },
+                type: "POST"
+            });
+        });
+    });
+</script>
+@if (Model != null)
+{
+    <script>
+        $(function () {
+            $("#codigo").val('@Model.Segm_Codigo');
+            $("#descripcion").val('@Html.Raw(Model.Segm_Descripcion)');
+            $("#observacion").val(@Html.Raw(JsonSerializer.Serialize(Model.Segm_Obs ?? "")));
+
+            if ('@Model.Segm_Activo' == 'True') {
+                $("[name='activo']").bootstrapSwitch('state', true, true);
+            } else {
+                $("[name='activo']").bootstrapSwitch('state', false, true);
+            }
+        });
+    </script>
+}

@@ -1,0 +1,252 @@
+﻿@model DataAccess.Materiales
+@using System
+@using System.Text.Json
+
+<form class="form-horizontal rowAlt" role="form" id="formPrincipal">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Código</label>
+                            <input type="text" class="form-control input-sm" name="nombre" id="nombre" maxlength="50" style="text-transform: uppercase" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Descripción</label>
+                            <input type="text" class="form-control input-sm" name="descripcion" id="descripcion" style="text-transform: uppercase" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Rubro
+                            <select class="form-control input-sm" style="width: 100%;" id="rubro" name="rubro">
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Subrubro</label>
+                            <select class="form-control input-sm" style="width: 100%;" id="subrubro" name="subrubro">
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Observaciones</label>
+                            <textarea rows="2" class="form-control input-sm" name="observaciones" id="observaciones"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @if (ViewBag.Alta == true)
+            {
+                <div class="pull-left btn-Cont">
+                    <button type="button" class="btn btn-danger btn-rounded pull-right" style="margin-left:5px;" data-bs-toggle="modal" data-bs-target="#confirmDelete" id="btnDelete"><i class="glyphicon glyphicon-trash"></i> Eliminar</button>
+                </div>
+                <div class="pull-right btn-Cont">
+                    <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                </div>
+            }
+        </div>
+    </div>
+</form>
+
+<!-- Modal Eliminar -->
+<div class="modal fade" id="confirmDelete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Eliminar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                ¿Confirma que desea eliminar el registro?
+            </div>
+            <div class="modal-footer">
+                @if (ViewBag.Alta == true)
+                {
+                    <button type="button" class="btn btn-primary btn-rounded delete"><i class="fa fa-check"></i> Confirmar</button>
+                }
+                <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var fv = null;
+    $(function () {
+
+        $("#rubro, #subrubro").select2();
+
+        function cargarRubros() {
+            $.ajax({
+                url: '@Url.Action("GetRubros", "Rubros")',
+                dataType: 'json',
+                type: 'GET',
+                success: function (data) {
+                    $('#rubro').select2({
+                        data: data,
+                    });
+
+                    if("@(Model.Mat_Id > 0)" == "True"){
+                        $('#rubro').val(@Model.Rub_Id).trigger('change.select2');
+                    }
+                    cargarSubrubros();
+                }
+            });
+        }
+
+        cargarRubros();
+
+        $('#rubro').on("change", function () {
+            fv.revalidateField('rubro');
+
+            cargarSubrubros();
+        });
+
+        function cargarSubrubros() {
+            $.ajax({
+                url: '@Url.Action("GetSubRubrosByRubro", "Rubros")',
+                data: { rubroId: $('#rubro').val() },
+                dataType: 'json',
+                type: 'GET',
+                success: function (data) {
+                    $('#subrubro').empty().trigger("change.select2");
+                    $('#subrubro').select2({
+                        data: data,
+                        allowClear: true,
+                        placeholder: 'Seleccione un Subrubro'
+                    });
+
+                    if("@(Model.Mat_Id > 0 && Model.RubSub_Id != null)" == "True"){
+                        $('#subrubro').val(@Model.RubSub_Id).trigger('change.select2');
+                    }
+                }
+            });
+        }
+
+        fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    nombre: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    rubro: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Mat_Id": $("#materialId").val(),
+                "Mat_Nombre": $("#nombre").val(),
+                "Mat_Descripcion": $("#descripcion").val(),
+                "Rub_Id": $("#rubro").val(),
+                "RubSub_Id": $("#subrubro").val(),
+                "Mat_Activo": true,
+                "Mat_Obs": $("#observaciones").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Materiales")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Éxito',
+                            text: "Registro actualizado exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        $('body').off('click', 'button.delete').on('click', 'button.delete', function () {
+            $.ajax({
+                url: '@Url.Action("MaterialesDelete")',
+                data: { id: $("#materialId").val() },
+                success: function (results) {
+                    if (results.success) {
+                        $.growl.notice({
+                            title: "Éxito!",
+                            message: 'Registro eliminado exitosamente',
+                            size: 'large'
+                        });
+                        window.location.href = '@Url.Action("Buscador")';
+                    } else {
+                        $.growl.error({
+                            title: "Error!",
+                            message: results.msg,
+                            size: 'large'
+                        });
+                    }
+
+               },
+                type: "POST"
+            });
+        });
+    });
+</script>
+@if (Model != null)
+{
+    <script>
+        $(function () {
+            $("#nombre").val('@Model.Mat_Nombre');
+            $("#descripcion").val('@Html.Raw(Model.Mat_Descripcion)');
+            $("#observaciones").val(@Html.Raw(JsonSerializer.Serialize(Model.Mat_Obs ?? "")));
+        });
+    </script>
+}

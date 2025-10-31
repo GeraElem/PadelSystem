@@ -1,0 +1,1188 @@
+﻿@{
+    ViewData["Title"] = "Cajas Diarias";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="page-header">
+    <h1 class="page-title">Cajas Diarias</h1>
+    <div>
+        @if (ViewBag.Alta == true)
+        {
+            <button type="button" class="btn btn-info  btn-block" id="btnAgregar" data-bs-toggle="modal" data-bs-target="#confirmCarga">
+                <i class="fa fa-plus"></i> Caja Diaria
+            </button>
+        }
+    </div>
+</div>
+
+<div class="modal fade" id="confirmCarga" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-backdrop="static" data-keyboard="false" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Alta de Caja Diaria</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <form class="form-horizontal rowAlt" role="form" id="formDetalles">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Fecha</label>
+                                    <input type="text" class="form-control input-sm bfh-phone datepicker2 agregar" autocomplete="off" id="fecha" name="fecha" data-format="dd/dd/dddd" value="@DateTime.Now.ToString("dd/MM/yyyy")" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-striped table-bordered table-hover" id="dataTables-detallesNuevo" style="width: 100%;">
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <form class="form-horizontal rowAlt" role="form" id="formPrincipal">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Contraseña</label>
+                                    <input type="password" class="form-control input-sm" id="clave" name="clave" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Observación</label>
+                                    <textarea class="form-control input-sm" maxlength="200" rows="1" id="observacion" name="observacion"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <button type="submit" class="btn btn-info btn-rounded" id="btnConfirmar" style="width: 100%">Cierre Diario</button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@*Listado de Cajas Diarias*@
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <form class="form-horizontal rowAlt" role="form" id="formFiltrar">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Año</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="anioFiltro" name="anioFiltro">
+                                        @for (int i = DateTime.Now.Year; i >= 2021; i--)
+                                        {
+                                            <option value="@i">@i</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </form>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-bordered table-hover" id="dataTables-example" style="min-width: 100%;"></table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@*Visualizar Caja Diaria*@
+<div class="modal fade" id="confirmVisualizar" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Ver Detalles - <span id="tituloVerDetallesModal"></span></h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body rowAlt">
+                <div class="alert alert-info alert-dismissible" id="alertTieneNota" role="alert" style="display: none;">
+                    <strong>Atención:</strong> Esta Caja Diaria tiene movimientos hechos en Notas de Crédito o Notas de Débito.
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="panel panel-default">
+                            <div class="panel-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-bordered table-hover" id="dataTables-detalles" style="min-width: 100%;">
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@*Visualizar Formas Pago por Detalle*@
+<div class="modal fade" id="confirmVisualizarFormasPagoXDetalle" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Ver Formas de Pago - <span id="tituloVerFormasDePagoModal"></span></h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body rowAlt">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="panel panel-default">
+                            <div class="panel-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-bordered table-hover" id="dataTables-formasPagoXDetalle" style="min-width: 100%;">
+                                        <tfoot>
+                                            <tr>
+                                                <th colspan="2" @*style="text-align: right !important; color: #357ebd; font-size: 18px;"*@>
+                                                    Total:
+                                                </th>
+                                                <th colspan="1" @*style="color: #357ebd; font-size: 18px;"*@>
+                                                    <span id="totalImporteVerFormaPago">0.00</span>
+                                                </th>
+                                                <th colspan="1" @*style="color: #357ebd; font-size: 18px;"*@>
+                                                    <span id="totalImportePesosVerFormaPago">0.00</span>
+                                                </th>
+                                                <th colspan="1" @*style="color: #357ebd; font-size: 18px;"*@>
+                                                </th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@*Visualizar Pagos*@
+<div class="modal fade" id="confirmVisualizarPagos" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Ver Pagos</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body rowAlt">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="panel panel-default">
+                            <div class="panel-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-bordered table-hover" id="dataTables-cobrosRelacionados" style="min-width: 100%;"></table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@*Confirmar Administracion*@
+<div class="modal fade" id="confirmConfirmarAdministracion" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Confirmación de Administración - <span style="font-size: 14px; color: darkslategray">Fecha: <label id="modalConfirmacionFecha"></label> - Usuario Ventas: <label id="modalConfirmacionUsuarioVentas"></label> - Fecha Ventas: <label id="modalConfirmacionFechaVentas"></label></span></h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form class="form-horizontal rowAlt" role="form" id="formConfirmarAdministracion">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="panel panel-default">
+                                <div class="panel-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-striped table-bordered table-hover" id="dataTables-detallesAdministracion" style="min-width: 100%;"></table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Contraseña</label>
+                                    <input type="password" class="form-control input-sm" id="claveAdmin" name="claveAdmin" autocomplete="new-password" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Observación Original</label>
+                                    <label id="observacionOriginal" class="labelResult">Observación Original</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Observación Agregado</label>
+                                    <textarea class="form-control input-sm" maxlength="200" rows="1" id="observacionAgregado" name="observacionAgregado"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" id="divDiferencias" style="display: none;">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Tipo</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="diferenciaTipo" name="diferenciaTipo">
+                                        <option></option>
+                                        @foreach (var item in BusinessLogic.ClasificadoresAdmin.GetList("Monedas Tipos"))
+                                        {
+                                            <option value="@item.Clas_Id">@item.Clas_Desc</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Diferencia</label>
+                                    <input id="diferenciaImporte" name="diferenciaImporte" type="text" class="form-control input-sm" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Recepción Real</label>
+                                    <label id="diferenciaReal" class="labelResult">0.00</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary btn-rounded" id="btnConfirmarAdministracion"><i class="fa fa-check"></i> Confirmar</button>
+                    <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="confirmConfirmarParcial" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" data-backdrop="static" data-keyboard="false" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Confirmación de Caja Parcial</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <form class="form-horizontal rowAlt" role="form" id="formConfirmarParcial">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Contraseña</label>
+                                    <input type="password" class="form-control input-sm" id="claveAdminParcial" name="claveAdminParcial" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Observación Original</label>
+                                    <label id="observacionOriginalParcial" class="labelResult">Observación Original</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Observación Agregado</label>
+                                    <textarea class="form-control input-sm" maxlength="200" rows="1" id="observacionAgregadoParcial" name="observacionAgregadoParcial"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <button type="submit" class="btn btn-info btn-rounded" id="btnConfirmarParcial2" style="width: 100%"> Confirmar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@*Cartel Eliminar*@
+<div class="modal fade" id="confirmDelete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Eliminar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                ¿Confirma que desea eliminar el registro?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-rounded delete"><i class="fa fa-check"></i> Confirmar</button>
+                <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    var seguridadUsuarioId = null;
+    $(function () {
+        var id;
+        var _id;
+        var contados;
+        function generarTabla() {
+            $('#dataTables-example').DataTable({
+                dom: 'fB<"toolbar">lrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        messageTop: 'Cajas Diarias',
+                    }
+                ],
+                "stateSave":true,
+                "scrollX": true,
+                "language": languageDatatablesOptions,
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "POST",
+                    "url": '@Url.Action("CajaDiariaGrilla")',
+                    "data": {
+                        anio: $('#anioFiltro').val()
+                    },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "fecha",
+                        "title": 'Fecha',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "usuarioVentas",
+                        "title": 'Usuario Responsable',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fechaVentas",
+                        "title": 'Fecha Responsable',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "usuarioAdministracion",
+                        "title": 'Usuario Admin.',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fechaAdministracion",
+                        "title": 'Fecha Admin.',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "cierre",
+                        "title": 'Cierre',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "observacion",
+                        "class": "claseAlign",
+                        "title": 'Observación',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if (data != "" && data != null) {
+                                algo += '<button type="button" class="btn btn-success btn-sm" title="' + data + '" ><span class="fa fa-check"></span></button>';
+                            } else {
+                                algo += '<button type="button" class="btn btn-danger btn-sm" title="' + data + '"><span class="fa fa-times"></span></button>';
+                            }
+                            return algo;
+                        }
+                    },
+                    {
+                        "data": "",
+                        "title": 'Acciones',
+                        "class": "claseAlign",
+                        "render": function(data, type, full, meta) {
+                            var algo = "";
+                            if ('@ViewBag.Alta' == 'True') {
+                                //pdf
+                                //algo += '<button type="button" class="btn btn-info btn-sm pdf" title="Generar PDF" id="' + full['id'] + '"><span class="fa fa-file-pdf"></span></button>';
+
+                                //visualizar
+                                algo += '<button type="button" class="btn btn-success btn-sm visualizar" title="Ver Detalle" id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#confirmVisualizar"><span class="glyphicon glyphicon-zoom-in"></span></button>';
+
+                                if (full['fechaAdministracion'] == '' && full['cierre'] == 'DIARIO' && '@ViewBag.EsAdmin' == 'True')
+                                {
+                                    //editar
+                                    algo += '<button type="button" class="btn btn-warning btn-sm recibir" title="Recibir" id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#confirmConfirmarAdministracion"><span class="glyphicon glyphicon-pencil"></span></button>';
+                                }
+
+                                if (full['fechaAdministracion'] == '' && full['cierre'] == 'PARCIAL' && '@ViewBag.EsAdmin' == 'True') {
+                                    //editar
+                                    algo += '<button type="button" class="btn btn-warning btn-sm recibirParcial" title="Recibir" id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#confirmConfirmarParcial"><span class="glyphicon glyphicon-pencil"></span></button>';
+                                }
+
+                                if (full['cierre'] == 'DIARIO' && full['fechaAdministracion'] == '')
+                                    algo += '<button type="button" class="btn btn-danger btn-sm preDelete" title="Eliminar" id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#confirmDelete"><span class="glyphicon glyphicon-trash"></span></button>';
+
+                                    //Cobros relacionados
+                                if (full['tieneFormasPagos'] == true) {
+                                    algo += '<button type="button" class="btn btn-success btn-sm visualizarPagos" title="Ver cobros relacionados" id="' + full['id'] + '" data-bs-toggle="modal" data-target="#confirmVisualizarPagos"><span class="glyphicon glyphicon-list"></span></button>';
+                                }
+                            }
+                            return algo;
+                        }
+                    }
+                ],
+            });
+
+            $('#dataTables-example_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        generarTabla();
+
+        // #region Filtrar
+
+        $('#anioFiltro').select2();
+
+        $('body').on('change', '#anioFiltro', function () {
+            generarTabla();
+        });
+
+        // #endregion Filtrar
+
+        // #region Recibir
+
+        debugger;
+        $('#diferenciaTipo').select2({ dropdownParent: $("#confirmConfirmarAdministracion") });
+        $('body').on('click', '.recibir', function () {
+            var table = $('#dataTables-example').DataTable();
+            var aData = table.row($(this).parents('tr')).data();
+            id = aData.id;
+            debugger;
+            $('#diferenciaTipo').val(null).trigger("change.select2");
+            $('#diferenciaTipo').attr("disabled", "disabled");
+            generarTablaTotalesAdministracion(id);
+            contados = aData.contados;
+            console.log(contados);
+            if (aData.contados.length > 0) {
+                $('#divDiferencias').show();
+                $('#diferenciaTipo').attr("disabled", false);
+            }
+            else
+                $('#divDiferencias').hide();
+
+            $('#observacionOriginal').text(aData.observacion);
+
+            // Seteo el encabezado
+            $("#modalConfirmacionFecha").text(aData.fecha);
+            $("#modalConfirmacionUsuarioVentas").text(aData.usuarioVentas);
+            $("#modalConfirmacionFechaVentas").text(aData.fechaVentas);
+        });
+
+        $('body').on('change', '#diferenciaTipo', function () {
+            if ($('#diferenciaTipo').select2('val') == '') {
+                $('#diferenciaImporte').val('');
+                $('#diferenciaReal').text('0.00');
+            } else {
+                $('#diferenciaImporte').keyup();
+            }
+
+        });
+
+        $('body').on('keyup', '#diferenciaImporte', function () {
+
+            var diferenciaImporte = $('#diferenciaImporte').val() != '' ? parseFloat($('#diferenciaImporte').val()) : 0;
+            var real = 0;
+            $.each(contados, function (index, json) {
+                if (json.tipoId == $('#diferenciaTipo').select2('val'))
+                    real = parseFloat(json.cantidad) + diferenciaImporte;
+            });
+
+            $('#diferenciaReal').text(numeral(real).format('0,0.00'));
+        });
+
+        const fvConfirmarAdministracion = FormValidation.formValidation(
+            document.getElementById('formConfirmarAdministracion'),
+            {
+                fields: {
+                    claveAdmin: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                        }
+                    },
+                    diferenciaImporte: {
+                        validators: {
+                            numeric: {
+                                message: 'solo números'
+                            },
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var parameter = {
+                id: id,
+                observacion: $('#observacionAgregado').val(),
+                clave: $('#claveAdmin').val(),
+                tipoMonedaId: $('#diferenciaTipo').select2('val'),
+                diferenciaImporte: parseCurrency($('#diferenciaReal').text())
+            };
+
+            $.ajax({
+                url: '@Url.Action("CajaDiariaConfirmacionAdministracion")',
+                type: 'POST',
+                data: parameter,
+                success: function (results) {
+                    if (results.success) {
+                        mostrarNotificacionExito('Confirmación realizada exitosamente');
+
+                        $('#diferenciaReal').text('0.00');
+                        $('#claveAdmin,#observacionAgregado').val('');
+                        $('#confirmConfirmarAdministracion').modal('hide');
+                        generarTabla();
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+                    fvConfirmarAdministracion.resetForm();
+                }
+            });
+        });
+
+        $('body').on('click', '.visualizar', function () {
+            var table = $('#dataTables-example').DataTable();
+            var aData = table.row($(this).parents('tr')).data();
+            console.log(aData.id);
+            if (aData.tieneNota == true) {
+                $('#alertTieneNota').show();
+            } else {
+                $('#alertTieneNota').hide();
+            }
+            $('#tituloVerDetallesModal').text(" Fecha: " + aData.fecha + " - Cierre " + aData.cierre);
+            seguridadUsuarioId = aData.usuarioVentasId;
+            generarTablaDetalles(aData.id);
+        });
+
+
+        $('body').on('click', '.visualizarPagos', function () {
+            var table = $('#dataTables-example').DataTable();
+            var aData = table.row($(this).parents('tr')).data();
+            console.log(aData.id);
+            generarTablaPagosRelacionados(aData.id);
+        });
+
+        function generarTablaPagosRelacionados(_id) {
+            $('#dataTables-cobrosRelacionados').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Cobros relacionados',
+                    }
+                ],
+                "stateSave": true,
+                "scrollX": true,
+                "language": languageDatatablesOptions,
+                "destroy": true, "iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("CajaDiariaPagosRelacionados")',
+                    "data": { id: _id },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "comprobante",
+                        "title": 'Comprobante',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="comprobanteGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fecha",
+                        "title": 'Fecha',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="fechaGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "importe",
+                        "title": 'Importe',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="importeGrid">' + '$' + data + '</span>';
+                        }
+                    },
+                     {
+                        "data": "",
+                        "title": 'Acciones',
+                        "class": "claseAlign",
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                             algo +=
+                                    '<button type="button" class="btn btn-success btn-xs" title="Comprobante" id="' +
+                                    full['id'] +
+                                    '" onclick="location.href=\'@Url.Action("ReservasVentas", "Ventas")/?venId=' +
+                                    (full['ventaRelacionadoId'] != 0 ? full['ventaRelacionadoId'] : full['id']) + '&resId=' + (full['reservaRelacionadoId'] > 0 ? full['reservaRelacionadoId'] : full['reservaId']) + '\'"><span class="fa fa-ticket-alt"></span></button> ';
+                            return algo;
+                        }
+                    }
+                ],
+                "createdRow": function (row, data, dataIndex) {
+                    if (data["esNota"] == true) {
+                        $(row).find('td').css('background-color', 'lightblue');
+                    }
+                },
+            });
+
+            $('#dataTables-cobrosRelacionados_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        function generarTablaTotalesAdministracion(_id) {
+            $('#dataTables-detallesAdministracion').dataTable({
+                "language": languageDatatablesOptions,
+                "destroy": true, "iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("CajaDiariaDetallesGrilla")',
+                    "data": { id: _id },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "forma",
+                        "title": 'Forma',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="nombreGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "moneda",
+                        "title": 'Moneda',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="direccionGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "importeMoneda",
+                        "title": 'Importe',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="localidadGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "importe",
+                        "title": 'Importe Pesos',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="localidadGrid">' + data + '</span>';
+                        }
+                    },
+                ],
+            });
+
+            $('#dataTables-detallesAdministracion_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        // #endregion Recibir
+
+        // #region Caja Diaria
+
+        $('#confirmCarga').on('shown.bs.modal', function (e) {
+            generarTablaDetallesNuevo();
+        });
+
+        $('#fecha').on('change', function () {
+            setTimeout(function () {
+                fvDetalles.revalidateField('fechaEmision');
+                fvDetalles.validate();
+            }, 500);
+        });
+
+        const fvDetalles = FormValidation.formValidation(
+            document.getElementById('formDetalles'),
+            {
+            fields: {
+                fecha: {
+                    validators: {
+                        notEmpty: {
+                            message: 'campo requerido'
+                        },
+                        date: {
+                            format: 'DD/MM/YYYY',
+                            message: 'Formato incorrecto'
+                        }
+                    }
+                },
+            }
+            }
+        ).on('core.form.valid', function (event) {
+            generarTablaDetallesNuevo();
+        });
+
+        function generarTablaDetallesNuevo() {
+            $('#dataTables-detallesNuevo').dataTable({
+                "stateSave": true,
+                "scrollX": true,
+                "language": languageDatatablesOptions,
+                "destroy": true, "iDisplayLength": 100,
+                "ajax": {
+                    "type": "POST",
+                    "url": '@Url.Action("CajaDiariaDetallesNuevoGrilla")',
+                    "data": { fecha: $('#fecha').val(), cierre: true },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "forma",
+                        "title": 'Forma',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "moneda",
+                        "title": 'Moneda',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "importeMoneda",
+                        "title": 'Importe',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "importe",
+                        "title": 'Importe Pesos',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                ],
+                initComplete: function () {
+                    var table = $('#dataTables-detallesNuevo').DataTable();
+                    var data = table.data();
+                    if (data.length > 0)
+                        $('#btnConfirmar').show();
+                    else
+                        $('#btnConfirmar').hide();
+                }
+            });
+
+            $('#dataTables-detallesNuevo_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    clave: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var parameter = {
+                fecha: $('#fecha').val(),
+                observacion: $('#observacion').val(),
+                clave: $('#clave').val()
+            };
+
+            $.ajax({
+                url: '@Url.Action("CajaDiariaCierreDiario")',
+                type: 'POST',
+                data: parameter,
+                success: function (results) {
+                    if (results.success) {
+                        mostrarNotificacionExito("Cierre Diario realizado exitosamente.");
+
+                        $('#clave,#observacion').val('');
+                        $('#confirmCarga').modal('hide');
+                        fv.resetForm();
+                        generarTabla();
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                        fv.resetForm();
+                    }
+                }
+            });
+        });
+
+        // #endregion Caja Diaria
+
+        // #region Detalles
+
+        $('body').on('click', '.visualizar', function () {
+            var table = $('#dataTables-example').DataTable();
+            var aData = table.row($(this).parents('tr')).data();
+            if (aData.tieneNota == true) {
+                $('#alertTieneNota').show();
+            } else {
+                $('#alertTieneNota').hide();
+            }
+            $('#tituloVerDetallesModal').text(" Fecha: " + aData.fecha + " - Cierre " + aData.cierre);
+            seguridadUsuarioId = aData.usuarioVentasId;
+            generarTablaDetalles(aData.id);
+        });
+
+        function generarTablaDetalles(_id) {
+            $('#dataTables-detalles').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Caja Diaria - Detalles',
+                        exportOptions: {
+                            columns: 'th:not(:last-child)'
+                        }
+                    }
+                ],
+                "stateSave": true,
+                "scrollX": true,
+                "language": languageDatatablesOptions,
+                "destroy": true, "iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("CajaDiariaDetallesGrilla")',
+                    "data": { id: _id },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "forma",
+                        "title": 'Forma',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="nombreGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "moneda",
+                        "title": 'Moneda',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="direccionGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "sClass": "textAlignRight",
+                        "data": "importeMoneda",
+                        "title": 'Importe',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="localidadGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "sClass": "textAlignRight",
+                        "data": "importe",
+                        "title": 'Importe Pesos',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="localidadGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "",
+                        "title": 'Acciones',
+                        "class": "claseAlign",
+                        "render": function(data, type, full, meta) {
+                            var algo = "";
+                            algo += '<button type="button" class="btn btn-success btn-sm visualizarFormasPagoXDetalle" title="Ver Formas de Pago" id="' + full['id'] + '"><span class="glyphicon glyphicon-list"></span></button>';
+                            return algo;
+                        }
+                    }
+                ],
+            });
+
+            $('#dataTables-detalles_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        $('body').on('click', 'td.details-control', function () {
+            var table = $('#dataTables-detalles').DataTable();
+            var tr = $(this).closest('tr');
+            var row = table.row(tr);
+
+            if (row.child.isShown()) {
+                // This row is already open - close it
+                row.child.hide();
+                tr.removeClass('shown');
+            }
+            else {
+                // Open this row
+                row.child(format(row.data())).show();
+                tr.addClass('shown');
+            }
+        });
+
+        function format(d) {
+            // `d` is the original data object for the row
+            var texto = '<table cellpadding="6" cellspacing="0" border="0" style="padding-left:50px;" class="table table-striped table-bordered table-hover">' +
+                '<thead>' +
+                '<tr style="background-color: lightblue; font-weight: bold;">' +
+                '<td>Descripción</td>' +
+                '<td>Importe</td>' +
+                '<td>fecha</td>' +
+                '</tr>' +
+                '</thead>' +
+                '<tbody>';
+            $.each(d.formasPago, function (i, item) {
+                texto += '<tr>' +
+                    '<td style="padding-left:50px;">' + item.descripcion + '</td>' +
+                    '<td>' + item.importe + '</td>' +
+                    '<td>' + item.fecha + '</td>' +
+                    '</tr>';
+            });
+            texto += '</tbody>' +
+                '</table>';
+
+            return texto;
+        }
+
+        $('body').on('click', '.visualizarFormasPagoXDetalle', function () {
+            $('#confirmVisualizarFormasPagoXDetalle').modal('show');
+
+            var table = $('#dataTables-detalles').DataTable();
+            var aData = table.row($(this).parents('tr')).data();
+
+            $("#tituloVerFormasDePagoModal").text("Forma de Pago: " + aData.forma + " - Moneda: " + aData.moneda);
+
+            generarTablaFormasPagoXDetalles(aData.fechaCaja, aData.forma, aData.moneda, seguridadUsuarioId, aData.cierreCaja);
+        });
+
+        function generarTablaFormasPagoXDetalles(fechaAux, formaAux, monedaAux, seguridadUsuarioIdAux, cierreAux) {
+            $('#dataTables-formasPagoXDetalle').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Caja Diaria - Detalles Formas Pago',
+                    }
+                ],
+                "stateSave": true,
+                "scrollX": true,
+                "language": languageDatatablesOptions,
+                "destroy": true, "iDisplayLength": 100,
+                "ajax": {
+                    "type": "POST",
+                    "url": '@Url.Action("FormasPagoXDetalleGrilla")',
+                    "data": {
+                        fecha: fechaAux,
+                        forma: formaAux,
+                        moneda: monedaAux,
+                        seguridadUsuarioId: seguridadUsuarioIdAux,
+                        cierre: cierreAux,
+                    },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "forma",
+                        "title": 'Forma',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="formaGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "moneda",
+                        "title": 'Moneda',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="monedaGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "sClass": "textAlignRight",
+                        "data": "importeMoneda",
+                        "title": 'Importe',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="importeMonedaGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "sClass": "textAlignRight",
+                        "data": "importe",
+                        "title": 'Importe Pesos',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="importeGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "comprobante",
+                        "title": 'Comprobante',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="comprobanteGrid">' + data + '</span>';
+                        }
+                    },
+                ],
+                "initComplete": function (row, data, start, end, display) {
+                    var totalImporte = 0;
+                    var totalImportePesos = 0;
+                    debugger;
+                    for (var i = 0; i < data.length; i++) {
+                        totalImporte = parseFloat(totalImporte) + parseCurrency(data[i].importeMoneda);
+                        totalImportePesos = parseFloat(totalImportePesos) + parseCurrency(data[i].importe);
+                    }
+
+                    // FEDE: POR ALGUNA RAZÓN, SE ESTÁ DIBUJANDO DOS VECES LOS ELEMENTOS SPAN... ASI QUE TUVE QUE HACER QUE ACTUALICE AMBOS
+                    $('[id="totalImporteVerFormaPago"]').text(numeral(totalImporte).format('0,0.00'));
+                    $('[id="totalImportePesosVerFormaPago"]').text(numeral(totalImportePesos).format('0,0.00'));
+
+                    //$('#totalImporteVerFormaPago').text(numeral(totalImporte).format('0,0.00'));
+                    //$('#totalImportePesosVerFormaPago').text(numeral(totalImportePesos).format('0,0.00'));
+                }
+            });
+
+            $('#dataTables-detalles_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        // #endregion Detalles
+
+        // #region Eliminar
+
+        $('body').on('click', 'button.preDelete', function () {
+            id = this.id;
+        });
+
+        $('body').off('click', 'button.delete').on('click', 'button.delete', function () {
+            $.ajax({
+                url: '@Url.Action("CajaDiariaDelete")',
+                data: { id: id },
+                success: function (mydata) {
+                    if (mydata.success) {
+                        mostrarNotificacionExito("Dato eliminado exitosamente.");
+                        id = null;
+                        $('#confirmDelete').modal('hide');
+                        generarTabla();
+                    } else {
+                        mostrarNotificacionError(mydata.msg);
+                    }
+                },
+                type: "POST"
+            });
+        });
+
+        // #endregion Eliminar
+    });
+</script>

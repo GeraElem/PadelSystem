@@ -1,0 +1,221 @@
+﻿@{
+    ViewData["Title"] = "Materiales";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="page-header">
+    <h1 class="page-title">Correos Enviados</h1>
+</div>
+
+<form class="form-horizontal rowAlt" role="form" id="formFiltrar">
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Fecha Desde</label>
+                            <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" id="fechaDesdeFiltro" name="fechaDesdeFiltro" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Fecha Hasta</label>
+                            <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" id="fechaHastaFiltro" name="fechaHastaFiltro" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="col-lg-12">
+                        <button type="submit" class="btn btn-info btn-rounded" id="btnFiltrar" style="margin-top: 10px;"><i class="fa fa-filter"></i> Filtrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Grilla -->
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="">
+                    <table class="table table-striped table-bordered table-hover" style="cursor: pointer" title="Editar" id="dataTables-example" width="100%">
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    var fv = null;
+    $(function() {
+        // #region Grilla
+
+        function generarTabla() {
+            $('#dataTables-example').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Listado de Correos Enviados',
+                    }
+                ],
+                "stateSave":true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "POST",
+                    "url": '@Url.Action("BuscadorGrilla")',
+                    "data": {
+                        fechaDesde: $('#fechaDesdeFiltro').val(),
+                        fechaHasta: $('#fechaHastaFiltro').val(),
+                    },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "fecha",
+                        "title": 'Fecha',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="fechaGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "origen",
+                        "title": 'Origen',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="origenGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "destino",
+                        "title": 'Destino',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="destinoGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "asunto",
+                        "title": 'Asunto',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="asuntoGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "tipo",
+                        "title": 'Tipo',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="tipoGrid">' + data + '</span>';
+                        }
+                    },
+                    //{
+                    //    "data": "observaciones",
+                    //    "class": "claseAlign",
+                    //    "title": 'Obs. ',
+                    //    "render": function (data, type, full, meta) {
+                    //        var algo = "";
+                    //        if (data != "" && data != null) {
+                    //            algo += '<button type="button" class="btn btn-success btn-xs" title="' + data + '" ><span class="fa fa-check"></span></button>';
+                    //        } else {
+                    //            algo += '<button type="button" class="btn btn-danger btn-xs" title="' + data + '"><span class="fa fa-times"></span></button>';
+                    //        }
+                    //        return algo;
+                    //    }
+                    //},
+                ],
+                "initComplete": function (row, data, start, end, display) {
+                    $('[data-toggle="tooltip"]').tooltip({ html: true });
+                }
+            });
+
+            $('#dataTables-example_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        // #endregion Grilla
+
+        fvFiltro = FormValidation.formValidation(
+            document.getElementById('formFiltrar'),
+            {
+                fields: {
+                    fechaDesdeFiltro: {
+                    validators: {
+                        notEmpty: {
+                                message: 'campo requerido'
+                        },
+                        date: {
+                            format: 'DD/MM/YYYY',
+                            message: "formato incorrecto"
+                        }
+                    }
+                },
+                fechaHastaFiltro: {
+                    validators: {
+                        notEmpty: {
+                                message: 'campo requerido'
+                        },
+                        date: {
+                            format: 'DD/MM/YYYY',
+                            message: "formato incorrecto"
+                        },
+                        datesFiltro: {
+                            message: 'La fecha desde debe ser superior a la fecha hasta."'
+                        }
+                    }
+                }
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            fv.resetForm();
+
+            generarTabla();
+        });
+
+        generarTabla();
+    });
+</script>
+
+

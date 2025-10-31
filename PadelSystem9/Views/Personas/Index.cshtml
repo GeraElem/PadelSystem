@@ -1,0 +1,107 @@
+﻿@model DataAccess.Personas
+
+@{
+    ViewBag.Title = Model == null ? "Agregar Persona" : "Editar Persona";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+    .kv-avatar .file-preview-frame, .kv-avatar .file-preview-frame:hover {
+        margin: 0;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+        text-align: center;
+    }
+
+    .kv-avatar .file-input {
+        display: table-cell;
+        max-width: 220px;
+    }
+</style>
+<div class="page-header">
+    <h1 class="page-title">@(Model == null ? (ViewBag.Tipo == "J" ? "Agregar Persona Jurídica":"Agregar Persona Física") : (ViewBag.Tipo == "J" ? "Editar Persona Jurídica":"Editar Persona Física"))</h1>
+    <div>
+        <a class="btn btn-info btn-rounded volver" href="@Url.Action("Buscador","Personas",new {tipo = ViewBag.Tipo})"><i class="fa fa-caret-left"></i> Volver</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            @if (Model != null)
+            {
+                <div class="card-header">
+                    <div class="card-title text-info">
+                        <input type="hidden" value="@Model.Per_Id" name="personaId" id="personaId" />
+                        <small>Nombre:</small><span id="tituloNombre"> @Model.NombreCompleto</span>
+                        <small>C.U.I.T.:</small><span id="tituloNombre"> @Model.Cuit</span>
+                        <small>Celular:</small><span id="tituloNombre"> @(String.IsNullOrEmpty(Model.Per_Telefono) ? "NO HAY CELULAR CARGADO" : Model.Per_Telefono)</span>
+                        @if (Model.Clientes.Count > 0)
+                        {
+                            <br />
+                            <span><a class="text-info" href="@Url.Action("Index","Clientes",new {tab = "Clientes"})&id=@Model.Per_Id"> Cliente</a></span>
+                        }
+                        @if (Model.Proveedores.Count > 0)
+                        {
+                            <br />
+                            <span><a class="text-info" href="@Url.Action("Index","Proveedores",new {tab = "Proveedores"})&id=@Model.Per_Id"> Proveedor </a></span>
+                        }
+                    </div>
+                </div>
+            }
+            <div class="card-body">
+                <div class="panel panel-primary">
+                    <div class="tab-menu-heading tab-menu-heading-boxed">
+                        <div class="tabs-menu-boxed">
+                            <ul class="nav panel-tabs" role="tablist" id="myTab">
+                                <li role="presentation"><a href="#" id="datos" role="tab" class="active" data-bs-toggle="tab" aria-expanded="true" role-section="@Url.Action("Personas")/@(Model != null ? Model.Per_Id.ToString() : "")">Persona</a></li>
+                                @if (Model != null)
+                                {
+                                    <li><a class="@(Model !=null && Model.PersonasDomicilios.Count > 0 ? "" : "sinInfo")" href="#" id="tabDomicilios" data-bs-toggle="tab" role-section="@Url.Action("Domicilios")/@(Model != null ? Model.Per_Id.ToString() : "")">Domicilios</a></li>
+                                    <li><a class="@(Model !=null && Model.PersonasContactos.Count > 0 ? "" : "sinInfo")" href="#" id="tabContactos" data-bs-toggle="tab" role-section="@Url.Action("Contactos")/@(Model != null ? Model.Per_Id.ToString() : "")">Contactos</a></li>
+                                    <li><a class="@(Model !=null && Model.PersonasDocumentos.Count > 0 ? "" : "sinInfo")" href="#" id="tabDocumentos" data-bs-toggle="tab" role-section="@Url.Action("Documentos")/@(Model != null ? Model.Per_Id.ToString() : "")">Documentos</a></li>
+                                    @*if (Model.Clientes1.Count > 0)
+                                {
+                                    <li><a href="#" id="tabCuentas" data-toggle="tab" role-section="@Url.Action("Representados")/@(Model != null ? Model.Per_Id.ToString() : "")">Representados</a></li>
+                                }*@
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="panel-body tabs-menu-body">
+                        <div class="tab-content" id="">
+                            <div id="link">@(Html.Partial("Personas"))</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(function () {
+        //$('.nav-pills, .nav-tabs').tabdrop({ text: '<i class="fa fa-align-justify"></i>' });;
+        //codigo para cargar las partialview de cada solapa
+        $('#myTab a').click(function (e) {
+            e.preventDefault();
+
+            var id = this.id;
+            if ($(this).attr('role-section') != null && $(this).attr('role-section') != '') {
+                $(this).tab('show');
+                $.ajax({
+                    url: $(this).attr('role-section'),
+                    data: { data: id },
+                    success: function (mydata) {
+                        $("#link").empty().append(mydata);
+                    },
+                    type: "GET"
+                });
+            }
+        });
+
+        $('.sinInfo').append('<i class="fa fa-exclamation-triangle"></i>').addClass('text-azure');
+    });
+
+</script>
+

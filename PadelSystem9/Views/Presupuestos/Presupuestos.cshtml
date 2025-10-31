@@ -1,0 +1,353 @@
+﻿@model DataAccess.Presupuestos
+@using System
+@* @await Html.PartialAsync("_IconoInformacion") *@
+
+<form class="form-horizontal rowAlt" role="form" id="formPrincipal">
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Cliente</label>
+                            <select class="form-control input-sm" style="width: 100%;" id="cliente" name="cliente">
+                                <option></option>
+                                @foreach (var item in BusinessLogic.ClientesAdmin.GetList())
+                                {
+                                    <option value="@item.Cli_Id">@item.NombreCompleto</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Año</label>
+                            <input type="text" class="form-control input-sm" name="anio" id="anio" value="@DateTime.Now.Year" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Número</label>
+                            <input type="text" class="form-control input-sm" name="numero" id="numero" value="@ViewBag.NumeroParaAñoActual" disabled />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Referencia</label>
+                            <input type="text" class="form-control input-sm" name="descripcion" id="descripcion" maxlength="100" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Fecha Presupuesto</label>
+                            <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" id="fechaPresupuesto" name="fechaPresupuesto" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" value="@DateTime.Now.ToString("dd/MM/yyyy")" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Fecha Vigencia</label>
+                            <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" id="fechaVigencia" name="fechaVigencia" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Estado</label>
+                            <select class="form-control input-sm" style="width: 100%;" id="estado" name="estado">
+                                <option></option>
+                                @foreach (var item in BusinessLogic.ClasificadoresAdmin.GetList("Presupuestos Estados"))
+                                {
+                                    <option value="@item.Clas_Id">@item.Clas_Desc</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Observaciones</label>
+                            <textarea rows="2" class="form-control input-sm" name="observaciones" id="observaciones"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @if (ViewBag.Alta == true)
+            {
+                if(Model != null && Model.Clasificadores.Clas_Desc.Contains("ELABORAC")){
+                    <div class="pull-left btn-Cont">
+                        <button type="button" class="btn btn-danger btn-rounded pull-right" style="margin-left:5px;" data-bs-toggle="modal" data-bs-target="#confirmDelete" id="btnDelete"><i class="glyphicon glyphicon-trash"></i> Eliminar</button>
+                    </div>
+                }
+                <div class="pull-right btn-Cont">
+                    <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                </div>
+            }
+        </div>
+    </div>
+</form>
+
+<!-- Modal Eliminar -->
+<div class="modal fade" id="confirmDelete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Eliminar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                ¿Confirma que desea eliminar el registro? <span style="font-weight: bold">Una vez eliminado no podrán recuperarse los datos.</span>
+            </div>
+            <div class="modal-footer">
+                @if (ViewBag.Alta == true)
+                {
+                    <button type="button" class="btn btn-primary btn-rounded delete"><i class="fa fa-check"></i> Confirmar</button>
+                }
+                <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(function () {
+        function obtenerNumeroParaAnio(){
+            $.ajax({
+                url: '@Url.Action("ObtenerNumeroParaAnio")',
+                type: 'GET',
+                data: {
+                    anio: $("#anio").val()
+                },
+                success: function (results) {
+                    if (results.success) {
+                        $("#numero").val(results.numero);
+                    } else {
+                        new PNotify({
+                            title: 'Error! ',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        }
+
+        $("#cliente, #estado").select2();
+
+        $('#cliente').on("change", function () {
+            fv.revalidateField('cliente');
+        });
+
+        $('#anio').on("keyup", function () {
+            if ($("#anio").val() != "" && parseCurrency($("#anio").val()) > 1900 && parseCurrency($("#anio").val()) < 2100)
+                obtenerNumeroParaAnio();
+        });
+
+        $('#fechaPresupuesto').on("change", function () {
+            fv.revalidateField('fechaPresupuesto');
+            fv.revalidateField('fechaVigencia');
+        });
+
+        $('#fechaVigencia').on("change", function () {
+            fv.revalidateField('fechaVigencia');
+        });
+
+        $('#estado').on("change", function () {
+            fv.revalidateField('estado');
+        });
+
+        const fechaMayor = function () {
+            return {
+                validate: function (input) {
+
+                    if ($('#fechaVigencia').val() == '')
+                        return { valid: true };
+
+                    var d1 = $('#fechaPresupuesto').val();
+                    var d2 = $('#fechaVigencia').val();
+                    d1 = d1.split('/');
+                    d2 = d2.split('/');
+                    d1 = new Date(d1.pop(), d1.pop() - 1, d1.pop());
+                    d2 = new Date(d2.pop(), d2.pop() - 1, d2.pop());
+                    return {
+                        valid: d2 >= d1,
+                    };
+                },
+            };
+        };
+
+        FormValidation.validators.dates = fechaMayor;
+
+        fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    cliente: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    anio: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            between: {
+                                inclusive: true,
+                                max: 2100,
+                                min: 1900,
+                                message: "ingrese un año válido"
+                            },
+                            integer: 'solo números'
+                        }
+                    },
+                    numero: {
+                        validators: {
+                            integer: 'solo números',
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                        }
+                    },
+                    descripcion: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    fechaPresupuesto: {
+                        validators: {
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "no puede ser mayor a la actual",
+                                max: '@(DateTime.Now.ToString("dd/MM/yyyy"))'
+                            },
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    fechaVigencia: {
+                        validators: {
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "Formato incorrecto"
+                            },
+                            dates: {
+                                message: "La fecha debe ser posterior a la fecha de presupuesto"
+                            },
+                        }
+                    },
+                    estado: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Pres_Id": $("#presupuestoId").val(),
+                "Cli_Id": $("#cliente").val(),
+                "Pres_AA": $("#anio").val(),
+                "Pres_Numero": $("#numero").val(),
+                "Pres_Descripcion": $("#descripcion").val(),
+                "Pres_FechaPresupuesto": $("#fechaPresupuesto").val(),
+                "Pres_FechaVigencia": $("#fechaVigencia").val(),
+                "Clas_PresupuestoEstado_Id": $("#estado").val(),
+                "Pres_Total": 0,
+                "Pres_Obs": $("#observaciones").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Presupuestos")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        if ($('#presupuestoId').val() > 0) {
+                            mostrarNotificacionExito("Datos actualizados exitosamente");
+                            location.reload();
+                        } else {
+                            window.location.href = '@Url.Action("Index")/?id=' + results.presupuestoId;
+                        }
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+                }
+            });
+        });
+
+        // #region Eliminar
+
+        $('body').off('click', 'button.delete').on('click', 'button.delete', function () {
+            $.ajax({
+                url: '@Url.Action("PresupuestosDelete")',
+                data: { id: $("#presupuestoId").val() },
+                success: function (results) {
+                    if (results.success) {
+                        mostrarNotificacionExito("Registro eliminado exitosamente");
+                        window.location.href = '@Url.Action("Buscador")';
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+               },
+                type: "POST"
+            });
+        });
+
+        // #endregion Eliminar
+    });
+</script>
+@if (Model != null)
+{
+    <script>
+        $(function () {
+            $("#cliente").val('@Model.Cli_Id').change();
+            $("#anio").val('@Model.Pres_AA');
+            $("#numero").val('@Model.Pres_Numero');
+            $("#descripcion").val('@Html.Raw(Model.Pres_Descripcion)');
+            $("#fechaPresupuesto").val('@Model.Pres_FechaPresupuesto.ToString("dd/MM/yyyy")');
+            $("#fechaVigencia").val('@(Model.Pres_FechaVigencia.HasValue ? Model.Pres_FechaVigencia.Value.ToString("dd/MM/yyyy") : "")');
+            $("#estado").val('@Model.Clas_PresupuestoEstado_Id').change();
+            $("#observaciones").val('@Html.Raw(Model.Pres_Obs)');
+        });
+    </script>
+}

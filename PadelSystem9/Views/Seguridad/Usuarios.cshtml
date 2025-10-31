@@ -1,0 +1,521 @@
+﻿@using BusinessLogic
+@{
+    ViewBag.Title = "Usuarios";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@*<div class="lds-ring"> <div></div> <div></div> <div></div> <div></div> </div>*@
+<div class="page-header">
+    <h1 class="page-title">Usuarios</h1>
+    @if (ViewBag.Alta == true)
+    {
+        <button type="button" class="btn btn-info" id="btnAgregarForm"><i class="fa fa-plus"></i>Agregar</button>
+    }
+</div>
+
+<form class="form-horizontal rowAlt" role="form" id="formUsuarios" style="display: none;">
+    <div class="card">
+        <div class="card-body">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Persona</label>
+                                @*<input type="text" class="form-control input-sm" id="usuario" name="usuario" maxlength="50" />*@
+                                @* <input type="text" class="form-control input-sm" id="usuario" name="usuario" /> *@
+                                <select class="form-control input-sm" id="usuario" name="usuario"></select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Rol</label>
+                                <select class="form-control input-sm" style="width: 100%;" id="rol" name="rol">
+                                    <option></option>
+                                    @foreach (var item in SeguridadRolesAdmin.GetList())
+                                    {
+                                        <option value="@item.SegRol_Id">@item.SegRol_Descr</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>F. Baja</label>
+                                <input type="text" class="input-sm form-control datepicker2" id="fechaBaja" name="fechaBaja" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="pull-right btn-Cont">
+                    <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered table-hover" id="dataTables-example" style="width: 100%;">
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Edit -->
+    <div class="modal fade" id="confirmEdit" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" style="width: 90%;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Editar</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">Close</span></button>
+                </div>
+                <form class="form-horizontal" id="formEdit" method="post">
+                    <div class="modal-body rowAlt">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <div class="col-lg-12">
+                                        <label class="col-lg-3">Persona</label>
+                                        <label class="col-lg-9 labelResult" id="usuarioEdit"></label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <div class="col-lg-12">
+                                        <label>Rol</label>
+                                        <select class="form-control input-sm" style="width: 100%;" id="rolEdit" name="rolEdit">
+                                            <option></option>
+                                            @foreach (var item in SeguridadRolesAdmin.GetList())
+                                            {
+                                                <option value="@item.SegRol_Id">@item.SegRol_Descr</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <div class="col-lg-12">
+                                        <label>F. Baja</label>
+                                        <input type="text" class="input-sm form-control datepicker2" id="fechaBajaEdit" name="fechaBajaEdit" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                    </div>
+                    <div class="modal-footer">
+                        @if (ViewBag.Alta == true)
+                        {
+                            <button type="submit" class="btn btn-info btn-rounded" id="btnEditar"><i class="fa fa-check"></i> Confirmar</button>
+                        }
+                        <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script>
+    var id;
+    $(function () {
+
+        function generarTabla() {
+            $('#dataTables-example').DataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Listado de Usuarios',
+                    }
+                ],
+                "stateSave": true,
+                "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 25,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("UsuariosGrilla")',
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "usuario",
+                        "title": 'Usuario',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="usuarioGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "persona",
+                        "title": 'Persona',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="personaGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "rol",
+                        "title": 'Rol',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="rolGrid">' + data + '</span><input type="hidden" id="hiddenRol" value="' + full['rolId'] + '"/>';
+                        }
+                    },
+                    {
+                        "data": "fechaAlta",
+                        "title": 'Fecha Alta',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="fechaAltaGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fechaBaja",
+                        "title": 'Fecha Baja',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="fechaBajaGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "",
+                        "title": 'Acciones',
+                        "width":'150px',
+                        "class": "claseAlign",
+                        "render": function (data, type, full, meta) {
+                            var botones = '';
+                            if ('@ViewBag.Alta' == 'True') {
+                                botones = '<button type="button" class="btn btn-success btn-sm editarRegistro" title="Editar" id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#confirmEdit"><span class="glyphicon glyphicon-pencil"></span></button>';
+                                botones += '<button type="button" class="btn btn-success btn-sm" title="Asignar Permisos" onclick="location.href=\'@Url.Action("PermisosUsuario")/' + full['id'] + '\'"><span class="glyphicon glyphicon-list"></span></button>';
+                                botones += '<button type="button" class="btn btn-success btn-sm resetearPassword" title="Resetear Contraseña" id="' + full['id'] + '"><span class="glyphicon glyphicon-repeat"></span></button>';
+                            }
+
+                            return botones;
+                        }
+                    }
+                ],
+            });
+
+                $('.dataTables_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+            }
+
+        $('#rol').select2();
+        //$('#usuario').select2();
+
+        function cargarPersonasSinUsuarioAsignado() {
+            $.ajax({
+                url: '@Url.Action("GetPersonasSinUsuarioAsignadoSelect", "Personas")',
+                dataType: 'json',
+                type: 'GET',
+                success: function (data) {
+                    $('#usuario').select2({
+                        data: data,
+                    });
+
+                    $('#usuario').val("").trigger('change.select2');
+                }
+            });
+        }
+
+        cargarPersonasSinUsuarioAsignado();
+
+        $('body').on('click', 'button.resetearPassword', function () {
+
+            $.ajax({
+                url: '@Url.Action("ResetearContraseña")',
+                data: { id: this.id },
+                success: function (mydata) {
+                    if (mydata.success) {
+                        new PNotify({
+                            title: 'Exito!',
+                            text: 'Contraseña reseteada exitosamente',
+                            type: 'success',
+                            hide: true,
+                            styling: 'bootstrap3',
+                            delay: 3000
+                        });
+
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: mydata.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                    id = null;
+                },
+                type: "POST"
+            });
+        });
+
+        // #region Agregar
+
+        @*$('#usuario').select2({
+            placeholder: "Seleccionar",
+            minimumInputLength: 3,
+            ajax: {
+                url: '@Url.Action("GetPaciente","PERSONAS")',
+                dataType: 'json',
+                type: 'POST',
+                data: function (term, page) {
+                    return {
+                        q: term, // search term
+                    }
+                },
+                results: function (data, page) {
+                    return {
+                        results: data
+                    };
+                }
+            }
+        });*@
+
+        $('#fechaBaja').on("change", function () {
+            fv.revalidateField('fechaBaja');
+        });
+
+        $('#usuario').on("change", function () {
+            fv.revalidateField('usuario');
+        });
+
+        $('#rol').on("change", function () {
+            fv.revalidateField('rol');
+        });
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formUsuarios'),
+            {
+                fields: {
+                    usuario: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    rol: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    fechaBaja: {
+                        validators: {
+                            date: {
+                                min: '@DateTime.Now.ToShortDateString()',
+                                format: 'DD/MM/YYYY',
+                                message: "La fecha debe ser superior a la fecha de hoy"
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (e) {
+                var sessionData = {
+                    "Per_Id": $("#usuario").select2('val'),
+                    "SegRol_Id": $("#rol").select2('val'),
+                    "SegUsu_FecBaja": $('#fechaBaja').val()
+                };
+                $.ajax({
+                    url: '@Url.Action("Usuarios")',
+                    type: 'POST',
+                    data: sessionData,
+                    success: function (results) {
+                        if (results.success) {
+                            new PNotify({
+                                title: 'Exito!',
+                                text: 'Usuario guardado exitosamente',
+                                type: 'success',
+                                hide: true,
+                                styling: 'bootstrap3',
+                                delay: 3000
+                            });
+                            $("#fechaBaja").val("");
+                            //$('#fechaBaja').datepicker('update', '');
+                            $('#usuario,#rol').select2('data', null);
+                            fv.resetForm();
+                            generarTabla();
+                            cargarPersonasSinUsuarioAsignado();
+
+                        } else {
+                            new PNotify({
+                                title: 'Error!',
+                                text: results.msg,
+                                type: 'danger',
+                                hide: false,
+                                styling: 'bootstrap3'
+                            });
+                        }
+                    }
+                });
+        });
+
+        // #endregion Agregar
+
+        // #region Editar
+
+        $('body').on('click', '#dataTables-example .editarRegistro', function () {
+            id = this.id;
+            $(this).parent().parent().find('td').css('background-color', 'yellow');
+
+            $('#usuarioEdit').text($(this).parents('tr').find('#usuarioGrid').text());
+            $('#rolEdit').select2('val', '' + $(this).parents('tr').find('#hiddenRol').val() + '');
+            $('#fechaBajaEdit').val($(this).parents('tr').find('#fechaBajaGrid').text());
+            fvEdit.updateValidatorOption("fechaBajaEdit", "date", "min", $(this).parents('tr').find('#fechaAltaGrid').text());
+
+        });
+
+        $('#confirmEdit').on('hidden.bs.modal', function (e) {
+            $('td').css('background-color', '');
+            if (id == null)
+                generarTabla();
+        });
+
+        $('#rolEdit').select2();
+
+        $('#rolEdit').on("change", function () {
+            fvEdit.revalidateField('rolEdit');
+        });
+
+        $('#fechaBajaEdit').on("change", function () {
+            fvEdit.revalidateField('fechaBajaEdit');
+        });
+
+        const fvEdit = FormValidation.formValidation(
+            document.getElementById('formEdit'),
+            {
+                fields: {
+                    fechaBajaEdit: {
+                        validators: {
+                            date: {
+                                min: '',
+                                format: 'DD/MM/YYYY',
+                                message: "La fecha debe ser superior a la fecha de alta"
+                            }
+                        }
+                    },
+                    rolEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                case 'fechaBajaEdit':
+                                    return '.form-group';
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+                var sessionData = {
+                    "SegUsu_Id": id,
+                    "SegRol_Id": $("#rolEdit").select2('val'),
+                    "SegUsu_FecBaja": $('#fechaBajaEdit').val()
+                };
+                $.ajax({
+                    url: '@Url.Action("Usuarios")',
+                    type: 'POST',
+                    data: sessionData,
+                    success: function (results) {
+                        if (results.success) {
+                            new PNotify({
+                                title: 'Exito!',
+                                text: 'Usuario actualizado exitosamente',
+                                type: 'success',
+                                hide: true,
+                                styling: 'bootstrap3',
+                                delay: 3000
+                            });
+
+                            $('#usuarioEdit').text('');
+                            $('#fechaBajaEdit').val('');
+                            $('#rolEdit').select2('data', null);
+                            fvEdit.resetForm();
+
+                            id = null;
+                            $('#confirmEdit').modal('hide');
+
+                            generarTabla();
+                        } else {
+                            new PNotify({
+                                title: 'Error!',
+                                text: results.msg,
+                                type: 'danger',
+                                hide: false,
+                                styling: 'bootstrap3'
+                            });
+                        }
+                    }
+                });
+        });
+
+        // #endregion Editar
+
+        generarTabla();
+    });
+    </script>
+

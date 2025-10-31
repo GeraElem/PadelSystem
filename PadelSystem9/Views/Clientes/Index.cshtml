@@ -1,0 +1,80 @@
+﻿@model DataAccess.Clientes
+@{
+    ViewBag.Title = Model == null ? "Agregar Cliente" : "Editar Cliente";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header">
+    <h1 class="page-title">@(Model == null ? "Agregar Cliente" : "Editar Cliente")</h1>
+    <div>
+        <a class="btn btn-info btn-rounded volver" href="@Url.Action("Buscador","Clientes")"><i class="fa fa-caret-left"></i> Volver</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <input type="hidden" value="@ViewBag.perId" name="perId" id="perId" />
+            @if (Model != null)
+             {
+                <div class="card-header">
+                    <div class="card-title text-info col-12">
+                        <input type="hidden" value="@Model.Cli_Id" name="cliId" id="cliId" />
+                        <small>Nombre:</small><span id="tituloNombre"> @ViewBag.NombreCompleto</span>
+                        <small>C.U.I.T.:</small><span id="tituloCuit"> @ViewBag.Cuit</span>
+                        <div class="clearfix"></div>
+                        <span><a class="text-info" href="@Url.Action("Index","Personas",new {tab = "Personas"})&id=@ViewBag.perId"> Persona</a></span>
+                    </div>
+                </div>
+             }
+                <div class="card-body">
+                    <div class="panel panel-primary">
+                        <div class="tab-menu-heading tab-menu-heading-boxed">
+                            <div class="tabs-menu-boxed">
+                                <ul class="nav panel-tabs" role="tablist" id="myTab">
+                                    <li role="presentation"><a href="#" id="datos" role="tab" class="active" data-bs-toggle="tab" aria-expanded="true" role-section="@Url.Action("Clientes")/@(Model != null ? Model.Per_Id.ToString() : "")">Cliente</a></li>
+                                    @if (Model != null)
+                                    {
+                                        <li><a href="#" class="@(Model.Ventas.Any() ? "" : "sinInfo")" id="tabFacturacion" data-bs-toggle="tab" role-section="@Url.Action("Facturacion")">Facturación</a></li>
+                                        <li><a href="#" class="@(Model !=null && ViewBag.CorreosEnviados > 0 ? "" : "sinInfo")" id="tabCorreosEnviados" data-bs-toggle="tab" role-section="@Url.Action("CorreosEnviados")">Correos Enviados</a></li>
+                                    }
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="panel-body tabs-menu-body">
+                            <div class="tab-content" id="">
+                                <div id="link">@Html.Partial("Clientes")</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </div>
+</div>
+
+<script>
+    $(function () {
+        //$('.nav-pills, .nav-tabs').tabdrop({ text: '<i class="fa fa-align-justify"></i>' });;
+        //codigo para cargar las partialview de cada solapa
+        $('#myTab a').click(function (e) {
+            e.preventDefault();
+            var id = this.id;
+            if ($(this).attr('role-section') != null && $(this).attr('role-section') != '') {
+                $(this).tab('show');
+                $.ajax({
+                    url: $(this).attr('role-section'),
+                    data: { data: id },
+                    success: function (mydata) {
+                        $("#link").empty().append(mydata);
+                    },
+                    type: "GET"
+                });
+            }
+        });
+
+       $('.sinInfo').append('<i class="fa fa-exclamation-triangle"></i>').addClass('text-azure');
+    });
+
+</script>
+
+

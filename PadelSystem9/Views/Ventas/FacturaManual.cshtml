@@ -1,0 +1,1400 @@
+﻿@model DataAccess.Ventas
+@using System.Globalization
+@using BusinessLogic
+@using System.Text.Encodings.Web
+
+@{
+    ViewData["Title"] = "Factura Manuals";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var MonedaPorDefecto = ClasificadoresAdmin.Get("PES", "Monedas Tipos").Clas_Id; ;
+}
+<style>
+    .labelResult {
+        color: #357ebd !important;
+        font-size: 15px !important;
+        font-weight: bold !important;
+    }
+</style>
+<div class="page-header">
+    <h1 class="page-title">Factura Manual</h1>
+</div>
+
+<input type="hidden" id="hiddenId" value="@(Model != null ? Model.Ven_Id.ToString() : "0")" />
+<input type="hidden" id="ventaId" value="@(Model != null ? Model.Ven_Id.ToString() : "0")" />
+<input type="hidden" id="personaId" value="@(Model != null ? Model.Clientes.Per_Id.ToString() : "0")" />
+
+<form class="form-horizontal rowAlt" role="form" id="formMovimiento">
+    <div class="card">
+        <div class="card-body">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label style="display:block">Fecha</label>
+                                @if (Model == null)
+                                {
+                                    <input type="text" class="form-control input-sm datepicker2" id="fecha" name="fecha" value="@DateTime.Now.ToString("dd/MM/yyyy")" />
+                                }
+                                else
+                                {
+                                    <label class="labelResult">@Model.Ven_Fec.ToString("dd/MM/yyyy")</label>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="@(Model == null ? "col-md-2" : "col-md-2")">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label style="display: block;">Pto Venta</label>
+                                @if (Model == null)
+                                {
+                                    <select class="input-sm form-control" id="formulario" name="formulario"></select>
+
+                                    <span id="spanFE" style="display:none; font-size: 13px;color: blue;"><strong>FACTURA ELECTRÓNICA</strong></span>
+                                    <span id="spanFNO" style="display:none; font-size: 13px;color: red;"><strong>FACTURA NO OFICIAL</strong></span>
+                                }
+                                else
+                                {
+                                    <label class="labelResult" id="labelPunto">@(Model.ReciboCompleto) </label>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    @if (Model == null)
+                    {
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Formulario</label>
+                                    <select class="input-sm form-control" id="formularioNombre" name="formularioNombre"></select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2" id="divNumeroComprobante" style="display: none">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>N° Comprobante</label>
+                                    <input type="number" class="form-control input-sm" id="formularioNumeroComprobante" name="formularioNumeroComprobante" />
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label style="display: block;">Cliente</label>
+                                @if (Model == null)
+                                {
+                                    <select class="form-control input-sm" style="width: 100%;" id="cliente" name="cliente">
+                                        <option></option>
+                                        @foreach (var item in ClientesAdmin.GetList().OrderBy(x => x.Personas.NombreCompleto))
+                                        {
+                                            <option value="@item.Cli_Id" data-personaid="@item.Per_Id" data-perape="@item.Personas.Per_Ape" data-documento="@item.Personas.Per_Cuil_Doc">@(item.Personas.NombreCompleto)</option>
+                                        }
+                                    </select>
+                                    <span style="color:blue;" id="mensajeExtranjero" hidden>Extranjero: </span>
+
+                                }
+                                else
+                                {
+                                    <label class="labelResult" id="labelProveedor">@(Model.Ven_Apellido) </label>
+
+                                    <!-- Nota de Fede: Se agrego este input para poder pasarle el pasarle el id de proveedor a GetNotasCreditoCompensar de
+                    la vista parcial _FormasPagoCargada-->
+                                    <input type="hidden" name="cliente" id="cliente" value="@Model.Cli_Id" />
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>F. Vencimiento</label>
+                                <input type="text" class="input-sm form-control bfh-phone datepicker2" autocomplete="off" id="fechaVencimiento" name="fechaVencimiento" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" value="@(Model==null? DateTime.Now.ToString("dd/MM/yyyy") : ( Model.Ven_FechaVencimiento.HasValue ? Model.Ven_FechaVencimiento.Value.ToString("dd/MM/yyyy"):"" ))" />
+                            </div>
+                        </div>
+                    </div>
+                        <div class="col-md-2" style="display:@(Model == null ? "block" : "none")">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Destinatario Factura</label>
+                                    <input type="text" class="form-control input-sm" id="destinatarioFactura" name="destinatarioFactura" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2" style="display:@(Model == null ? "block" : "none")">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Documento</label>
+                                    <input type="text" class="form-control input-sm" id="documentoFactura" name="documentoFactura" />
+                                </div>
+                            </div>
+                        </div>
+                    @if (Model != null)
+                    {
+                        <div class="col-md-1">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Moneda</label>
+                                    <label class="labelResult" id="labelMoneda">@(Model != null ? (Model.Clasificadores != null ? Model.Clasificadores.Clas_Desc : "PESOS") : "")</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-1">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Total</label>
+                                    <label class="labelResult">@(Model != null ? Model.Ven_Total.ToString("N2", CultureInfo.CreateSpecificCulture("en-US")) : "")</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-1">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Saldo Factura</label>
+                                    <label class="labelResult">
+                                        @(Model != null ? ((Model.Clas_Moneda_Id == null || Model.Clasificadores.Clas_Desc == "PESOS") ?
+                                            (
+                                            Model.ForPunVen_Nom.Contains("CRÉDITO")
+                                            ? Model.Ven_Total - Model.VentasFormasPagos.Sum(x => x.VenForPag_Imp) * -1
+                                            : Model.Ven_Total - Model.VentasFormasPagos.Sum(x => x.VenForPag_Imp)
+                                            )
+                                            : (
+                                            Model.ForPunVen_Nom.Contains("CRÉDITO")
+                                            //Ven_TotalPesos
+                                            ? Model.Ven_Total - Model.VentasFormasPagos.Sum(x => x.Clas_MonedasTipos.Clas_Desc == "PESOS" ? x.VenForPag_Imp : x.VenForPag_ImporteRecibido) * -1
+                                            : Model.Ven_Total - Model.VentasFormasPagos.Sum(x => x.Clas_MonedasTipos.Clas_Desc == "PESOS" ? x.VenForPag_Imp : x.VenForPag_ImporteRecibido)
+                                            )).ToString("N", CultureInfo.CreateSpecificCulture("en-US")) : "")
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                    }
+
+
+                </div>
+                @if (Model != null)
+                {
+                    foreach (var item in Model.Ventas1)
+                    {
+                        <div class="row" style="background-color: @(item.ReciboCompleto.Contains("DÉBITO") ? "#8ef08e" : "orange");">
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <div class="col-lg-12">
+                                        <label style="color: ">Fecha</label>
+                                        <label class="labelResult" id="labelFecha">@item.Ven_Fec.ToString("dd/MM/yyyy")</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <div class="col-lg-12">
+                                        <label>Comprobante</label>
+                                        <label class="labelResult" id="labelComprobante">@item.ReciboCompleto</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-1">
+                                <div class="form-group">
+                                    <div class="col-lg-12">
+                                        <label>Total @(item.ReciboCompleto.Contains("DÉBITO") ? "N.D." : "N.C.")</label>
+                                        <label class="labelResult" id="labelTotalFactura">@item.Ven_Total.ToString("N2", CultureInfo.CreateSpecificCulture("en-US"))</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-1">
+                                <div class="form-group">
+                                    <div class="col-lg-12">
+                                        <label>Saldo @(item.ReciboCompleto.Contains("DÉBITO") ? "N.D." : "N.C.")</label>
+                                        <label class="labelResult" id="labelTotalNota@(item.Ven_Id)">@((item.Ven_Total - item.VentasFormasPagos.Sum(x => Math.Abs(x.Clas_MonedasTipos_Id == MonedaPorDefecto ? x.VenForPag_Imp : x.VenForPag_ImporteRecibido))).ToString("N", CultureInfo.CreateSpecificCulture("en-US")))</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-2" id="divFormasPagosNC" style="display: block;">
+                                <button type="button" class="btn btn-info btn-rounded pull-right" name="@item.Ven_Id" tipo="@(item.ForPunVen_Nom.Contains("CRÉDITO") ? "C" : "D")" importe="@item.Ven_Total.ToString("N", CultureInfo.CreateSpecificCulture("en-US"))" data-toggle="modal" data-target="@(item.ReciboCompleto.Contains("DÉBITO") ? "#confirmFormaPago" : "#confirmFormaPagoNC")" id="@(item.ReciboCompleto.Contains("DÉBITO") ? "btnFormasPagos" : "btnFormasPagosNC")">Formas de Pago</button>
+                                <br />
+                            </div>
+                            <div class="col-md-2" id="divAcciones" style="display: block;">
+                                <button type="button" class="btn btn-info btn-rounded pdf" title="Generar PDF" id="@item.Ven_Id"><span class="fa fa-file-pdf"></span> PDF</button>
+                                <button type="button" class="btn btn-warning btn-rounded" onclick="location.href='@Url.Action("FacturaManualNotasCredito", "Ventas")/?venId='+@item.Ven_Id" style=@(item.ReciboCompleto.Contains("DÉBITO") ? "": "display:none;")><span class="glyphicon glyphicon-list-alt"></span> Nota de Crédito</button>
+                            </div>
+                        </div>
+                    }
+                }
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Observaciones</label>
+                                <input type="text" class="form-control input-sm" id="descripcion" name="descripcion" maxlength="50" value="@ViewBag.ObservacionReporte" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Moneda</label>
+                                <select class="form-control input-sm" style="width: 100%;" id="moneda" name="moneda">
+                                    @foreach (var item in ClasificadoresAdmin.GetList("Monedas Tipos"))
+                                    {
+                                        <option value="@item.Clas_Id" data-abrev="@item.Clas_Abrev">@item.Clas_Desc</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="monedaNoPesos" style="display: none;">
+                        <div class="col-md-2">
+                            @* @Html.Partial("_CotizacionAfip", "AFIP_CondicionesIva", new ViewDataDictionary(ViewData)
+                                {
+                                    { "sufijo", "" }
+                                }) *@
+                            @* @await Component.InvokeAsync("CotizacionAfip", new { sufijo = "" }) *@
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Cotizacion</label>
+                                    <input type="text" class="form-control input-sm" id="cotizacion" name="cotizacion" value="1" disabled />
+                                    <div class="alert alert-info" role="alert">
+                                        Cotización informada por AFIP
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Importe Pesos</label>
+                                    <input type="text" class="form-control input-sm" id="importePesos" name="importePesos" style="text-align:right;" readonly />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+                    <div id="divFormaPago">
+                    </div>
+                </div>
+                <div id="avisoMoneda" class="alert alert-info text-center" role="alert" style="display: none; font-size: 18px;">...</div>
+                <div class="row">
+                    <div class="col-md-6" id="divAdjunto">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label class="form-label">Subir Adjunto</label>
+                                <input id="input-adjuntoFactura" type="file" class="form-control" name="imagen" data-show-preview="false">
+                            </div>
+                        </div>
+                    </div>
+                    @if (Model != null)
+                    {
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-success" id="btnActualizarAdjunto" style="margin-top: 20px">Actualizar adjunto</button>
+                        </div>
+                        <div class="col-md-2" style="display: @(string.IsNullOrEmpty(Model.Ven_Adjunto) == false ? "block" : "none"); margin-top: 20px" id="divDescargarAdjunto">
+                            <a type="button" class="btn btn-info btn-block botónPDF" id="btnDescargarAdjunto" target="_blank" href="/Uploads/Ventas/@Model.Ven_Adjunto">
+                                <i class="fa fa-file-pdf-o"></i>
+                                Descargar Adjunto
+                            </a>
+                        </div>
+                    }
+                </div>
+                <div class="row">
+                    <div class="col-lg-10">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-bordered table-hover" id="dataTables-example" style="width: 100%;">
+                                        <tfoot>
+                                            <tr>
+                                                <th></th>
+                                                <th></th>
+                                                <th></th>
+                                                <th></th>
+                                                <th style="text-align: right;">Total:</th>
+                                                <th id="sumaTotal">@(Model != null ? Model.ImporteTotal.ToString("0.00").Replace(",", ".") : "0.00")</th>
+                                                @if (Model == null)
+                                                {
+                                                    <th></th>
+                                                }
+
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2">
+                        @if (ViewBag.EsAFIP == false && Model == null)
+                        {
+                            <button type="button" class="btn btn-info  btn-block " id="btnAgregarItem"><i class="fa fa-plus" style="display: block;"></i> Agregar</button>
+                        }
+
+                        <div class="clearfix"></div>
+                        @if (Model != null)
+                        {
+
+                            <div @*class="form-group"*@>
+                                <!-- Boton Formas de pago -->
+                                <button type="button" class="btn btn-info  btn-block" id="btnFormaPago">Formas de Pago</button>
+
+                                <!-- Boton PDF Proforma -->
+                                @*<button type="button" class="btn btn-info btn-block" onclick="location.href = '@Url.Action("FacturaManualProforma", "Reportes", new {id = Model.Ven_Id})'"><span class="fa fa-file-pdf"></span> Proforma</button>*@
+
+                            </div>
+
+                        }
+                    </div>
+
+                </div>
+            </div>
+            @if (Model != null)
+            {
+                <div class="pull-left btn-Cont">
+                    @if (ViewBag.EsAFIP == true)
+                    {
+                        <button type="button" class="btn btn-info" onclick="location.href = '@Url.Action("FacturaElectronica", "Reportes", new {id = Model.Ven_Id})'" id="btnRecibo">Imprimir</button>
+                    }
+                    @if (Model.Ven_Anulada == false)
+                    {
+
+                    }
+                    else
+                    {
+                        <h1 style="color: red; display: inline-block; font-weight: bold;">ANULADO</h1>
+                        <h2 style="display: block; font-weight: bold;">Motivo: @Model.Ven_AnuladaMotivo</h2>
+                    }
+                </div>
+            }
+            @if (ViewBag.EsAFIP == false && ViewBag.Alta == true && Model == null)
+            {
+                <div class="pull-right btn-Cont">
+                    <button type="submit" class="btn btn-success" id="btnGuardar">Generar Comprobante</button>
+                </div>
+            }
+        </div>
+    </div>
+</form>
+
+@if (Model != null)
+{
+    @*@Html.Partial("_FormasPagoCargada", new { id = Model.Ven_Id })*@
+    @*@await Html.PartialAsync("_FormasPagoCargada", new { id = Model.Ven_Id })*@
+    @await Component.InvokeAsync("FormasPagoCargada", new { id = Model.Ven_Id })
+
+
+    <script>
+        $(function () {
+            $('#cotizacion').prop('disabled', true)
+            $('#descripcion').prop('disabled', true)
+            $('#moneda').prop('disabled', true)
+            $('#avisoMoneda').hide()
+
+            if ($('#tipoMoneda').select2('data')[0].text == "PESOS") {
+                $('#importeLabelMensaje').text("Importe en Moneda Extranjera")
+            } else {
+                $('#importeLabelMensaje').text("Importe en Pesos")
+            }
+        })
+    </script>
+}
+@if (Model != null && Model.Ventas1.Count > 0)
+{
+    @*@Html.Partial("_FormasPagoCargadaNC", new { id = Model.Ventas1.FirstOrDefault().Ven_Id })*@
+}
+
+<script>
+    var porcentaje = false;
+    var valorDefault;
+    var montoCancelado=0;
+    var formaPagoTexto = '';
+
+    function obtenerCotizacion(monedaAbrev, fechaCotizacion) {
+        $.ajax({
+            url: '@Url.Action("GetCotizacionAFIP", "AFIP_CondicionesIva")',
+            data: { moneda: monedaAbrev, fecha: fechaCotizacion },
+            success: function (results) {
+                if (results.success) {
+                    $('#cotizacion').val(results.valorCotizacion);
+                    $('#cotizacion').trigger("keyup");
+                } else {
+                    $('#cotizacion').val('');
+                    new PNotify({
+                        title: 'No se pudo obtener la cotización de AFIP',
+                        text: results.msg,
+                        type: 'danger',
+                        hide: false,
+                        styling: 'bootstrap3',
+                        animation: 'slide'
+                    });
+                }
+            },
+            type: "POST"
+        });
+    }
+
+    function generarTabla() {
+        $('#dataTables-example').DataTable({
+            "language": languageDatatablesOptions,
+            "destroy": true,
+            "ajax": {
+                "type": "GET",
+                "url": '@Url.Action("FacturaManualGrilla")',
+                "data": {id: $('#hiddenId').val() },
+                "dataType": 'json',
+                "dataSrc": ""
+            },
+            "ordering": false,
+            "searching": false,
+            "paging": false,
+            "info":false,
+            "autoWidth": true,
+            "columns": [
+                {
+                    "data": "articulo",
+                    "title": 'Detalle',
+                    "render": function (data, type, full, meta) {
+                        return "<span id='detalleGrid'><input type='text' id='txtDetalle' name='txtDetalle' value='" + data + "' style='width:90%;margin:0 4%;' /></span>";
+                    }
+                },
+                {
+                    "data": "cantidad",
+                    "width": '50px',
+                    "title": 'Cantidad',
+                    "render": function (data, type, full, meta) {
+                        return "<span id='cantidadGrid'><input type='text' id='txtCantidad' name='txtCantidad' value='" + data + "' style='width:81%;margin:0 6px;' /></span>";
+                    }
+                },
+                {
+                    "data": "importe",
+                    "width": '75px',
+                    "title": 'Precio U.',
+                    "render": function (data, type, full, meta) {
+                        return "<span id='precioGrid'><input type='text' id='txtPrecio' name='txtPrecio' value='" + data.replace(',', '.') + "' style='width:90%;margin:0 4%;' /></span>";
+                    }
+                },
+                {
+                    "data": "boniImpo",
+                    "width": '50px',
+                    "title": '$ Bon.',
+                    "render": function (data, type, full, meta) {
+                        return "<span id='importeBonGrid'><input type='text' id='txtBoniImpo' name='txtBoniImpo' value='" + data.replace(',', '.') + "' style='width:90%;margin:0 4%;' /></span>";
+                    }
+                },
+                {
+                    "data": "boniPorc",
+                    "width": '50px',
+                    "title": '% Bon.',
+                    "render": function (data, type, full, meta) {
+                        return "<span id='porcentajeBonGrid'><input type='text' id='txtBoniPorc' name='txtBoniPorc' value='" + data.replace(',', '.') + "' style='width:90%;margin:0 4%;' /></span>";
+                    }
+                },
+                {
+                    "data": "subtotal",
+                    "width": '100px',
+                    "title": 'Subtotal',
+                    "render": function (data, type, full, meta) {
+                        return "<span id='subtotalGrid'><input type='text' id='txtSubtotal' name='txtSubtotal' value='" + data.replace(',', '.') + "' style='width:90%;margin:0 4%;' readonly='readonly' /></span>";
+                    }
+                },
+                @if (Model == null)
+                {
+                    <text>
+                        {
+                            "data": "id",
+                            "width": '10px',
+                            "render": function (data, type, full, meta) {
+                                return '<button type="button" class="btn btn-danger btn-xs removerArticulo" title="Remover Concepto" id="' + data + '"><span class="glyphicon glyphicon-remove"></span></button>';
+                            }
+                        }
+                    </text>
+                }
+            ],
+        });
+
+        //$('#dataTables-example_wrapper .row').remove();
+    }
+
+
+    $(function () {
+
+        $('#fecha').on("changeDate", function () {
+            fvMovimiento.revalidateField('fecha');
+
+            if ($('#moneda').select2('val') != '@MonedaPorDefecto') {
+                let monedaAbrev = $('option:selected', $('#moneda')).data('abrev');
+
+                obtenerCotizacion(monedaAbrev, $('#fecha').val())
+            }
+        });
+
+        $('#fechaVencimiento').on("changeDate", function () {
+            fvMovimiento.revalidateField('fechaVencimiento');
+        });
+
+        // #region Formulario (PUNTOS DE VENTA)
+
+        $('#formulario').select2();
+        $.ajax({
+            url: '@Url.Action("GetPuntosVentas", "PuntosVentas")',
+            dataType: 'json',
+            type: 'GET',
+            success: function(data) {
+                $('#formulario').empty().trigger("change.select2");
+
+                $('#formulario').select2('destroy').select2({
+                    data: data,
+                });
+
+                $('#formulario').trigger("change");
+            }
+        });
+
+        $('#formulario').on('change', function () {
+            //$('#formularioNombre').select2('val', 'NC');
+            //$('#formularioNombre').select2('data').disabled = $('#formulario').select2('data').afip != true;
+            //$('#formularioNombre').select2('val', 'ND');
+            //$('#formularioNombre').select2('data').disabled = $('#formulario').select2('data').afip != true;
+            //$('#formularioNombre').select2('val', 'FM');
+            //$('#formularioNombre').select2('data').disabled = $('#formulario').select2('data').afip != true;
+            //$('#formularioNombre').select2('val', 'NDM');
+            //$('#formularioNombre').select2('data').disabled = $('#formulario').select2('data').afip != true;
+            //$('#formularioNombre').select2('val', 'NCM');
+            //$('#formularioNombre').select2('data').disabled = $('#formulario').select2('data').afip != true;
+            if ($('#formulario').select2('data')[0].afip == true) {
+                $("#divNumeroComprobante").css("display", "none");
+                $("#formularioNumeroComprobante").val('');
+                $('#spanFE').show();
+                $('#spanFNO').hide();
+                $('#fecha').val('@DateTime.Now.ToString("dd/MM/yyyy")');
+                $('#fecha').prop('disabled', true)
+            } else {
+                $('#spanFE').hide();
+                $('#spanFNO').show();
+                $('#fecha').prop('disabled', false);
+                $("#divNumeroComprobante").css("display", "block");
+            }
+            //$('#formularioNombre').select2('val', 'F');
+
+            listarFormularios();
+
+            fvMovimiento.revalidateField('formulario');
+            validarNotaCredito();
+        });
+
+        // #endregion Formulario (PUNTOS DE VENTA)
+
+        // #region Formario Nombre (EL FORMULARIO DE VERDAD)
+
+        //var lista = [];
+        //lista.push({ id: 'R', text: 'RECIBO', disabled: false });
+        //lista.push({ id: 'F', text: 'FACTURA', disabled: false });
+        //lista.push({ id: 'NC', text: 'NOTA DE CRÉDITO', disabled: false });
+        //lista.push({ id: 'ND', text: 'NOTA DE DÉBITO', disabled: false });
+        //lista.push({ id: 'FM', text: 'FACTURA MiPYMEs', disabled: false });
+        //lista.push({ id: 'NCM', text: 'NOTA DE CRÉDITO MiPYMEs', disabled: false });
+        //lista.push({ id: 'NDM', text: 'NOTA DE DÉBITO MiPYMEs', disabled: false });
+
+        //$('#formularioNombre').select2({ data: lista }).select2('val', 'F');
+
+        $('#formularioNombre').on('change', function () {
+            validarNotaCredito();
+        });
+
+        $('#formularioNombre').select2();
+
+        function listarFormularios() {
+            $.ajax({
+                url: '@Url.Action("GetFormulariosTODOS", "PuntosVentas")',
+                dataType: 'json',
+                data: { ptoVtaId: $('#formulario').val()},
+                type: 'GET',
+                success: function(data) {
+                    $('#formularioNombre').empty().trigger("change.select2");
+
+                    $('#formularioNombre').select2('destroy').select2({
+                        data: data,
+                    });
+                }
+            });
+        }
+
+
+
+        // #endregion Formario Nombre (EL FORMULARIO DE VERDAD)
+
+        // #region Cotizaciones Afip
+
+        function obtenerCotizacion(monedaAbrev, fechaCotizacion) {
+            $.ajax({
+                url: '@Url.Action("GetCotizacionAFIP", "AFIP_CondicionesIva")',
+                data: { moneda: monedaAbrev, fecha: fechaCotizacion },
+                success: function (results) {
+                    if (results.success) {
+                        $('#cotizacion').val(results.valorCotizacion);
+                        $('#cotizacion').trigger("keyup");
+                    } else {
+                        $('#cotizacion').val('');
+                        new PNotify({
+                            title: 'No se pudo obtener la cotización de AFIP',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                },
+                type: "POST"
+            });
+        }
+
+        // #endregion Cotizaciones Afip
+
+        // #region Cliente
+
+        $('#cliente').on('change', function () {
+            if ($('option:selected', this).data('extranjero') != 0) {
+                $('#mensajeExtranjero').show();
+                $('#mensajeExtranjero').text("Extranjero: " + $('option:selected', this).data('pais'));
+            } else {
+                $('#mensajeExtranjero').hide();
+                $('#mensajeExtranjero').text("")
+            }
+
+            if ($('option:selected', this).data('iva') == 'IVA Responsable Inscripto' && $('option:selected', this).data('domicilio') == 'True') {
+                _perId = $('option:selected', this).data('personaid');
+                $('#confirmDomicilioAgil').modal('show');
+            }
+
+            $("#destinatarioFactura").val($('#cliente').find(':selected').data('perape'));
+            $("#documentoFactura").val($('#cliente').find(':selected').data('documento'));
+        });
+
+        // #endregion Cliente
+
+        // #region Moneda
+
+        $('#moneda').select2();
+        $('#moneda').val('@MonedaPorDefecto').trigger("change.select2");
+        $('#moneda').on('change', function (){
+            if ($('#moneda').select2('val') != '@MonedaPorDefecto') {
+                let monedaVenta = $('option:selected', $('#moneda')).data('abrev');
+                obtenerCotizacion(monedaVenta, $('#fecha').val());
+                $('#monedaNoPesos').show();
+                $('#avisoMoneda').show()
+                $('#avisoMoneda').html("Los importes se deben ingresar en <strong>" + $(this).find(':selected').text() + ". </strong>")
+
+                fvMovimiento.enableValidator("cotizacion");
+            } else {
+                $('#cotizacion').val('');
+                $('#monedaNoPesos').hide();
+                $('#avisoMoneda').hide()
+                fvMovimiento.disableValidator("cotizacion");
+            }
+        });
+
+        // #endregion Moneda
+
+        function enviarEmail(_id) {
+            $.ajax({
+                url: '@Url.Action("SendEmail_Recibos", "Emails")',
+                data: { id: _id },
+                success: function (results) {
+                    if (results.success) {
+                        mostrarNotificacionExito('Comprobante enviado exitosamente');
+
+                         location.href = '@Url.Action("Buscador")';
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+                },
+                type: "GET"
+            });
+        }
+
+        $('body').on('keyup', '#txtCantidad', function () {
+            calcularValores(this);
+        });
+
+        $('body').on('keyup', '#txtPrecio', function () {
+            calcularValores(this);
+        });
+
+        $('body').on('keyup', '#cotizacion', function () {
+            calcularValores(this);
+        });
+
+        $('body').on('keyup', '#txtBoniImpo', function (e) {
+            e.preventDefault();
+
+            if (e.which == 13 && $(this).val() != valorDefault) {
+                porcentaje = false;
+                $(this).parents('tr').find("#txtBoniImpo").css('color', '').css('font-weight', 'bold');
+                $(this).parents('tr').find("#txtBoniPorc").css('color', 'rgb(153, 153, 153)').css('font-weight', '');
+
+                calcularValores(this);
+            }
+        });
+
+        $('body').on('blur', '#txtBoniImpo', function () {
+
+            if ($(this).val() != valorDefault) {
+                porcentaje = false;
+                $(this).parents('tr').find("#txtBoniImpo").css('color', '').css('font-weight', 'bold');
+                $(this).parents('tr').find("#txtBoniPorc").css('color', 'rgb(153, 153, 153)').css('font-weight', '');
+
+                calcularValores(this);
+            }
+        });
+
+        $('body').on('focus', '#txtBoniImpo', function (e) {
+            valorDefault = $(this).val();
+        });
+
+        $('body').on('keyup', '#txtBoniPorc', function (e) {
+            e.preventDefault();
+
+            if (e.which == 13 && $(this).val() != valorDefault) {
+                porcentaje = true;
+                $(this).parents('tr').find("#txtBoniPorc").css('color', '').css('font-weight', 'bold');
+                $(this).parents('tr').find("#txtBoniImpo").css('color', 'rgb(153, 153, 153)').css('font-weight', '');
+
+                calcularValores(this);
+            }
+        });
+
+        $('body').on('blur', '#txtBoniPorc', function () {
+
+            if ($(this).val() != valorDefault){
+                porcentaje = true;
+                $(this).parents('tr').find("#txtBoniPorc").css('color', '').css('font-weight', 'bold');
+                $(this).parents('tr').find("#txtBoniImpo").css('color', 'rgb(153, 153, 153)').css('font-weight', '');
+
+                calcularValores(this);
+            }
+        });
+
+        $('body').on('focus', '#txtBoniPorc', function (e) {
+            valorDefault = $(this).val();
+        });
+
+        function calcularValores(objeto) {
+            var subtotal = parseFloat($(objeto).parents('tr').find("#txtPrecio").val()) * parseFloat($(objeto).parents('tr').find("#txtCantidad").val());
+
+            if (porcentaje) {
+                var resultado = subtotal * parseFloat($(objeto).parents('tr').find("#txtBoniPorc").val()) / 100;
+                subtotal = subtotal - resultado;
+                $(objeto).parents('tr').find("#txtBoniImpo").val(resultado.toFixed(2));
+            }
+            else {
+                var resultado = parseFloat($(objeto).parents('tr').find("#txtBoniImpo").val()) * 100 / subtotal;
+                subtotal = subtotal - parseFloat($(objeto).parents('tr').find("#txtBoniImpo").val());
+                $(objeto).parents('tr').find("#txtBoniPorc").val(resultado.toFixed(2));
+            }
+
+            if (!isNaN(subtotal))
+                $(objeto).parents('tr').find("#txtSubtotal").val(subtotal.toFixed(2));
+            else
+                $(objeto).parents('tr').find("#txtSubtotal").val('0.00');
+
+            var total =0;
+            $("#dataTables-example tbody tr td #txtSubtotal").each(function (index) {
+                total = total + parseFloat($(this).val());
+            });
+            $('#sumaTotal,#montoCancelar,#cheqMontoCancelar,#tarjMontoCancelar').html(total.toFixed(2));
+            var importePesos = numeral(($('#cotizacion').val() == '' ? 0 : parseCurrency($('#cotizacion').val())) * total).format('0,0.00');
+            $('#importePesos').val(importePesos);
+
+            if (parseFloat($('#sumaTotal').text()) > 0) {
+                $('#btnGuardar').removeAttr('disabled');
+            } else {
+                $('#btnGuardar').attr('disabled','disabled');
+            }
+
+        }
+
+
+        $('#btnAgregarItem').on('click', function () {
+            var prntTable = $('#dataTables-example').DataTable();
+            prntTable.row.add({
+                "articulo": "",
+                "cantidad": "1",
+                "boniImpo": "0.00",
+                "boniPorc": "0.00",
+                "importe": "",
+                "subtotal": "0.00",
+                "id":""
+            }).draw(false);
+
+            //fvMovimiento.addField('txtCantidad', {
+            //    group: '#cantidadGrid',
+            //    validators: {
+            //        notEmpty: {
+            //            message: 'campo requerido'
+            //        },
+            //        integer: {
+            //            message: 'solo números'
+            //        },
+            //        greaterThan: {
+            //            value: 0,
+            //            inclusive: false,
+            //            message: 'mayor a 0'
+            //        }
+            //    }
+            //});
+
+            //fvMovimiento.addField('txtDetalle', {
+            //    group: '#detalleGrid',
+            //    validators: {
+            //        notEmpty: {
+            //            message: 'campo requerido'
+            //        }
+            //    }
+            //});
+
+            //fvMovimiento.addField('txtPrecio', {
+            //    group: '#precioGrid',
+            //    validators: {
+            //        notEmpty: {
+            //            message: 'campo requerido'
+            //        },
+            //        numeric: {
+            //            message: 'solo números'
+            //        }
+            //    }
+            //});
+
+            //fvMovimiento.addField('txtBoniPorc', {
+            //    group: '#porcentajeBonGrid',
+            //    validators: {
+            //        between: {
+            //            min: 0,
+            //            max: 100,
+            //            message: 'El valor debe ser entre 0 y 100'
+            //        }
+            //    }
+            //});
+
+            //fvMovimiento.addField('txtBoniImpo', {
+            //    group: '#importeBonGrid',
+            //    validators: {
+            //        numeric: {
+            //            message: 'solo números'
+            //        },
+            //        greaterThan: {
+            //            value: 0,
+            //            message: 'mayor o igual a 0'
+            //        }
+            //    }
+            //});
+        });
+
+        $('body').on('click', '.removerArticulo', function () {
+            var table = $('#dataTables-example').DataTable();
+            table.row($(this).parents('tr')).remove().draw();
+            var total = 0;
+            $("#dataTables-example tbody tr td #txtSubtotal").each(function (index) {
+                total = total + parseFloat($(this).val());
+            });
+            $('#sumaTotal').html('$ ' + total.toFixed(2));
+            mostrarNotificacionExito("Concepto removido exitosamente");
+
+            fvMovimiento.resetForm();
+        });
+
+        $('body').on('click', '#btnFormaPago', function () {
+            $('#confirmFormaPago').modal('show');
+        });
+
+        const fvMovimiento = FormValidation.formValidation(
+            document.getElementById('formMovimiento'),
+            {
+            fields: {
+                formulario: {
+                    validators: {
+                        notEmpty: {
+                            message: 'campo requerido'
+                        }
+                    }
+                },
+                cliente: {
+                    validators: {
+                        callback: {
+                            message: 'campo requerido',
+                            callback: function (value, validator, $field) {
+                                var options = $field.select2('val');
+
+                                return options != null && options.length > 0 && options[0] != '';
+                            }
+                        }
+                    }
+                },
+                //formaPago: {
+                //    validators: {
+                //        notEmpty: {
+                //            message: 'campo requerido'
+                //        }
+                //    }
+                //},
+                //descripcion: {
+                //    validators: {
+                //        notEmpty: {
+                //            message: 'campo requerido'
+                //        }
+                //    }
+                //},
+                fecha: {
+                    validators: {
+                        notEmpty: {
+                            message: 'campo requerido'
+                        },
+                        date: {
+                            format: 'DD/MM/YYYY',
+                            max: '@DateTime.Now.ToShortDateString()',
+                            message: "La fecha debe ser superior a la fecha de hoy"
+                        }
+                    }
+                },
+                //factura: {
+                //    validators: {
+                //        notEmpty: {
+                //            message: 'campo requerido'
+                //        }
+                //    }
+                //},
+                cotizacion: {
+                    validators: {
+                        notEmpty: {
+                            message: 'campo requerido'
+                        },
+                        numeric: {
+                            message: 'solo números'
+                        },
+                        greaterThan: {
+                            value: 0,
+                            inclusive: false,
+                            message: 'El número debe ser mayor a 0'
+                        },
+                    }
+                },
+                fechaVencimiento: {
+                    validators: {
+                        date: {
+                            format: 'DD/MM/YYYY',
+                            message: "formato incorrecto"
+                        }
+                    }
+                }
+            },
+            plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            debugger;
+            if ($('#formularioNombre').select2('val') == "NC") {
+                if (parseFloat($('#factura').select2('data').importe) < parseFloat($('#sumaTotal').text())) {
+                    mostrarNotificacionAdvertencia("El importe de la nota de crédito no puede ser superior al de la factura.");
+                    return false;
+                }
+            }
+
+            //valido que el total del recibo sea igual al de los descuentos si la forma de pago es desc de haberes.
+            if (formaPagoTexto != '' && formaPagoTexto != 'CONTADO' &&
+                parseFloat($('#sumaTotal').text()) != parseFloat(montoCancelado)) {
+
+                    mostrarNotificacionError("El monto total del recibo no coincide con el monto total cobrado")
+
+                    return false;
+            }
+
+            var sessionData = {
+                "Ven_Id": $("#hiddenId").val(),
+                "Ven_Fec": $("#fecha").val(),
+                "Ven_Obs": $("#descripcion").val(),
+                "Cli_Id": $("#cliente").val(),
+                "Clas_FormPago_Id": $("#formaPago").val(),
+                "ForPunVen_Nom": $("#formularioNombre").select2('data')[0].text,
+                "ForPunVen_Nro": $("#formularioNumeroComprobante").val() != "" ? $("#formularioNumeroComprobante").val() : 0,
+                "ForPunVen_Punto": $("#formulario").val(),
+                "Ven_Apellido": $("#cliente").select2('data')[0].text,
+                "Ven_Cotizacion": $('#moneda').val() == '@MonedaPorDefecto' ? 1 : parseCurrency($('#cotizacion').val()),
+                "Clas_Moneda_Id": $('#moneda').val(),
+                "Ven_FechaVencimiento": $('#fechaVencimiento').val(),
+                "Ven_Apellido": $('#destinatarioFactura').val(),
+                "Ven_Documento": $('#documentoFactura').val(),
+            };
+
+            var items = [];
+            $("#dataTables-example tbody tr").each(function (index) {
+                var item = {
+                    "VenDet_Id": $(this).find(".removerArticulo").attr('id'),
+                    "Ven_Id": $("#hiddenId").val(),
+                    //"CobDet_Cod": $(this).find("#txtCodigo").val(),
+                    "VenDet_Desc": $(this).find("#txtDetalle").val(),
+                    "VenDet_Cant": $(this).find("#txtCantidad").val(),
+                    "VenDet_Bonif": parseFloat($(this).find("#txtBoniImpo").val()),
+                    //"VenDet_PrecioVenta": parseFloat($(this).find("#txtPrecio").val()),
+                    "VenDet_PrecioVenta": parseFloat($(this).find("#txtSubtotal").val()),
+                    "VenDet_ImpInterno": 0,
+                }
+                items.push(item);
+            });
+
+            if (formaPagoTexto == 'DESCUENTO DE HABERES'){
+                table = $('#dataTables-descHab').DataTable();
+                var descuentos = [];
+
+                table.rows().data().each(function (index) {
+                    var item = {
+                        "DescHab_Id": index.id,
+                        "Cob_Id": index.cobroId,
+                        "DescHab_MM": index.mes,
+                        "DescHab_AA": index.año,
+                        "DescHab_Imp": index.importe,
+                        "Pac_Id": index.pacienteId,
+                        "DescHab_Desdo": index.desdoblado == "SI" ? true : false,
+                    }
+                    descuentos.push(item);
+                });
+            }
+            else if (formaPagoTexto == 'CHEQUE') {
+                table = $('#dataTables-cheq').DataTable();
+                var cheques = [];
+
+                table.rows().data().each(function (index) {
+                    var item = {
+                        "CobCheq_Id": index.id,
+                        "Cob_Id": index.cobroId,
+                        "Cheq_Nro": index.numero,
+                        "CobCheq_FecVenc": index.fechaVencimiento,
+                        "CobCheq_Imp": index.importe,
+                        "Clas_Estado_Id": index.estadoId,
+                        "CobCheq_Obs": index.observacion,
+                    }
+                    cheques.push(item);
+                });
+            } else if (formaPagoTexto == 'TARJETA / TRANS.') {
+                table = $('#dataTables-tarj').DataTable();
+                var tarjetas = [];
+
+                table.rows().data().each(function (index) {
+                    var item = {
+                        "CobTarj_Id": index.id,
+                        "Cob_Id": index.cobroId,
+                        "Clas_Tipo_Id": index.tipoId,
+                        "CobTarj_Nro": index.numero,
+                        "CobTarj_ImpTot": index.importe,
+                        "CueBan_Id": index.cuentaId,
+                        "CobTarj_Fecha": index.fecha,
+                    }
+                    tarjetas.push(item);
+                });
+            }
+
+            var parameter = {
+                model: sessionData,
+                detalles: items,
+                pagos: null
+            };
+
+            $.ajax({
+                url: '@Url.Action("FacturaManual")',
+                type: 'POST',
+                data: parameter,
+                success: function (results) {
+                    if (results.success) {
+                        if ($('#hiddenId').val() == 0) {
+                            if ($("#input-adjuntoFactura").val() != "") {
+                                uploadFile(results.msg, "input-adjuntoFactura");
+                            }
+                            mostrarNotificacionExito('Comprobante generado exitosamente');
+
+                            if (results.obs != '') {
+                                new PNotify({
+                                    title: 'Observaciones detectadas por AFIP',
+                                    text: results.obs,
+                                    type: 'warning',
+                                    hide: false,
+                                    styling: 'bootstrap3',
+                                    delay: 3000,
+                                    animate: {
+                                        animate: true,
+                                        in_class: 'bounceInDown',
+                                        out_class: 'bounceOutRight'
+                                    }
+                                });
+                            }
+
+                            if (results.tieneMail != '') {
+                                new PNotify({
+                                    addclass: 'pnotify-center',
+                                    title: 'Envio de Email',
+                                    text: '¿Desea enviar el comprobante por Email?',
+                                    icon: 'fas fa-question-circle',
+                                    type: 'info',
+                                    hide: false,
+                                    stack: {"dir1": "down", "dir2": "right", "push": "top", "modal": true, "overlay_close": false},
+                                    styling: 'bootstrap3',
+                                    buttons: {
+                                        closer: false,
+                                        sticker: false,
+                                    },
+                                    confirm: {
+                                        confirm: true,
+                                        buttons: [
+                                            {
+                                                text: 'Confirmar',
+                                                addClass: 'btn-success',
+                                                click: function(notice) {
+                                                    enviarEmail(results.msg);
+                                                }
+                                            },
+                                            {
+                                                text: 'Cancelar',
+                                                click: function(notice) {
+                                                    location.href = '@Url.Action("Buscador")';
+                                                }
+                                            }]
+                                    }
+                                });
+                            }
+                             else {
+                                   location.href = '@Url.Action("FacturaManual")/?id=' + results.msg;
+                            }
+
+                        } else {
+                            mostrarNotificacionExito('Comprobante actualizado exitosamente');
+                        }
+
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+                }
+            });
+        });
+
+        function uploadFile(docId, input) {
+            var bannerImage = $("#" + input).val();
+            if (bannerImage) {
+                var file = document.getElementById(input).files[0];
+                var formData = new FormData();
+                formData.append("archivo", file); // 👈 nombre debe coincidir con el parámetro en C#
+
+                var xhr = new XMLHttpRequest();
+                var url = "@Url.Action("UploadArchivo_Adjunto")/" + docId; // ojo que el nombre debe coincidir con el método
+                xhr.open('POST', url, false);
+                xhr.onload = function (e) {
+                    var response = $.parseJSON(e.target.response);
+                    if (response.success == false) {
+                        new PNotify({
+                            title: "Error!",
+                            text: response.msg, // 👈 corregido: antes tenías "results.msg" que no existía
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3'
+                        });
+                    } else {
+                        // $('#divDescargar').show();
+                    }
+                };
+                xhr.send(formData);  // multipart/form-data
+                $(input).fileinput('clear');
+            }
+
+            if ("@(Model != null)" == "True") {
+                location.href = '@Url.Action("FacturaManual")/?id=' + venIdExistente;
+            }
+        }
+
+        $('body').off('click', 'button#btnActualizarAdjunto').on('click', 'button#btnActualizarAdjunto', function () {
+            if ($("#input-adjuntoFactura").val() != "") {
+                uploadFile(venIdExistente, "input-adjuntoFactura");
+            };
+        });
+
+        fvMovimiento.disableValidator("cotizacion");
+        //fvMovimiento.disableValidator("factura");
+        //fvMovimiento.disableValidator("formaPago");
+
+        $('#formaPago').select2();
+        $('#formaPago').on("change", function () {
+            formaPagoTexto = $('#formaPago').select2("data")[0].text;
+
+            $('#divDescHab,#divTarjeta').hide();
+            if (formaPagoTexto == 'DESCUENTO DE HABERES'){
+                montoCancelado = $('#montoCancelado').text();
+                $('#divDescHab').show();
+            } else if (formaPagoTexto == 'CHEQUE') {
+                montoCancelado = $('#cheqMontoCancelado').text();
+                //$('#divCheque').show();
+            } else if (formaPagoTexto == 'TARJETA / TRANS.'){
+                montoCancelado = $('#tarjMontoCancelado').text();
+                $('#divTarjeta').show();
+            }
+
+            //ValidateSelect2Multi($('#formaPago').select2("val")[$('#formaPago').select2("val").length - 1], $('#formMovimiento'), 'formaPago');
+        });
+
+        $('#factura').select2({data:[]});
+        $('#factura').on("change", function () {
+            fvMovimiento.revalidateField('factura');
+            $('#descripcion').val('Nota de Credito por Factura ' + $('#factura').select2('data').numero);
+
+        });
+        function validarNotaCredito() {
+            if ($('#formularioNombre').select2('data').text == "NOTA DE CRÉDITO" && $('#proveedor').select2('val') != "" && $('#formulario').select2('val') != "") {
+                $('#divFactura').show();
+                $('#divFormaPago').hide();
+                $('#descripcion').attr('readonly', 'readonly');
+                $.ajax({
+                    url: '@Url.Action("GetFacturasParaNC")',
+                    type: 'POST',
+                    data: { id: $('#proveedor').select2('val'), punto: $('#formulario').select2('val'), conceptoId: '@ViewBag.ConceptoId' },
+                    success: function(results2) {
+                        if (results2.success) {
+                            //alert(JSON.stringify(results2.msg));
+                            $('#factura').select2('destroy').select2({
+                                data: results2.msg
+                            });
+
+                        } else {
+                            mostrarNotificacionError(results2.msg);
+                        }
+                    }
+                });
+            } else {
+                $('#factura').select2('data', null);
+                $('#divFactura').hide();
+                $('#divFormaPago').show();
+                //$('#descripcion').removeAttr('readonly').val('');
+            }
+        }
+
+        generarTabla();
+
+        if ($('#hiddenId').val() == 0)
+            $('#btnAgregarItem').click();
+
+        if (parseFloat($('#sumaTotal').text()) > 0) {
+            $('#btnGuardar').removeAttr('disabled');
+        } else {
+            $('#btnGuardar').attr('disabled','disabled');
+        }
+
+        $('body').off('click', 'button.pdf').on('click', 'button.pdf', function () {
+            location.href = '@Url.Action("FacturaElectronica", "Reportes")/?id='+this.id;
+        });
+    });
+
+    $('body').off('click', '#btnFormasPagosNC').on('click', '#btnFormasPagosNC', function () {
+        if ($(this).attr("tipo") == "D") {
+            $('#confirmFormaPagoNC span#tipoNombre').text("- Nota de Débito");
+        } else if ($(this).attr("tipo") == "C") {
+            $('#confirmFormaPagoNC span#tipoNombre').text("- Nota de Crédito");
+        } else {
+            $('#confirmFormaPagoNC span#tipoNombre').text(" ")
+        }
+    });
+
+    $('body').off('click', '#btnFormasPagos').on('click', '#btnFormasPagos', function () {
+        $('#confirmFormaPago span#tipoNombre').text("- Nota de Débito");
+    });
+
+</script>
+
+
+@if (Model != null)
+{
+    if (Model.VentasFormasPagos.Count() == 0)
+    {
+        <script>
+            $("#confirmFormaPago").on("shown.bs.modal", function () {
+                $('#confirmFormaPago span#tipoNombre').text("- Factura")
+            });
+        </script>
+    }
+    else
+    {
+        <script>
+            $("#confirmFormaPago").on("shown.bs.modal", function () {
+                $('#confirmFormaPago span#tipoNombre').text(" ")
+            });
+        </script>
+    }
+
+    <script>
+        var venIdExistente = @Model.Ven_Id;
+        $(function () {
+
+            cobroId = $('#hiddenId').val();
+        @*ncImporte = '@Model.Cobros1.Sum(x=>x.Cob_Importe)';*@
+            //generarTablaFormasPagos();
+
+            $('#fecha').datepicker('update', '@Model.Ven_Fec.ToString("dd/MM/yyyy")');
+            $('#descripcion').val('@(Model.Ven_Obs != null ? Html.Raw(JavaScriptEncoder.Default.Encode(Model.Ven_Obs)) : "")');
+        @*$("#formulario").select2('val', @ViewBag.FormId);*@
+
+            if ('@Model.Clas_Moneda_Id'!='@MonedaPorDefecto' && '@Model.Clas_Moneda_Id'!='') {
+                $('#moneda').select2('val', '@Model.Clas_Moneda_Id');
+                $('#monedaNoPesos').show();
+                $('#cotizacion').val(parseFloat('@Model.Ven_Cotizacion'.replace(",", ".")));
+                $('#importePesos').val('@Model.Ven_TotalPesos.ToString("N2", CultureInfo.CreateSpecificCulture("en-US"))');
+            }
+
+            if($('#labelPunto').text().indexOf("NOTA DE CRÉDITO") != -1) {
+                $('#divFactura').show();
+                $('#divFormaPago').hide();
+            }
+
+            @*formaPagoTexto = '@(Model != null && Model.Clas_CondicionIVA != null ? Model.Clas_CondicionIVA.Clas_Desc : "")';*@
+            $('#sumaTotal,#montoCancelar,#cheqMontoCancelar,#tarjMontoCancelar').html(@(Model != null ? Model.ImporteTotal.ToString("0.00").Replace(",", ".") : ""));
+            $('#montoCancelarPesos').html($('#importePesos').val());
+            $('#hiddenTipoMonedaComprobante').val('@(Model != null && Model.Clasificadores != null ? Model.Clasificadores.Clas_Desc : "")');
+            if ($('#hiddenTipoMonedaComprobante').val() != "PESOS")
+                $('#formaPagoCotizacion,#formaPagoCotizacionNC').removeAttr('disabled');
+
+            $('#btnGuardar').removeAttr('disabled');
+
+            $('body').on('click', '#btnEnviarMail', function (e) {
+
+                $.ajax({
+                    url: '@Url.Action("SendEmail_Recibos", "Emails")',
+                    data: { id: $('#hiddenId').val() },
+                    success: function (results) {
+                        if (results.success) {
+                            mostrarNotificacionExito('Factura enviada exitosamente');
+
+                            $('#btnEnviarMail').removeClass('btn-danger').addClass('btn-info');
+                        } else {
+                            mostrarNotificacionError(results.msg);
+                        }
+                    },
+                    type: "POST"
+                });
+            });
+        });
+    </script>
+}
+else
+{
+    <script>
+        $(function () {
+            $('#cliente').select2();
+        });
+    </script>
+}

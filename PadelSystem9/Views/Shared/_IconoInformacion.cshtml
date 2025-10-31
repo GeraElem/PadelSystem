@@ -1,0 +1,78 @@
+﻿@*
+    Creado por Fede 🦅
+
+    El objetivo de este componente es que en cada vista del sistema se visualice un icono con el simbolo de 
+    información (🛈) y que al hacerle click, se abra un emergente mostrando información o documentación acerca de lo
+    que se puede hacer en esa pantalla.
+
+    Las funciones que deberian estar implementadas son:
+        _ Agregar dinamicamente el icono de información en el header de cada vista.
+        _ Agregar dinamicamente el icono de información en el header de cada emergente.
+        _ Al hacerle click al icono debe abrir un emergente que contenga un campo de entrada con texto enriquecido.
+        _ En el campo debe mostrar el texto obtenido desde la base de datos.
+        _ Debe permitir poder editarse en caso de que el usuario sea el 1.
+*@
+@using Microsoft.AspNetCore.Http.Extensions
+
+@{
+    string url = Context.Request.GetDisplayUrl();
+}
+
+<!-- Estructura para el icono de información que se va a ver en el header  -->
+<script type="text/template" id="iconoFavoritoTemplate">
+    <span id="iconoFavorito" class="glyphicon glyphicon-info-sign" style="color: blue; cursor: pointer" title="Agregar a favoritos"></span>
+</script>
+
+<script>
+    function obtenerUrlActual() {
+        return window.location.pathname + window.location.search;
+    }
+
+    function agregarIconoInformacionAHeader() {
+        // Encuentra el elemento con la clase 'page-title'
+        var pageHeader = $(".page-title");
+
+        // Obtiene el contenido del template del icono de información
+        var iconoFavoritoTemplateHTML = $("#iconoFavoritoTemplate").html();
+
+        // Agrega un espacio y luego el contenido al final del h4.page-title
+        pageHeader.append(" " + iconoFavoritoTemplateHTML);
+    }
+
+    function agregarIconoEnSolapaActiva() {
+        const $contenedorSolapa = $('#link');
+        const $cardBody = $contenedorSolapa.find('.card-body');
+        const $panelBody = $contenedorSolapa.find('.panel-body');
+            if ($contenedorSolapa.length > 0 && ($cardBody.length > 0 || $panelBody.length > 0)) {
+            // Obtiene el contenido del template del icono de información
+            var iconoFavoritoTemplateHTML = $("#iconoFavoritoTemplate").html();
+            
+            $cardBody.prepend(iconoFavoritoTemplateHTML);
+            // // Evitamos agregar el icono múltiples veces
+            // if ($cardBody.find('.mi-icono-inyectado').length === 0) {
+            //     $cardBody.prepend(`
+            //         <div class="mi-icono-inyectado mb-2">
+            //             <i class="fa fa-star text-warning"></i> Información importante
+            //         </div>
+            //     `);
+            // }
+        }
+    }
+
+    $(function () {
+        function agregarIconoInformacion_BuscaMejorUbicacion(){
+            // Compruebo si hay solapas (o pestañas) en la vista actual
+            if ($('#myTab').length > 0) {
+                // Si hay significa que estoy en una vista index, dentro de una solapa
+                agregarIconoEnSolapaActiva();
+            } else {
+                // Si no hay signifca que estoy en otra vista, o sea que tengo que agregar el icono de información en el header
+            }
+        }
+
+        agregarIconoInformacion_BuscaMejorUbicacion();
+
+        console.log("entro la balini");
+    });
+
+</script>

@@ -1,0 +1,544 @@
+﻿@model DataAccess.Personas
+@using System.Text.Encodings.Web
+
+<input type="hidden" value="@ViewBag.Tipo" id="hiddenTipo" />
+<form class="form-horizontal rowAlt" role="form" id="formPrincipal">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <div class="row">
+                <div class="@(ViewBag.Tipo == "F" ? "col-md-2" : "col-md-3")">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>@(ViewBag.Tipo == "F" ? "Apellidos" : "Razón Social")</label><span class="marcaCampoObligatorio"> *</span>
+                            <input type="text" class="form-control input-sm" name="apellidoSolo" id="apellidoSolo" />
+                        </div>
+                    </div>
+                </div>
+                @if (ViewBag.Tipo == "F")
+                {
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Nombres</label><span class="marcaCampoObligatorio"> *</span>
+                                <input type="text" class="form-control input-sm" name="nombreSolo" id="nombreSolo" />
+                            </div>
+                        </div>
+                    </div>
+                }
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Alias</label>
+                            <input type="text" class="form-control input-sm" name="alias" id="alias" />
+                        </div>
+                    </div>
+                </div>
+
+                @if (ViewBag.Tipo == "F")
+                {
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label style="display: block;">Sexo</label>
+                                <input type="checkbox" name="sexo" id="sexo" data-on-color="info" data-on-text="Masc." data-off-text="Fem." checked />
+                            </div>
+                        </div>
+                    </div>
+                }
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>C.U.I.L.</label><span class="marcaCampoObligatorio"> *</span>
+                            <input type="text" class="form-control input-sm" maxlength="13" placeholder="xx-xxxxxxxx-x" id="cuil" name="cuil">
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Celular</label>
+                            <input type="text" class="input-sm form-control" id="telefono" name="telefono" maxlength="50" readonly="readonly" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Email</label>
+                            <input type="text" class="input-sm form-control" id="email" name="email" maxlength="50" readonly="readonly" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Domicilio</label>
+                            <input type="text" class="input-sm form-control" id="domicilio" name="domicilio" maxlength="500" readonly="readonly"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3" id="divLocalidadSelect2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Localidad</label><span class="marcaCampoObligatorio"> *</span>
+                            <select class="input-sm form-control" id="localidad" name="localidad" ></select>
+                            @*<input type="text" class="input-sm form-control" id="localidad" name="localidad" maxlength="50" />*@
+                            @*<textarea class="input-sm form-control" id="localidad" name="localidad" ></textarea>*@
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Observación</label>
+                            <textarea rows="3" class="input-sm form-control" id="observacion" name="observacion"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @if (ViewBag.Alta == true)
+            {
+                <div class="pull-right btn-Cont">
+                    <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                </div>
+            }
+            @if (Model != null)
+            {
+                <div class="pull-left btn-Cont">
+                    @if (!Model.Clientes.Any() && !Model.Empleados.Any() && !Model.Proveedores.Any() && !Model.SeguridadUsuarios_Per_Id.Any())
+                    {
+                        <button type="button" class="btn btn-danger btn-rounded borrarRegistro" title="Borrar" data-bs-toggle="modal" data-bs-target="#confirmDelete"><i class="fa fa-trash"></i> Eliminar</button>
+                    }
+                </div>
+                <div class="pull-right btn-Cont">
+                    @if (Model.Clientes.Count > 0)
+                    {
+                        <button type="button" class="btn btn-success btn-rounded" style="margin-right:5px" title="Cliente" onclick="location.href = '@Url.Action("Index", "Clientes")/?id=@Model.Clientes.FirstOrDefault().Cli_Id.ToString()'" id="btnClientes"><i class="fa fa-check"></i> Cliente</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-danger btn-rounded" style="margin-right:5px" title="Cliente" onclick="location.href = '@Url.Action("Index", "Clientes")/?id=0&perId=@Model.Per_Id.ToString()'" id="btnClientes"><i class="fa fa-times"></i> Cliente</button>
+                    }
+                </div>
+                <div class="pull-right btn-Cont">
+                    @if (Model.Proveedores.Count > 0)
+                    {
+                        <button type="button" class="btn btn-success btn-rounded" style="margin-right:5px" title="Proveedor" onclick="location.href = '@Url.Action("Index", "Proveedores")/?id=@Model.Per_Id.ToString()'" id="btnProveedores"><i class="fa fa-check"></i> Proveedor</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-danger btn-rounded" style="margin-right:5px" title="Proveedor" onclick="location.href = '@Url.Action("Index", "Proveedores")/?id=@Model.Per_Id.ToString()'" id="btnProveedores"><i class="fa fa-times"></i> Proveedor</button>
+                    }
+                </div>
+                <div class="pull-right btn-Cont">
+                    @if (Model.Empleados.Any())
+                    {
+                        <button type="button" class="btn btn-success btn-rounded" style="margin-right:5px" title="Empleado" onclick="location.href = '@Url.Action("Index", "Empleados", new {tab = "Empleados"})&id=@Model.Per_Id.ToString()'" id="btnEmpleados"><i class="fa fa-check"></i> Empleado</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-danger btn-rounded" style="margin-right:5px" title="Empleado" onclick="location.href = '@Url.Action("Index", "Empleados", new {tab = "Empleados"})&id=@Model.Per_Id.ToString()'" id="btnEmpleados"><i class="fa fa-times"></i> Empleado</button>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</form>
+
+<!-- Modal Eliminar -->
+<div class="modal fade" id="confirmDelete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Eliminar</h4>
+                <button class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">x</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                Confirma que desea eliminar el registro?
+            </div>
+            <div class="modal-footer">
+                @if (ViewBag.Alta == true)
+                {
+                    <button type="button" class="btn btn-primary btn-rounded deleteConfirmar"><i class="fa fa-check"></i> Confirmar</button>
+                }
+                <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(function () {
+        /*bootstrapHelper();*/
+
+        $('#cuil').mask('00-00000000-0');
+        $("[name='sexo']").bootstrapSwitch('state', true, false);
+
+
+        const fv = FormValidation.formValidation(
+            document.getElementById("formPrincipal"),
+            {
+                fields: {
+                    nombreSolo: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                        }
+                    },
+                    apellidoSolo: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                        }
+                    },
+                    alias: {
+                        validators: {
+                            stringLength: {
+                                max: 50,
+                                message: 'el alias no puede superar los 50 caracteres'
+                            }
+                        }
+                    },
+                    cuil: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido' + '<br />'
+                            },
+                            regexp: {
+                                regexp: /^[0-9]{2}-[0-9]{8}-[0-9]$/,
+                                message: 'Formato incorrecto' + '<br />'
+                            },
+                            callback: {
+                                message: 'CUIT incorrecto',
+                                callback: function (value, validator) {
+                                    var mensaje = '';
+                                    var estado = true;
+
+                                    if ($('#cuil').val() == '')
+                                        return true;
+
+                                    if ($('#cuil').val().length == 13) {
+                                        $.ajax({
+                                            type: "POST",
+                                            async: false,
+                                            url: '@Url.Action("ValidarCUIT", "Personas")',
+                                            dataType: 'json',
+                                            data: { cuit: $('#cuil').val(), sexo: $('[name="sexo"]').length > 0 ? $('[name="sexo"]').bootstrapSwitch('state') : null, id: $('#personaId').val() },
+                                            success: function (data) {
+                                                if (data.msgExisteNombre != '') {
+                                                    new PNotify({
+                                                        title: 'Atención!',
+                                                        text: "Ese CUIT ya se encuentra cargado en <a href='@Url.Action("Index", "Personas")/?id=" + data.msgExisteId + "' style='color: blue; text - decoration: underline; '>" + data.msgExisteNombre + "</a>",
+                                                        type: 'warning',
+                                                        hide: true,
+                                                        delay: 3000,
+                                                        styling: 'bootstrap3',
+                                                        animation: 'slide'
+                                                    });
+                                                }
+                                                mensaje = data.msg;
+                                                estado = data.success;
+                                            }
+                                        });
+
+                                        return {
+                                            valid: estado,
+                                            message: mensaje
+                                        };
+
+                                    } else {
+                                        return false;
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    email: {
+                        validators: {
+                            emailAddress: {
+                                message: 'formato incorrecto'
+                            },
+                            stringLength: {
+                                max: 50,
+                                message: 'el email no puede superar los 50 caracteres'
+                            }
+                        }
+                    },
+                    domicilio: {
+                        validators: {
+                            stringLength: {
+                                max: 50,
+                                message: 'el domicilio no puede superar los 50 caracteres'
+                            },
+                        }
+                    },
+                    localidad: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                        }
+                    },
+                    observacion: {
+                        validators: {
+                            stringLength: {
+                                max: 500,
+                                message: 'la observacion no puede superar los 500 caracteres'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowselector: function (field, ele) {
+                            switch (field) {
+                                case "nombreApellido":
+                                    return ".form-group";
+                                default:
+                                    return ".row";
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+
+            var cuil = $('#cuil').val();
+            var cod = cuil.split("-")[0];
+            var doc = cuil.split("-")[1]
+            var con = cuil.split("-")[2]
+            var sessionData = {
+                "Per_Id": $('#personaId').val(),
+                "Per_SoloNom": $('#nombreSolo').val(),
+                "Per_SoloApe": $('#apellidoSolo').val(),                "Per_Alias": $('#alias').val(),
+                "Per_CUIL_Cod": cod != '' ? cod : null,
+                "Per_CUIL_Doc": cuil != '' ? doc : null,
+                "Per_CUIL_Con": con != '' ? con : null,
+                "Per_Domicilio": $('#domicilio').val(),
+                "Per_Telefono": $('#telefono').val(),
+                "Per_Mail": $('#email').val(),
+                "Per_Obs": $('#observacion').val(),
+                "Clas_Localidad_Id": $("#localidad").select2("val")[$("#localidad").select2("val").length - 1],
+                "Per_Sexo": $('[name="sexo"]').bootstrapSwitch('state'),
+                "Per_PerFisica": $('#hiddenTipo').val() == 'F' ? true : false
+            };
+
+            $.ajax({
+                url: '@Url.Action("Personas")',
+                type: 'POST',
+                data: sessionData,
+                success: function(results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Éxito',
+                            text: "Datos actualizados exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                    else {
+                        new PNotify({
+                            title: 'Error',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        //clasificador('estado', 'Personas Estados', 'formPrincipal', true);
+        //$('#estado').select2('val', 7);
+        @*$('#estado').select2({
+            maximumInputLength: 10,
+            multiple: true,
+            initSelection: function (element, callback) {
+                if ($('#estado').val() > 0) {
+                    $.ajax({
+                        type: "POST",
+                        url: '@Url.Action("GetClasificadorById","Clasificadores")',
+                        dataType: 'json',
+                        data: { id: $('#estado').val() },
+                        success: function (data) {
+                            callback(data);
+                        }
+                    }).done(function () {
+                        $('.select2-search-choice-close').css("display", "none");
+
+                        $('.select2-search-field').prev().find('.select2-search-choice-close').css("display", "block");
+                    });
+                }
+            },
+            ajax: {
+                url: '@Url.Action("GetClasificador","Clasificadores")',
+                dataType: 'json',
+                type: 'POST',
+                data: function (term, page) {
+                    if ($(this).select2("val").length == 0) {
+                        return {
+                            tabla: 'Personas Estados',
+                            q: term // search term
+                        };
+                    } else {
+                        return {
+                            tabla: 'Personas Estados',
+                            q: term, // search term
+                            id: $(this).select2("val")[$(this).select2("val").length - 1]
+                        };
+                    }
+                },
+                results: function (data, page) {
+                    return {
+                        results: data
+                    };
+                }
+            }
+        });
+        $('#estado').on("change", function () {
+
+            $('.select2-search-choice-close').css("display", "none");
+            $('.select2-search-field').prev().find('.select2-search-choice-close').css("display", "block");
+            if ($(this).select2("data")[$(this).select2("val").length - 1] != null && $(this).select2("data")[$(this).select2("val").length - 1].ultimoNivel == false) {
+                $(this).select2('open');
+            }
+            ValidateSelect2Multi($(this).select2("val")[$(this).select2("val").length - 1], $('#formPrincipal'), 'estado');
+        });*@
+
+        //if ($('#hiddenTipo').val() == 'J') {
+        //    $('#formPrincipal').data('bootstrapValidator').enableFieldValidators('fechaNacimiento', true, 'notEmpty');
+        //    $('#formPrincipal').data('bootstrapValidator').enableFieldValidators('cuil', true, 'notEmpty');
+        //    $('#formPrincipal').data('bootstrapValidator').enableFieldValidators('docCod', true, 'notEmpty');
+        //    $('#formPrincipal').data('bootstrapValidator').enableFieldValidators('docCon', true, 'notEmpty');
+
+        //    $('#docCon').on("keyup", function () {
+        //        $('#formPrincipal').data('bootstrapValidator')
+        //            .updateStatus('cuil', 'NOT_VALIDATED', null).validateField('cuil');
+        //        $('#formPrincipal').data('bootstrapValidator')
+        //            .updateStatus('docCod', 'NOT_VALIDATED', null).validateField('docCod');
+        //    })
+
+        //    $('#docCod').on("keyup", function () {
+        //        $('#formPrincipal').data('bootstrapValidator')
+        //            .updateStatus('cuil', 'NOT_VALIDATED', null).validateField('cuil');
+        //        $('#formPrincipal').data('bootstrapValidator')
+        //            .updateStatus('docCon', 'NOT_VALIDATED', null).validateField('docCon');
+        //    })
+        //} else {
+        //    console.log("fisica")
+        //    $('#formPrincipal').data('bootstrapValidator').enableFieldValidators('cuil', true, 'notEmpty');
+        //    $('#formPrincipal').data('bootstrapValidator').enableFieldValidators('fechaNacimiento', false, 'notEmpty');
+        //    $('#formPrincipal').data('bootstrapValidator').enableFieldValidators('docCod', false, 'notEmpty');
+        //    $('#formPrincipal').data('bootstrapValidator').enableFieldValidators('docCon', false, 'notEmpty');
+
+
+        //}
+
+        //$('#docCod').on('keyup', function (e) {
+        //    if ($('#docCod').val().length >= 1) {
+        //        $('#formPrincipal').data('bootstrapValidator').enableFieldValidators('docCon', true, 'notEmpty');
+        //    } else {
+        //        $('#formPrincipal').data('bootstrapValidator').enableFieldValidators('docCon', false, 'notEmpty');
+        //    }
+        //});
+        /*
+        $('#docCod').on('change', function (e) {
+            if ($('#docCod').val().length == 0) {
+                $('#formPrincipal').data('bootstrapValidator').enableFieldValidators('docCon', false, 'notEmpty');
+            } else {
+                $('#formPrincipal').data('bootstrapValidator').enableFieldValidators('docCon', true, 'notEmpty');
+            }
+        });
+        */
+        //$('#docCon').on('keyup', function (e) {
+        //    if ($('#docCon').val().length == 0) {
+        //        $('#formPrincipal').data('bootstrapValidator').enableFieldValidators('docCon', false, 'notEmpty');
+        //        $('#formPrincipal').data('bootstrapValidator').enableFieldValidators('docCod', false, 'notEmpty');
+        //    } else {
+        //        $('#formPrincipal').data('bootstrapValidator').enableFieldValidators('docCon', true, 'notEmpty');
+        //        $('#formPrincipal').data('bootstrapValidator').enableFieldValidators('docCod', true, 'notEmpty');
+        //    }
+        //});
+
+
+
+
+
+        // #region Eliminar
+
+        $('body').off('click', '.deleteConfirmar').on('click', '.deleteConfirmar', function () {
+            $.ajax({
+                url: '@Url.Action("PersonasDelete")',
+                data: { id: $("#personaId").val() },
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Éxito',
+                            text: "Registro eliminado exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                        window.location.href = '@Url.Action("Buscador")';
+
+                    } else {
+                        new PNotify({
+                            title: 'Error',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                },
+                type: "POST"
+            });
+        });
+
+        // #endregion
+
+        clasificador('localidad', 'Localidades', fv, true, '@(Model != null ? Model.Clas_Localidad_Id : 0)');
+    });
+</script>
+@if (Model != null)
+{
+<script>
+        $(function () {
+            var cod = '@(Model.Per_Cuil_Cod != null ? Model.Per_Cuil_Cod.ToString() : "")';
+            var doc = '@(Model.Per_Cuil_Doc != null ? Model.Per_Cuil_Doc.ToString() : "")';
+            var con = '@(Model.Per_Cuil_Con != null ? Model.Per_Cuil_Con.ToString() : "")';
+            $("#apellidoSolo").val('@Html.Raw(JavaScriptEncoder.Default.Encode(Model.Per_SoloApe))');
+            $("#nombreSolo").val('@Html.Raw(JavaScriptEncoder.Default.Encode(Model.Per_SoloNom))');
+            $("#domicilio").val('@Html.Raw(JavaScriptEncoder.Default.Encode(Model.Per_Domicilio ?? ""))');
+            $('#docCod').val();
+            $('#cuil').val(cod + "-" + doc + "-" + con);
+            $('#docCon').val();
+            $("#telefono").val('@Model.Per_Telefono');
+            $("#email").val('@Model.Per_MAIL');
+            $("#alias").val('@Html.Raw(JavaScriptEncoder.Default.Encode(Model.Per_Alias ?? ""))');
+            $("#observacion").val('@Html.Raw(Model.Per_Obs)');
+            //$('#localidad').select2('val', @Model.Clas_Localidad_Id);
+            if ('@Model.Per_Sexo' == 'True') {
+                $("[name='sexo']").bootstrapSwitch('state', true, true);
+            } else {
+                $("[name='sexo']").bootstrapSwitch('state', false, true);
+            }
+        });
+</script>
+}

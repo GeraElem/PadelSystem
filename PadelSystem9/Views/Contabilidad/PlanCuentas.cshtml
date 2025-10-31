@@ -1,0 +1,1397 @@
+﻿@{
+    ViewBag.Title = "Plan de Cuentas";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+    .alinearDesagregado {
+    text-align: center;
+    width: 50px;
+    }
+</style>
+<!-- Encabezado -->
+<div class="page-header">
+    <h1 class="page-title">Plan de Cuentas</h1>
+    <div style="width: 30%">
+    </div>
+    <div class="col-lg-2">
+        <button type="button" class="btn btn-info btn-block preCargarReporteLibroMayorAux botónPDF" id="btnReporteLibroMayorAux" data-bs-toggle="modal" data-bs-target="#confirmLibroMayorAux"><i class="fa fa-file-pdf-o"></i>Libro Mayor</button>
+    </div>
+    <div class="col-lg-2">
+        <button type="button" class="btn btn-info btn-block preCargarReporteBalance botónPDF" id="btnReporteBalance" data-bs-toggle="modal" data-bs-target="#confirmBalance"><i class="fa fa-file-pdf-o"></i>Balance</button>
+    </div>
+    @if (ViewBag.Alta == true)
+    {
+        <div class="col-lg-2">
+            <button type="button" class="btn btn-info  btn-block" id="btnAgregarForm"><i class="fa fa-plus"></i> Agregar</button>
+        </div>
+    } 
+</div>
+
+@if (ViewBag.Alta == true)
+{
+    <input type="hidden" id="hiddenUltimo" value="@ViewBag.Ultimo" />
+    <!-- Formulario Principal -->
+    <form class="form-horizontal rowAlt" role="form" id="formPrincipal" style="display: none;">
+        <div class="card card-default">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Nombre</label>
+                                <input id="nombre" name="nombre" type="text" class="form-control input-sm" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-1" style="display: none;">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Número</label>
+                                <input type="text" style="width: 100% !important" class="form-control input-sm" id="numero" name="numero" disabled="disabled" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Cuenta</label>
+                                <input type="text" style="width: 100% !important" class="form-control input-sm" id="cuenta" name="cuenta" disabled="disabled" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Depende de</label>
+                                <select class="form-control input-sm" style="width: 100%;" id="padre" name="padre">
+                                    <option></option>
+                                </select>
+                                @* <input id="padre" name="padre" type="text" class="form-control input-sm" /> *@
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>F. Desde</label>
+                                <input type="text" style="width: 100% !important" class="form-control input-sm datepicker2" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaDesde" name="fechaDesde" value="@DateTime.Now.ToString("dd/MM/yyyy")" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    @* <div class="col-md-3">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label style="display:block;">Desagregado</label>
+                                <select class="form-control input-sm" style="width: 100%;" id="desagregado" name="desagregado">
+                                    <option value=""></option>
+                                    <option value="PROVEEDORES">Proveedores</option>
+                                    <option value="CUENTA BANCARIA">Cuenta Bancaria</option>
+                                    <option value="VEHÍCULOS">Vehículos</option>
+                                    <option value="EMPLEADOS">Empleados</option>
+                                    <option value="FORMAS DE PAGO">Formas de Pago</option>
+                                    <option value="IMPUESTOS">Impuestos</option>
+                                    <option value="RUBROS">Rubros</option>
+                                    <option value="CLIENTES">Clientes</option>
+                                    <option value="ASOCIADOS">Asociados</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div> *@
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label style="display:block;">Aj. Inflación</label>
+                                <input type="checkbox" name="ajusteInflacion" id="ajusteInflacion" data-on-color="success" data-on-text="Si" data-off-text="No" tabindex="" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Observación </label>
+                                <textarea rows="1" style="width: 100% !important" class="form-control input-sm" id="observacion" name="observacion"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @* @Html.Partial("_Asociados")
+                @Html.Partial("_Clientes")
+                @Html.Partial("_CuentasBancarias")
+                @Html.Partial("_Empleados")
+                @Html.Partial("_FormasPagos")
+                @Html.Partial("_Impuestos")
+                @Html.Partial("_Proveedores")
+                @Html.Partial("_Rubros")
+                @Html.Partial("_Vehiculos") *@
+                <div class="pull-right btn-Cont">
+                    <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                </div>
+            </div>
+        </div>
+    </form>
+}
+<!-- Grilla -->
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered table-hover" id="dataTables-example" style="min-width: 100%;">
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Edit -->
+<div class="modal fade" id="confirmEdit" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" style="width: 90%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Editar</h4>
+                <button class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">x</span>
+                </button>
+            </div>
+            <form class="form-horizontal" id="formEdit" method="post">
+                <div class="modal-body rowAlt">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Nombre</label>
+                                    <input id="nombreEdit" name="nombreEdit" type="text" class="form-control input-sm" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-1">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Número</label>
+                                    <input type="text" style="width: 100% !important" class="form-control input-sm" id="numeroEdit" name="numeroEdit" disabled="disabled" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Cuenta</label>
+                                    <input type="text" style="width: 100% !important" class="form-control input-sm" id="cuentaEdit" name="cuentaEdit" disabled="disabled" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Padre</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="padreEdit" name="padreEdit">
+                                        <option></option>
+                                    </select>
+                                    @* <input id="padreEdit" name="padreEdit" type="text" class="form-control input-sm" /> *@
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        @* <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label style="display:block;">Desagregado</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="desagregadoEdit" name="desagregadoEdit">
+                                        <option value=""></option>
+                                        <option value="PROVEEDORES">Proveedores</option>
+                                        <option value="CUENTA BANCARIA">Cuenta Bancaria</option>
+                                        <option value="VEHÍCULOS">Vehículos</option>
+                                        <option value="EMPLEADOS">Empleados</option>
+                                        <option value="FORMAS DE PAGO">Formas de Pago</option>
+                                        <option value="IMPUESTOS">Impuestos</option>
+                                        <option value="RUBROS">Rubros</option>
+                                        <option value="CLIENTES">Clientes</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div> *@
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>F. Desde</label>
+                                    <input type="text" style="width: 100% !important" class="form-control input-sm datepicker2" id="fechaDesdeEdit" name="fechaDesdeEdit" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>F. Hasta</label>
+                                    <input type="text" style="width: 100% !important" class="form-control input-sm datepicker2" id="fechaHastaEdit" name="fechaHastaEdit" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Observación</label>
+                                    <textarea rows="2" style="width: 100% !important" class="form-control input-sm" id="observacionEdit" name="observacionEdit"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-1">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label style="display:block;">Aj. Inflación</label>
+                                    <input type="checkbox" name="ajusteInflacionEdit" id="ajusteInflacionEdit" data-on-color="success" data-on-text="Si" data-off-text="No" checked tabindex="" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+                </div>
+                <div class="modal-footer">
+                    @if (ViewBag.Alta == true)
+                    {
+                        <button type="submit" class="btn btn-primary btn-rounded" id="btnEditar"><i class="fa fa-check"></i> Confirmar</button>
+                    }
+                    <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Eliminar -->
+<div class="modal fade" id="confirmDelete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Eliminar</h4>
+                <button class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">x</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                ¿Confirma que desea eliminar la cuenta?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-rounded delete"><i class="fa fa-check"></i> Confirmar</button>
+                <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Visualizar -->
+<div class="modal fade" id="confirmVisualizar" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" style="width: 90%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Visualizar</h4>
+                <button class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">x</span>
+                </button>
+            </div>
+            <form class="form-horizontal" id="formVisualizar" method="post">
+                <div class="modal-body rowAlt modal-body-visualizar">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <small>Nombre</small>
+                                    <span id="visuNombre" class="text-info"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <small>Cuenta</small>
+                                    <span id="visuCuenta" class="text-info"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <small>Depende de</small>
+                                    <span id="visuDepende" class="text-info"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <small>F. Desde</small>
+                                    <span id="visuFechaDesde" class="text-info"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <small>F. Hasta</small>
+                                    <span id="visuFechaHasta" class="text-info"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <small>Observación</small>
+                                    <span id="visuObservacion" class="text-info"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cerrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Movimientos -->
+<div class="modal fade" id="confirmMovimientos" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" style="width: 90%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Movimientos</h4>
+                <button class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">x</span>
+                </button>
+            </div>
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="panel panel-default">
+                        <div class="panel-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-bordered table-hover" id="dataTables-movimientos" style="width: 100%;">
+                                    <tfoot>
+                                        <tr>
+                                            <th colspan="3" style="text-align: right;">Total:</th>
+                                            <th colspan="1" id="sumaDebe" style="text-align: right">0.00</th>
+                                            <th colspan="1" id="sumaHaber" style="text-align: right">0.00</th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="clearfix"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="confirmLibroMayorAux" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog" style="width: 90%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Resumen</h4>
+                <button class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">x</span>
+                </button>
+            </div>
+            <form class="form-horizontal" id="formLibroMayorAux" method="post">
+                <div class="modal-body rowAlt">
+                    <div class="row">
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Cuenta</label>
+                                    <input type="text" class="form-control input-sm" id="cuentaReporteAux" name="cuentaReporteAux" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Fecha Desde</label>
+                                    <input type="text" class="input-sm form-control bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaDesdeReporteAux" name="fechaDesdeReporteAux" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Fecha Hasta</label>
+                                    <input type="text" class="input-sm form-control bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaHastaReporteAux" name="fechaHastaReporteAux" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+                </div>
+
+                <div class="modal-footer">
+                    @if (ViewBag.Alta == true)
+                    {
+                        <button type="submit" class="btn btn-primary btn-rounded" id="btnLibroMayorAux"> PDF</button>
+                    }
+                    <button type="button" class="btn btn-primary btn-rounded generarExcel" id="btnExcel"><i class="fa fa-check"></i> Generar EXCEL</button>
+                    <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                </div>
+            </form>
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="panel panel-default">
+                        <div class="panel-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-bordered table-hover" style="cursor: pointer" title="" id="dataTables-examplesResumen" width="100%">
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="confirmBalance" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog" style="width: 90%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Balance</h4>
+                <button class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">x</span>
+                </button>
+            </div>
+            <form class="form-horizontal" id="formBalance" method="post">
+                <div class="modal-body rowAlt">
+                    <div class="clearfix"></div>
+                </div>
+
+                <div class="modal-footer">
+                    @if (ViewBag.Alta == true)
+                    {
+                        <button type="submit" class="btn btn-primary btn-rounded preReporteBalance" id="btnBalance" value="R"> PDF</button>
+                        <button type="submit" class="btn btn-primary btn-rounded preReporteExcel" id="btnBalance" value="E"> EXCEL</button>
+                    }
+                    <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                </div>
+            </form>
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="panel panel-default">
+                        <div class="panel-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-bordered table-hover" style="cursor: pointer" title="" id="dataTables-examplesResumen" width="100%"></table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var id;
+    var table;
+    var numeroCuenta = 0;
+    $(function () {
+
+        function generarTabla() {
+            $('#dataTables-example').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Plan de Cuentas'
+                    }
+                ],
+                "stateSave": true,
+                "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("PlanCuentasGrilla")',
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "cuenta",
+                        "title": 'Cuenta',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "nombre",
+                        "title": 'Nombre',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span><input type="hidden" id="hiddenEditar" value="' + full['tieneDatos'] + '"/>';
+                        }
+                    },
+                    {
+                        "data": "padre",
+                        "title": 'Depende de',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span><input type="hidden" id="hiddenPadre" value="' + full['padreId'] + '"/>';
+                        }
+                    },
+                    {
+                        "data": "fechaDesde",
+                        "title": 'F. Desde',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fechaHasta",
+                        "title": 'F. Hasta',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span><input type="hidden" id="hiddenObservacion" value="' + full['observaciones'] + '"/>';
+                        }
+                    },
+                    {
+                        "data": "ajusteInflacion",
+                        "title": 'Aj.Inf.',
+                        "class": "alinearDesagregado",
+                        "render": function (data, type, full, meta) {
+                            if (data == true)
+                                return '<button type="button" class="btn btn-success btn-sm" id="ajusteInflacionGrid"><span class="fa fa-check"></span></button>';
+                            return '';
+                        }
+                    },
+                    {
+                        "data": "",
+                        "title": 'Acciones',
+                        "class": "claseAlign",
+                        "render": function (data, type, full, meta) {
+
+                            var algo = "";
+                            if ('@ViewBag.Alta' == 'True') {
+                                algo += '<button type="button" class="btn btn-success btn-sm editarRegistro" title="Editar" id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#confirmEdit"><span class="glyphicon glyphicon-pencil"></span></button>';
+                                if (full['puedeEliminar'] == true)
+                                    algo += '<button type="button" class="btn btn-danger btn-sm preDelete" title="Eliminar" id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#confirmDelete"><span class="glyphicon glyphicon-trash"></span></button>';
+                            }
+                            algo += '<button type="button" class="btn btn-success btn-sm visualizarRegistro" title="Visualizar" id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#confirmVisualizar"><span class="glyphicon glyphicon-zoom-in"></span></button>';
+                            algo += '<button type="button" class="btn ' + (full['movimientos'] > 0 ? "btn-success" : "btn-danger") + ' btn-sm movimientos" title="Movimientos" id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#confirmMovimientos"><span class="glyphicon glyphicon-list"></span></button>';
+                            return algo;
+                        }
+                    }
+                ],
+            });
+        }
+
+        $("[name='ajusteInflacion'],[name='ajusteInflacionEdit']").bootstrapSwitch('state', false, true);
+        @* $('#desagregado,#desagregadoEdit').select2({ allowClear: true }); *@
+        @* $('#desagregado').prop("disabled", true); *@
+        $('#padre, #padreEdit').select2();
+        function cargarCuentas() {
+            $.ajax({
+                url: '@Url.Action("GetPlanCuentaSelect", "Contabilidad")',
+                dataType: 'json',
+                type: 'GET',
+                success: function(data) {
+                    $('#padre,#padreEdit').empty().select2({
+                        data: data,
+                        allowClear: true,
+                        placeholder: 'Seleccione una Cuenta'
+                    });
+                    $("#padre").val(null).change();
+                }
+            });
+        }
+
+        cargarCuentas();
+        $('#padre').on("change", function () {
+            if ($("#padre").select2("val") != '' && $("#padre").select2("val") != null) {
+                @* $('#desagregado').prop("disabled",  false);
+                $('#desagregado').change(); *@
+                _cuenta = /*$('#padre').select2('data').ultimoNivel == true ? $('#padre').select2('data').cuenta + $('#padre').select2('data').numero :*/ $('#padre').select2('data')[0].cuenta;
+                $('#cuenta').val(_cuenta + $("#padre").select2("data")[0].ultimo);
+                $('#numero').val($("#padre").select2("data")[0].ultimo);
+            } else {
+                @* $('#desagregado').select2('data', null);
+                $('#desagregado').change();
+                $('#desagregado').prop("disabled", true); *@
+                $('#cuenta').val($("#hiddenUltimo").val());
+                $('#numero').val($("#hiddenUltimo").val());
+            }
+        });
+
+        /*
+        $('#desagregado').on("change", function () {
+            $('#divProveedores,#divCuentasBancarias,#divRubros,#divImpuestos,#divClientes,#divEmpleados,#divVehiculos,#divFormasPagos,#divAsociados').hide();
+            if ($("#desagregado").select2("val") != '') {
+                if ($("#desagregado").select2("val") == "PROVEEDORES") {
+                    $('#divProveedores').show();
+                    generarTablaProveedor();
+                    table = $('#dataTables-proveedores').DataTable();
+                }
+                if ($("#desagregado").select2("val") == "CUENTA BANCARIA") {
+                    $('#divCuentasBancarias').show();
+                    generarTablaCuentasBancarias();
+                    table = $('#dataTables-cuentasBancarias').DataTable();
+                }
+                if ($("#desagregado").select2("val") == "RUBROS") {
+                    $('#divRubros').show();
+                    generarTablaRubros();
+                    table = $('#dataTables-rubros').DataTable();
+                }
+                if ($("#desagregado").select2("val") == "IMPUESTOS") {
+                    $('#divImpuestos').show();
+                    generarTablaImpuestos();
+                    table = $('#dataTables-impuestos').DataTable();
+                }
+                if ($("#desagregado").select2("val") == "VEHÍCULOS") {
+                    $('#divVehiculos').show();
+                    generarTablaVehiculos();
+                    table = $('#dataTables-vehiculos').DataTable();
+                }
+                if ($("#desagregado").select2("val") == "EMPLEADOS") {
+                    $('#divEmpleados').show();
+                    generarTablaEmpleados();
+                    table = $('#dataTables-empleados').DataTable();
+                }
+                if ($("#desagregado").select2("val") == "FORMAS DE PAGO") {
+                    $('#divFormasPagos').show();
+                    generarTablaFormasPagos();
+                    table = $('#dataTables-formasPagos').DataTable();
+                }
+                if ($("#desagregado").select2("val") == "CLIENTES") {
+                    $('#divClientes').show();
+                    generarTablaClientes();
+                    table = $('#dataTables-clientes').DataTable();
+                }
+                if ($("#desagregado").select2("val") == "ASOCIADOS") {
+                    $('#divAsociados').show();
+                    generarTablaAsociados();
+                    table = $('#dataTables-asociados').DataTable();
+                }
+            }
+        }); 
+        */
+
+        $('#fechaDesde').on("change", function() {
+            fv.revalidateField('fechaDesde');
+        });
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    nombre: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    fechaDesde: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: 'formato incorrecto'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                case 'fechaDesde':
+                                    return '.form-group';
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "PC_Nombre": $("#nombre").val(),
+                "PC_Nro": $("#numero").val(),
+                "PC_Cuenta": $("#cuenta").val(),
+                "PC_Padre": $("#padre").select2("val"),
+                "PC_Desagregado": $("#desagregado").select2("val"),
+                "PC_FechaDesde": $("#fechaDesde").val(),
+                //"PC_FechaHasta": $("#fechaHasta").val(),
+                "PC_Observaciones": $("#observacion").val(),
+                "PC_Inflacion": $('[name="ajusteInflacion"]').bootstrapSwitch('state')
+            };
+
+            var items = [];
+            /*
+            if ($("#desagregado").select2("val") != '') {
+                table.rows().nodes().each(function(index) {
+                    if (index.childNodes[3].childNodes[0].className.indexOf("remover") > 0)
+                    {
+                        var item = {
+                            "Id": index.childNodes[3].childNodes[0].id,
+                            "Descripcion": index.childNodes[0].childNodes[0].textContent,
+                            "Cuenta": index.childNodes[2].textContent,
+                            "Nro": index.childNodes[2].childNodes[1].value,
+                        }
+                        items.push(item);
+                    }
+                });
+
+                if (items.length == 0) {
+                    new PNotify({
+                        title: 'Atención!',
+                        text: 'Se encuentra seleccionado el campo de desagregado pero no se seleccionó ninguna opción.',
+                        type: 'warning',
+                        hide: true,
+                        styling: 'bootstrap3',
+                        delay: 2000,
+                    });
+                    return false;
+                }
+            }
+            */
+
+            $.ajax({
+                url: '@Url.Action("PlanCuentas")',
+                type: 'POST',
+                data: { model: sessionData, desagregados: items },
+                success: function(results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Exito!',
+                            text: 'Dato guardado exitosamente',
+                            type: 'success',
+                            hide: true,
+                            styling: 'bootstrap3',
+                            delay: 3000,
+                        });
+                        if ($('#padre').select2('val') == '' || $("#padre").select2("val") == null) {
+                            $("#hiddenUltimo").val(parseInt($("#hiddenUltimo").val()) + 1);
+                        }
+                        $('#cuenta,#numero').val($('#hiddenUltimo').val());
+                        $('#observacion,#nombre').val('');
+                        //$('#padre,#desagregado').select2('data', null);
+                        //$('#desagregado').prop("disabled", true);
+                        $('#divProveedores,#divCuentasBancarias,#divRubros,#divImpuestos,#divClientes,#divEmpleados,#divVehiculos,#divFormasPagos,#divAsociados').hide();
+                        fv.resetForm();
+                        cargarCuentas();
+                        generarTabla();
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        // #region Editar
+
+        $('#padreEdit').on("change", function() {
+            if ($("#padreEdit").select2("data") != '') {
+                $('#cuentaEdit').val($("#padreEdit").select2("data").cuenta + $("#padreEdit").select2("data").ultimo);
+                $('#numeroEdit').val($("#padreEdit").select2("data").ultimo);
+            } else {
+                $('#cuentaEdit').val($("#hiddenUltimo").val());
+                $('#numeroEdit').val($("#hiddenUltimo").val());
+            }
+        });
+
+        $('#fechaDesdeEdit').on("change", function() {
+            fv.revalidateField('fechaDesdeEdit');
+            fv.revalidateField('fechaHastaEdit');
+        });
+
+        $('#fechaHastaEdit').on("change", function() {
+            fv.revalidateField('fechaDesdeEdit');
+            fv.revalidateField('fechaHastaEdit');
+        });
+
+        const fechaMayorEdit = function () {
+            return {
+                validate: function (input) {
+
+                    if ($('#fechaHastaEdit').val() == '')
+                        return { valid: true };
+
+                    var d1 = $('#fechaDesdeEdit').val();
+                    var d2 = $('#fechaHastaEdit').val();
+                    d1 = d1.split('/');
+                    d2 = d2.split('/');
+                    d1 = new Date(d1.pop(), d1.pop() - 1, d1.pop());
+                    d2 = new Date(d2.pop(), d2.pop() - 1, d2.pop());
+                    return {
+                        valid: d2 >= d1,
+                    };
+                },
+            };
+        };
+
+        FormValidation.validators.datesEdit = fechaMayorEdit;
+
+        const fvEdit = FormValidation.formValidation(
+            document.getElementById('formEdit'),
+            {
+                fields: {
+                    nombreEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    fechaDesdeEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "formato incorrecto"
+                            }
+                        }
+                    },
+                    fechaHastaEdit: {
+                        validators: {
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "formato incorrecto"
+                            },
+                            datesEdit: {
+                                message: 'La fecha debe ser superior a la de alta.'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                case 'tipo':
+                                case 'detalle':
+                                    return '.form-group';
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "PC_Id": id,
+                "PC_Nombre": $("#nombreEdit").val(),
+                "PC_Nro": $("#numeroEdit").val(),
+                "PC_Cuenta": $("#cuentaEdit").val(),
+                "PC_Padre": $("#padreEdit").select2("val"),
+                "PC_Desagregado": $("#desagregadoEdit").select2("val"),
+                "PC_FechaDesde": $("#fechaDesdeEdit").val(),
+                "PC_FechaHasta": $("#fechaHastaEdit").val(),
+                "PC_Observaciones": $("#observacionEdit").val(),
+                "PC_Inflacion": $('[name="ajusteInflacionEdit"]').bootstrapSwitch('state')
+            };
+
+            $.ajax({
+                url: '@Url.Action("PlanCuentas")',
+                type: 'POST',
+                data: { model: sessionData, desagregados: []},
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Exito!',
+                            text: 'Datos actualizados exitosamente.',
+                            type: 'success',
+                            hide: true,
+                            styling: 'bootstrap3',
+                            delay: 3000,
+                        });
+                        if ($('#padreEdit').select2('val') == '') {
+                            $("#hiddenUltimo").val( parseInt($("#hiddenUltimo").val()) + 1);
+                        }
+                        $('#cuenta,#numero').val($("#hiddenUltimo").val());
+                        $('#observacionEdit,#numeroEdit,#cuentaEdit,#nombreEdit').val('');
+                        @* $('#fechaDesdeEdit,#fechaHastaEdit').datepicker('update', ''); *@
+                        $('#padreEdit,#desagregadoEdit').select2('data', null);
+                        fvEdit.resetForm();
+                        id = null;
+                        cargarCuentas();
+                        $('#confirmEdit').modal('hide');
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        $('body').on('click', '.editarRegistro', function () {
+            id = this.id;
+            $(this).parent().parent().find('td').css('background-color', 'yellow');
+
+            //$("#desagregadoEdit").select2("val", $(this).parents('tr').find('#desagregadoGrid').val());
+
+            var table = $('#dataTables-example').DataTable();
+            var aData = table.row($(this).parents('tr')).data();
+            $('#padreEdit').val(aData.padreId).trigger('change');
+            $('#nombreEdit').val(aData.nombre);
+            $('#cuentaEdit').val(aData.cuenta);
+            $('#numeroEdit').val(aData.numero);
+            $('#observacionEdit').val(aData.observaciones);
+            $('#fechaDesdeEdit').val(aData.fechaDesde);
+            $('#fechaHastaEdit').val(aData.fechaHasta);
+
+            $('#padreEdit,#desagregadoEdit').prop("disabled", true);
+        });
+
+        $('#confirmEdit').on('show.bs.modal', function (e) {
+            $('body').on({
+                'mousewheel': function (e) {
+                    if (e.target.id == 'el') return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            });
+        });
+
+        // #endregion Editar
+
+        $('#confirmDelete,#confirmEdit').on('hidden.bs.modal', function (e) {
+            $('td').css('background-color', '');
+            if (id == null)
+                generarTabla();
+        });
+
+        // #region Eliminar
+
+        $('body').on('click', 'button.preDelete', function () {
+            id = this.id;
+            $(this).parent().parent().find('td').css('background-color', 'red');
+        });
+
+        $('body').off('click', 'button.delete').on('click', 'button.delete', function () {
+            $.ajax({
+                url: '@Url.Action("PlanCuentasDelete")',
+                data: { id: id },
+                success: function(mydata) {
+                    if (mydata.success) {
+                        new PNotify({
+                            title: 'Exito!',
+                            text: 'Cuenta eliminada exitosamente',
+                            type: 'success',
+                            hide: true,
+                            styling: 'bootstrap3',
+                            delay: 3000,
+                        });
+                        cargarCuentas();
+                        generarTabla();
+
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: mydata.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                    id = null;
+                    $('#confirmDelete').modal('hide');
+
+                },
+                type: "POST"
+            });
+        });
+
+        // #endregion Eliminar
+
+        generarTabla();
+
+        $('#cuenta,#numero').val($('#hiddenUltimo').val());
+
+        function generarTablaMovimientos(cajaId) {
+            $('#dataTables-movimientos').DataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Movimientos'
+                    }
+                ],
+                "stateSave": true,
+                "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("AsientosMovimientosGrilla")',
+                    "data": { id: cajaId },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+
+                        "data": "fecha",
+                        "title": 'Fecha',
+                        "render": function (data, type, full, meta) {
+                            return "<span id='fechaGrid'>" + data + "</span>";
+                        }
+                    },
+                    {
+                        "class": "textAlignRight",
+                        "data": "numero",
+                        "title": 'Nro. Asiento',
+                        "render": function (data, type, full, meta) {
+                            return "<span id='fechaGrid'>" + data + "</span>";
+                        }
+                    },
+                    {
+                        "data": "descripcion",
+                        "title": 'Descripción',
+                        "render": function (data, type, full, meta) {
+                            return "<span class='numero' id='precioListaGrid'>" + data + "</span>";
+                        }
+                    },
+                    {
+                        "class": "textAlignRight",
+                        "data": "debe",
+                        "title": 'Debe',
+                        "render": function (data, type, full, meta) {
+                            return "<span class='numero' id='debeGrid'>" + data + "</span>";
+                        }
+                    },
+                    {
+                        "class": "textAlignRight",
+                        "data": "haber",
+                        "title": 'Haber',
+                        "render": function (data, type, full, meta) {
+                            return "<span class='numero' id='haberGrid'>" + data + "</span>";
+                        }
+                    },
+                ],
+                //"fnInitComplete": function(oSettings) {
+                //    var table = $('#dataTables-movimientos').DataTable();
+                //    var data = table.rows().data();
+                //    var montoDebe = 0;
+                //    var montoHaber = 0;
+                //    for (var i = 0; i < data.length; i++) {
+                //        var debeAux = data[i].debe != "" ? parseCurrency(data[i].debe) : 0;
+                //        var haberAux = data[i].haber != "" ? parseCurrency(data[i].haber) : 0;
+                //        montoDebe = parseCurrency(montoDebe) + debeAux;
+                //        montoHaber = parseCurrency(montoHaber) + haberAux;
+                //    }
+                //    $('#sumaDebe').text(numeral(montoDebe).format('0,0.00'));
+                //    $('#sumaHaber').text(numeral(montoHaber).format('0,0.00'));
+                //}
+                "footerCallback": function (row, data, start, end, display) {
+                    var api = this.api();
+
+                    // Calcular total de la columna 'Debe'
+                    var totalDebe = api
+                        .column(3, { page: 'current' })
+                        .data()
+                        .reduce(function (a, b) {
+                            var x = parseFloat(a) || 0;
+                            var y = parseFloat(b) || 0;
+                            return x + y;
+                        }, 0);
+
+                    // Calcular total de la columna 'Haber'
+                    var totalHaber = api
+                        .column(4, { page: 'current' })
+                        .data()
+                        .reduce(function (a, b) {
+                            var x = parseFloat(a) || 0;
+                            var y = parseFloat(b) || 0;
+                            return x + y;
+                        }, 0);
+
+                    // Mostrar los resultados formateados
+                    $(api.column(3).footer()).html(numeral(totalDebe).format('0,0.00'));
+                    $(api.column(4).footer()).html(numeral(totalHaber).format('0,0.00'));
+                }
+                });
+            $('#dataTables-movimientos_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        $('body').on('click', '.movimientos', function (e) {
+            generarTablaMovimientos(this.id);
+            $(this).parent().parent().find('td').css('background-color', 'yellow');
+        });
+
+        $('#confirmMovimientos').on('hidden.bs.modal', function (e) {
+            $('td').css('background-color', '');
+        });
+
+        $('body').on('click', 'button.generarExcel', function () {
+            location.href = '@Url.Action("Excel")/?id=' + id + '&fechaDesde=' + $('#fechaDesdeReporteAux').val() + '&fechaHasta=' + $('#fechaHastaReporteAux').val(), '_blank';
+        });
+
+    @*$('body').on('click', '#btnReporteLibroMayor', function () {
+            window.location.href = '@Url.Action("PlanCuentaLibroMayor", "Reportes")/?id=' + $('#prestamoSolicitudId').val();
+        });*@
+
+
+        $('body').on('click', '.preReporteBalance', function (e) {
+            $("#tipoBalance").val("R");
+        });
+
+        $('body').on('click', '.preReporteExcel', function (e) {
+            $("#tipoBalance").val("E");
+        });
+
+        const fvBalance = FormValidation.formValidation(
+            document.getElementById('formBalance'),
+            {
+                fields: {
+                    ejercicio: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            integer: 'solo números'
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                case 'tipo':
+                                case 'detalle':
+                                    return '.form-group';
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            if ( $("#tipoBalance").val() == "R" )
+                window.location.href = '@Url.Action("PlanCuentasBalance", "Reportes")/?ejercicio=' + $('#ejercicio').val() + '&tipo=' + $("#tipoBalance").val();
+            else
+                location.href = '@Url.Action("ExcelBalance")/?ejercicio=' + $('#ejercicio').val() + '&tipo=' + $("#tipoBalance").val();
+
+            fvBalance.resetForm();
+        });
+
+        // #region Visualizar
+
+        $('body').off('click', '.visualizarRegistro').on('click', '.visualizarRegistro', function () {
+            id = this.id;
+
+            var table = $('#dataTables-example').DataTable();
+            var aData = table.row($(this).parents('tr')).data();
+
+            $('#visuNombre').text(aData.nombre);
+            $('#visuCuenta').text(aData.cuenta);
+            $('#visuDepende').text(aData.padre);
+            $('#visuFechaDesde').text(aData.fechaDesde);
+            $('#visuFechaHasta').text(aData.fechaHasta);
+            $('#visuObservacion').text(aData.observaciones);
+
+        });
+
+        // #endregion Visualizar
+
+        // #region Reporte
+
+        const datesAuxReporte = function () {
+            return {
+                validate: function (input) {
+                    if ($('#fechaDesdeReporteAux').val() == '' || $('#fechaHastaReporteAux').val() == '')
+                        return true;
+
+                    var d1 = $('#fechaDesdeReporteAux').val();
+                    var d2 = $('#fechaHastaReporteAux').val();
+                    d1 = d1.split('/');
+                    d2 = d2.split('/');
+                    d1 = new Date(d1.pop(), d1.pop() - 1, d1.pop());
+                    d2 = new Date(d2.pop(), d2.pop() - 1, d2.pop());
+                    return {
+                        valid: d2 >= d1,
+                    };
+                },
+            };
+        };
+
+        FormValidation.validators.datesReporte = datesAuxReporte;
+
+        $('#fechaDesdeReporteAux').on("change", function () {
+            fvLibroMayourAux.revalidateField('fechaDesdeReporteAux');
+            fvLibroMayourAux.revalidateField('fechaHastaReporteAux');
+        });
+
+        $('#fechaHastaReporteAux').on("change", function () {
+            fvLibroMayourAux.revalidateField('fechaHastaReporteAux');
+        });
+
+
+        $('body').off('click', '.preCargarReporteLibroMayorAux').on('click', '.preCargarReporteLibroMayorAux', function () {
+            $("#fechaDesdeReporteAux").val('@ViewBag.fechaDesdeReporte');
+            $("#fechaHastaReporteAux").val('@ViewBag.fechaHastaReporte');
+            id = 0;
+        });
+
+
+        $('#cuentaReporteAux').on("change", function () {
+            if ($("#cuentaReporteAux").select2('val') != '')
+                id = $("#cuentaReporteAux").select2('val');
+            else
+                id = 0;
+        });
+
+
+        const fvLibroMayourAux = FormValidation.formValidation(
+            document.getElementById('formLibroMayorAux'),
+            {
+                fields: {
+                    fechaDesdeReporteAux: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "formato incorrecto"
+                            }
+                        }
+                    },
+                    fechaHastaReporteAux: {
+                        validators: {
+                            datesAuxReporte: {
+                                message: 'La fecha hasta debe ser superior a la de desde.'
+                            },
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "formato incorrecto"
+                            },
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                case 'propiedad':
+                                case 'apellidoNombre':
+                                case 'documento':
+                                case 'domicilio':
+                                case 'mail':
+                                case 'fechaIngreso':
+                                case 'fechaSalida':
+                                case 'condicionIva':
+                                case 'canal':
+                                case 'monto':
+                                case 'moneda':
+                                case 'fechaBaja':
+                                case 'motivoBaja':
+                                    return '.form-group';
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            window.open('@Url.Action("PlanCuentasLibroMayor", "Reportes")/?id=' + id + '&fechaDesde=' + $('#fechaDesdeReporteAux').val() + '&fechaHasta=' + $('#fechaHastaReporteAux').val(), '_blank');
+        });
+
+        // #endregion Reporte
+    });
+</script>

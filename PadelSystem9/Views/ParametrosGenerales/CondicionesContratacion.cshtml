@@ -1,0 +1,126 @@
+﻿@model DataAccess.ParametrosGenerales
+
+@{
+    ViewBag.Title = "Condiciones Contratación";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<input type="hidden" value="@(Model != null ? Model.ParGer_Id.ToString() : "")" id="parametroId" />
+<link href="@Url.Content("~/css/summernote.css")" rel="stylesheet">
+
+<script src="@Url.Content("~/js/summernote.js")"></script>
+<script src="@Url.Content("~/js/summernote-es-ES.js")"></script>
+
+<div class="page-header">
+    <h1 class="page-title">Condiciones Contratación</h1>
+</div>
+<form class="form-horizontal rowAlt" role="form" id="formPrincipal">
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <textarea rows="3" class="input-sm form-control" id="observacion" name="observacion">@(Model != null ? Model.ParGer_Valor.Replace("==", "<") : "")</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @if (ViewBag.Alta == true)
+            {
+                <div class="pull-right btn-Cont">
+                    <button type="button" class="btn btn-primary btn-rounded" id="btnPdf">
+                        <i class="fa fa-file-pdf-o"></i> PDF
+                    </button>
+                    <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                </div>
+            }
+
+        </div>
+    </div>
+</form>
+<script>
+    $(function () {
+        $('#observacion').summernote({
+            lang: 'es-ES',
+            height: 400,
+              toolbar: [
+      // [groupName, [list of button]]
+      ['style', ['bold', 'italic', 'underline', 'clear']],
+      ['font', ['strikethrough', 'superscript', 'subscript']],
+      ['fontsize', ['fontsize']],
+      ['color', ['color']],
+      ['para', ['ul', 'ol', 'paragraph']],
+      ['height', ['height']]
+    ]
+        });
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    observacion: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                        }
+                    }
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "ParGer_Id": $("#parametroId").val(),
+                "ParGer_Nombre": "CondicionesContratacion",
+                "ParGer_Valor": $("#observacion").val(),
+                "ParGer_Descripcion": "Texto enriquecido con las condiciones de contratacion",
+            };
+            $.ajax({
+                url: '@Url.Action("CondicionesContratacion")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        if ($('#parametroId').val() > 0) {
+                            mostrarNotificacionExito("Datos actualizados exitosamente");
+                        } else {
+                            $('#parametroId').val(results.msg);
+                        }
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+                }
+            });
+        });
+
+        $('body').off('click', 'button#btnPdf').on('click', 'button#btnPdf', function () {
+            location.href = '@Url.Action("CondicionesContratacion", "Reportes")';
+        });
+    });
+</script>
+@if (Model != null)
+{
+    <script>
+        $(function () {
+
+            $('#observacion').summernote('code', @Model.ParGer_Valor.Replace("==", "<"));
+            $('#btnGuardar').text('<i class="fa fa-check"></i> Actualizar');
+
+            
+        });
+    </script>
+}

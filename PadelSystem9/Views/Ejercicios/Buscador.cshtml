@@ -1,0 +1,753 @@
+﻿@{
+    ViewData["Title"] = "Ejercicios";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="page-header">
+    <h1 class="page-title">Ejercicios</h1>
+    @if (ViewBag.Alta == true)
+    {
+        <div>
+            <button type="button" class="btn btn-info  btn-block" id="btnAgregarForm"><i class="fa fa-plus"></i> Agregar</button>
+        </div>
+    }
+</div>
+
+<!-- Formulario Agregar -->
+@if (ViewBag.Alta == true)
+{
+    <form class="form-horizontal rowAlt" role="form" id="formPrincipal" style="display: none">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-1">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Ejercicio</label><span class="marcaCampoObligatorio"> *</span>
+                                <input type="text" class="form-control input-sm" name="ejercicio" id="ejercicio" value="@ViewBag.NumeroEjercicioProximo" disabled />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label class="form-label">Fecha Desde</label><span class="marcaCampoObligatorio"> *</span>
+                                <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" id="fechaDesde" name="fechaDesde" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" value="@ViewBag.FechaDesdeProxima" disabled/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label class="form-label">Fecha Hasta</label><span class="marcaCampoObligatorio"> *</span>
+                                <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" id="fechaHasta" name="fechaHasta" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" value="@("31/12/" + ViewBag.NumeroEjercicioProximo)" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Observaciones</label>
+                                <textarea rows="2" class="form-control input-sm" name="observaciones" id="observaciones"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="pull-right btn-Cont">
+                    <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                </div>
+            </div>
+        </div>
+    </form>
+}
+
+<!-- Grilla -->
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="">
+                    <table class="table table-striped table-bordered table-hover" style="cursor: pointer" title="Editar" id="dataTables-example" width="100%">
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Usuarios -->
+<div class="modal fade" id="confirmUsuarios" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" style="width: 90%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Usuarios Asignados</h4>
+                <button class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">x</span></button>
+            </div>
+            <form class="form-horizontal" id="formUsuarios" method="post">
+                <div class="modal-body rowAlt">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Usuario</label><span class="marcaCampoObligatorio"> *</span>
+                                    <select class="form-control input-sm" style="width: 100%;" id="usuario" name="usuario">
+                                        <option></option>
+                                        @foreach (var item in BusinessLogic.SeguridadUsuariosAdmin.GetList().Where(x => x.Per_Id != null))
+                                        {
+                                            <option value="@item.SegUsu_Id">@(item.Per != null ? item.Per.NombreCompleto : "")</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Observacion</label>
+                                    <textarea rows="2" class="input-sm form-control" id="observacionUsuario" name="observacionUsuario"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pull-right btn-Cont">
+                        <button type="submit" class="btn btn-info btn-rounded" id="btnAgregar"><i class="fa fa-plus"></i> Agregar</button>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="panel panel-default">
+                                <div class="panel-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-striped table-bordered table-hover" id="dataTables-usuarios" style="min-width: 100%;">
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-bs-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Usuarios Edit -->
+<div class="modal fade" id="confirmUsuarioEdit" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog" style="width: 90%;">>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Editar</h4>
+                <button class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">x</span></button>
+            </div>
+            <form class="form-horizontal" id="formUsuarioEdit" method="post">
+                <div class="modal-body rowAlt">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Usuario</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="usuarioEdit" name="usuarioEdit">
+                                        <option></option>
+                                        @foreach (var item in BusinessLogic.SeguridadUsuariosAdmin.GetList())
+                                        {
+                                            <option value="@item.SegUsu_Id">@(item.Per != null ? item.Per.NombreCompleto : "")</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Observacion</label>
+                                    <textarea rows="2" class="input-sm form-control" id="observacionUsuarioEdit" name="observacionUsuarioEdit"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+                </div>
+                <div class="modal-footer">
+                    @if (ViewBag.Alta == true)
+                    {
+                        <button type="submit" class="btn btn-primary btn-rounded" id="btnEjercicioEdit"><i class="fa fa-check"></i> Confirmar</button>
+                    }
+                    <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="confirmUsuarioDelete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Eliminar usuario</h4>
+                <button class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">x</span></button>
+            </div>
+            <div class="modal-body">
+                ¿Confirma que desea eliminar el registro?
+            </div>
+            <div class="modal-footer">
+                @if (ViewBag.Alta == true)
+                {
+                    <button type="button" class="btn btn-primary btn-rounded deleteUsuario"><i class="fa fa-check"></i> Confirmar</button>
+                }
+                <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var id;
+    var idUsuario = null;
+    var fv = null;
+    var ejercicio;
+
+    $(function() {
+        // #region Grilla
+
+        function generarTabla(){
+            var oTable = $('#dataTables-example').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Listado de Ejercicios',
+                    }
+                ],
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("BuscadorGrilla")',
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "ejercicio",
+                        "title": 'Ejercicio',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "estado",
+                        "title": 'Estado',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fechaDesde",
+                        "title": 'F. Desde',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fechaHasta",
+                        "title": 'F. Hasta',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "observaciones",
+                        "title": 'Observaciones',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "",
+                        "title": 'Acciones',
+                        "class": "claseAlign",
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if ('@ViewBag.Alta' == 'True') {
+                                algo += '<button type="button" class="btn ' + (full['usuarios'] > 0 ? "btn-warning" : "btn-danger") + ' btn-sm usuarios" title="Usuarios Asignados" id="' + full['ejercicio'] + '" data-bs-toggle="modal" data-bs-target="#confirmUsuarios"><span class="glyphicon glyphicon-list-alt"></span></button>';
+                            }
+                            return algo;
+                        }
+                    }
+                ],
+            });
+
+            $('.dataTables_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        // #endregion Grilla
+
+        // #region Agregar
+
+        $('#fechaHasta').on("change", function () {
+            fv.revalidateField('fechaHasta');
+        });
+
+        const fechaMayor = function () {
+            return {
+                validate: function (input) {
+
+                    if ($('#fechaHasta').val() == '')
+                        return { valid: true };
+
+                    var d1 = $('#fechaDesde').val();
+                    var d2 = $('#fechaHasta').val();
+                    d1 = d1.split('/');
+                    d2 = d2.split('/');
+                    d1 = new Date(d1.pop(), d1.pop() - 1, d1.pop());
+                    d2 = new Date(d2.pop(), d2.pop() - 1, d2.pop());
+                    return {
+                        valid: d2 >= d1,
+                    };
+                },
+            };
+        };
+
+        FormValidation.validators.dates = fechaMayor;
+
+        fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    ejercicio: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    fechaHasta: {
+                        validators: {
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "Formato incorrecto"
+                            },
+                            dates: {
+                                message: "La fecha hasta debe ser posterior a la fecha desde"
+                            },
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Ejercicio": $("#ejercicio").val(),
+                "Ejer_FechaDesde": $("#fechaDesde").val(),
+                "Ejer_FechaHasta": $("#fechaHasta").val(),
+                "Ejer_Abierto": true,
+                "Ejer_Obs": $("#observaciones").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Ejercicios")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Éxito',
+                            text: "Registro guardado exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+
+                        let ejercicioProximo = parseInt($("#ejercicio").val()) + 1;
+
+                        $("#ejercicio").val(ejercicioProximo);
+
+                        var fechaHastaMoment = moment($("#fechaHasta").val(), "DD/MM/YYYY");
+                        fechaHastaMoment.add(1, 'days');                        
+                        
+                        $("#fechaDesde").val(fechaHastaMoment.format("DD/MM/YYYY"));
+                        
+                        $("#fechaHasta").val('31/12/' + ejercicioProximo);
+                        $("#observaciones").val("");
+
+                        generarTabla();
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        // #endregion Agregar
+
+        // #region Usuarios
+
+        $("#usuario").select2();
+
+        function generarTablaUsuarios() {
+            var oTable = $('#dataTables-usuarios').DataTable({
+                dom: 'Bflrtip',
+                buttons: [
+                    {
+                        extend: 'excelHtml5',
+                        text: 'Excel',
+                        title: 'Listado de Usuarios',
+                    },
+                ],
+                "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 25,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("UsuariosGrilla")',
+                    "data": { ejercicio: ejercicio },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "usuarioHabilitado",
+                        "title": 'Usuario',
+                        "render": function (data, type, full, meta) {
+                            return '<span">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fecha",
+                        "title": 'Fecha',
+                        "render": function (data, type, full, meta) {
+                            return '<span">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "observaciones",
+                        "title": 'Obs',
+                        "render": function (data, type, full, meta) {
+                            return '<span">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "",
+                        "title": 'Acciones',
+                        "class": "claseAlign",
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if ('@ViewBag.Alta' == 'True') {
+                                algo += '<button type="button" class="btn btn-success btn-sm editarRegistroUsuario" title="Editar" id="' + full['id'] + '"><span class="glyphicon glyphicon-pencil"></span></button>';
+                                algo += '<button type="button" class="btn btn-danger btn-sm preDeleteUsuario" title="Eliminar" id="' + full['id'] + '"><span class="glyphicon glyphicon-trash"></span></button>';
+                            }
+
+                            return algo;
+                        }
+                    }
+                ]
+            });
+            $('#dataTables-usuarios_wrapper .row:first .col-sm-6:first-child').css('float', 'right');3
+        }
+
+        $('#usuario').on("change", function () {
+            fvUsuarios.revalidateField('usuario');
+        });
+
+        $('body').off('click', 'button.usuarios').on('click', 'button.usuarios', function () {
+            ejercicio = this.id;
+            $(this).parent().parent().find('td').css('background-color', 'lightblue');
+            generarTablaUsuarios();
+        });
+
+        const fvUsuarios = FormValidation.formValidation(
+            document.getElementById('formUsuarios'),
+            {
+                fields: {
+                    usuario: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Ejercicio": ejercicio,
+                "SegUsu_Id": $("#usuario").val(),
+                "EjerUsu_Obs": $("#observacionUsuario").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Usuarios")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Éxito',
+                            text: "Registro guardado exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+
+                        blanquearSelect2("usuario", fvUsuarios);
+                        $("#observacionUsuario").val("");
+
+                        generarTablaUsuarios();
+                        fvUsuarios.resetForm();
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        $('#confirmUsuarios').on('hidden.bs.modal', function (e) {
+            $('td').css('background-color', '');
+        });
+
+        // #endregion Usuarios
+
+        // #region Usuarios Editar
+
+        $("#usuarioEdit").select2();
+
+        $('#usuarioEdit').on("change", function () {
+            fvUsuariosEdit.revalidateField('usuarioEdit');
+        });
+
+        $('body').off('click', '.editarRegistroUsuario').on('click', '.editarRegistroUsuario', function () {
+            $("#confirmUsuarioEdit").modal('show');
+
+            id = this.id;
+            var table = $('#dataTables-usuarios').DataTable();
+            var aData = table.row($(this).parents('tr')).data();
+            id = aData.id;
+
+            $("#observacionUsuarioEdit").val(aData.observaciones);
+            $("#usuarioEdit").val(aData.usuarioHabilitadoId).trigger('change');
+        });
+
+        const fvUsuariosEdit = FormValidation.formValidation(
+            document.getElementById('formUsuarioEdit'),
+            {
+                fields: {
+                    usuarioEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "EjerUsu_Id": id,
+                "Ejercicio": ejercicio,
+                "SegUsu_Id": $("#usuarioEdit").val(),
+                "EjerUsu_Obs": $("#observacionUsuarioEdit").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Usuarios")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Éxito',
+                            text: "Registro guardado exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+
+                        blanquearSelect2("usuarioEdit", fvUsuariosEdit);
+                        $("#observacionUsuarioEdit").val("");
+
+                        generarTablaUsuarios();
+                        fvUsuariosEdit.resetForm();
+                        $("#confirmUsuarioEdit").modal('hide');
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        // #endregion Usuarios Editar
+
+        // #region Usuario Delete
+
+        $('body').on('click', 'button.preDeleteUsuario', function () {
+            $("#confirmUsuarioDelete").modal('show');
+            idUsuario = this.id;
+            $(this).parent().parent().find('td').css('background-color', 'red');
+         });
+
+         $('body').off('click', 'button.deleteUsuario').on('click', 'button.deleteUsuario', function () {
+            $.ajax({
+                url: '@Url.Action("UsuariosDelete")',
+                data: { id: idUsuario },
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: ':)',
+                            text: 'Registro eliminado exitosamente',
+                            type: 'success',
+                            hide: true,
+                            styling: 'bootstrap3',
+                            delay: 3000,
+                        });
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                    $('#confirmUsuarioDelete').modal('hide');
+                    generarTablaUsuarios();
+                },
+                type: "POST"
+            });
+        });
+
+         $('#confirmUsuarioDelete').on('hidden.bs.modal', function (e) {
+            $('#dataTables-usuarios tr td').css('background-color', '');
+            if (idUsuario == null)
+                generarTablaUsuarios();
+        });
+
+        // #endregion Usuario Delete
+
+        generarTabla();
+    });
+</script>
+
+

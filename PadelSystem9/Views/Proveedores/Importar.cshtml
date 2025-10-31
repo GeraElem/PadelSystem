@@ -1,0 +1,319 @@
+﻿@if (ViewBag.Alta == true)
+{
+    <div class="row">
+        <div class="col-lg-12">
+            <button type="button" class="btn btn-info btn-block" id="btnAgregarImportar"><i class="fa fa-plus"></i> Agregar</button>
+        </div>
+    </div>
+}
+
+<!-- Grilla -->
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered border-bottom dataTable no-footer" id="dataTables-example" width="100%" style="cursor: pointer"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Importar -->
+<div class="modal fade" id="confirmImportar" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Importar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <!-- Avisos importacion de archivo -->
+                    <div class="alert alert-info" style="display:none;" id="alertaProceso">
+                        <button type="button" class="close" data-dismiss="alert">×</button>
+                        <strong>Información!</strong> El proceso puede tardar varios minutos...
+                    </div>
+                    <div class="alert alert-danger" style="display:none;" id="alertaError">
+                        <button type="button" class="close" data-dismiss="alert">×</button>
+                        <strong>Alerta!</strong> Hubo un problema al importar el archivo: <label id="labelError"></label>
+                    </div>
+                    <div class="alert alert-success" style="display:none;" id="alertaExito">
+                        <button type="button" class="close" data-dismiss="alert">×</button>
+                        <strong>Exito!</strong> Archivo importado exitosamente.
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-11">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Archivo</label>
+                                <input id="input-id" type="file" class="form-control" name="imagen" data-show-preview="false">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-1">
+                        <button type="button" class="btn btn-primary" id="btnImportarCargar" style="margin-top: 20px">Cargar</button>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered border-bottom dataTable no-footer" id="dataTables-registrosImportadosTemporales" width="100%"></table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success btn-rounded" id="btnConfirmarImportar"><i class="fa fa-check"></i> Importar</button>
+                <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(function () {
+        function generarTabla() {
+            var oTable = $('#dataTables-example').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Importaciones',
+                    }
+                ],
+                "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                // "ajax": {
+                //     "type": "GET",
+                //     "url": '@Url.Action("MaterialesGrilla")',
+                //     "data": { id: $('#provId').val() },
+                //     "dataType": 'json',
+                //     "dataSrc": ""
+                // },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "xx",
+                        "title": 'Fecha/Hora',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "xx",
+                        "title": 'Archivo',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "xx",
+                        "title": 'Estado',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "observaciones",
+                        "title": 'Obs.',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                ],
+            });
+        }
+        
+        generarTabla();
+
+        // #region Importar
+
+        $('body').off('click', '#btnAgregarImportar').on('click', '#btnAgregarImportar', function () {
+            $('#confirmImportar').modal('show');
+
+            generarTablaRegistrosImportadosTemporales();
+        });
+
+        function uploadRegistrosImportar() {
+
+            var bannerImage = $("#input-id").val();
+            if (bannerImage) {
+                $('#alertaError,#alertaExito').hide();
+                $('#alertaProceso').show();
+
+                var file = document.getElementById("input-id").files[0];
+                var formData = new FormData();
+                formData.append("archivo", file);
+                var xhr = new XMLHttpRequest();
+                var url = "@Url.Action("RegistrosImportarArchivo")/";
+                xhr.open('POST', url, true);
+                xhr.onload = function (e) {
+                    var response = $.parseJSON(e.target.response);
+                    $('#alertaProceso').hide();
+
+                    if (response.success == false) {
+                        $('#alertaError').show();
+                        $('#labelError').text(response.msg);
+                    } else {
+                        $('#alertaExito').show();
+                        $('#confirmar').show();
+                        generarTablaRegistrosImportadosTemporales();
+                    }
+
+                };
+                xhr.send(formData); // multipart/form-data
+            }
+        }
+
+        $('body').off('click', '#btnImportarCargar').on('click', '#btnImportarCargar', function () {
+            uploadRegistrosImportar();
+        });
+
+        function generarTablaRegistrosImportadosTemporales() {
+            var oTable = $('#dataTables-registrosImportadosTemporales').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Importaciones',
+                    }
+                ],
+                "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("RegistrosImportadosTemporalesGrilla")',
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "columnaA",
+                        "title": 'Col A',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "columnaB",
+                        "title": 'Col B',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "columnaC",
+                        "title": 'Col C',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "columnaD",
+                        "title": 'Col D',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "columnaE",
+                        "title": 'Col E',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "columnaF",
+                        "title": 'Col F',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "columnaG",
+                        "title": 'Col G',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "columnaH",
+                        "title": 'Col H',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "columnaJ",
+                        "title": 'Col J',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                ],
+            });
+        }
+
+        // #endregion Importar
+    });
+</script>

@@ -1,0 +1,241 @@
+﻿@if (ViewBag.Alta == true)
+{
+    <div class="row">
+        <div class="col-lg-12">
+            <button type="button" class="btn btn-info  btn-block" id="btnAgregarForm"><i class="fa fa-plus"></i> Agregar</button>
+        </div>
+    </div>
+}
+<div class="row">
+    <div class="col-lg-12">
+        <form class="form-horizontal rowAlt" role="form" id="formPrincipal" style="display: none;">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Fecha</label><span class="marcaCampoObligatorio"> *</span>
+                                    <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fecha" name="fecha" value="@DateTime.Now.ToString("dd/MM/yyyy")" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Costo</label><span class="marcaCampoObligatorio"> *</span>
+                                    <input type="text" class="form-control input-sm" name="importe" id="importe" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Observación</label>
+                                    <textarea rows="2" class="form-control input-sm" name="observacion" id="observacion"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pull-right btn-Cont">
+                        <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<!-- Grilla -->
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered border-bottom dataTable no-footer" id="dataTables-example" width="100%" style="cursor: pointer"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var id = null;
+
+    $(function () {
+        function generarTabla() {
+            var oTable = $('#dataTables-example').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Costos',
+                    }
+                ],
+                "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("MaterialesPreciosGrilla")',
+                    "data": {
+                        proveedorId: $("#provId").val(),
+                        materialId: $("#materialId").val()
+                    },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    // {
+                    //     "data": "material",
+                    //     "title": 'Material',
+                    //     "render": function (data, type, full, meta) {
+                    //         return '<span>' + data + '</span>';
+                    //     }
+                    // },
+                    {
+                        "data": "fecha",
+                        "title": 'Fecha',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "importe",
+                        "title": 'Costo',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "observaciones",
+                        "title": 'Obs.',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if (data != '')
+                                algo += '<button type="button" class="btn btn-success btn-sm" title="' + data + '"><span class="fa fa-check"></span></button>';
+                            else
+                                algo += '<button type="button" class="btn btn-danger btn-sm" title=""><span class="fa fa-times"></span></button>';
+                            return algo;
+                        }
+                    },
+                ],
+            });
+
+            $('#dataTables-example_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        // #region Agregar
+
+        $('#fecha').on("change", function () {
+            fv.revalidateField('fecha');
+        });
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    fecha: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "formato incorrecto"
+                            },
+                        }
+                    },
+                    importe: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo numeros',
+                            },
+                            greaterThan : {
+                                message: 'debe ser igual o mayor a 0',
+                                min: 0
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Mat_Id": $("#materialId").val(),
+                "MatPrec_Fecha": $("#fecha").val(),
+                "MatPrec_Importe": $("#importe").val(),
+                "MatPrec_Manual": true,
+                "Prov_Id": $("#provId").val(),
+                "MatPrec_Obs": $("#observacion").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("MaterialesPrecios")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        mostrarNotificacionExito("Registro guardado exitosamente");
+
+                        $("#importe, #observacion").val("");
+                        $("#fecha").val("@DateTime.Now.ToString("dd/MM/yyyy")");
+
+                        generarTabla();
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+                }
+            });
+        });
+
+        // #endregion Agregar
+
+        generarTabla();
+    });
+</script>

@@ -1,0 +1,347 @@
+﻿@{
+    Layout = null;
+    ViewBag.Title = ViewBag.Empresa;
+}
+<html lang="en" dir="ltr">
+
+<head>
+    <link rel="icon" type="image/png" href="@Url.Content("~/Images/brand/favicon.png")" />
+    <!-- META DATA -->
+    <meta charset="UTF-8">
+    <meta name='viewport' content='width=device-width, initial-scale=1.0, user-scalable=0'>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="Sash – Bootstrap 5  Admin & Dashboard Template">
+    <meta name="author" content="Spruko Technologies Private Limited">
+    <meta name="keywords" content="admin,admin dashboard,admin panel,admin template,bootstrap,clean,dashboard,flat,jquery,modern,responsive,premium admin templates,responsive admin,ui,ui kit.">
+
+    <!-- TITLE -->
+    <title>Ingresar - @ViewBag.Empresa</title>
+
+    <link href="@Url.Content("~/plugins/bootstrap/css/bootstrap.min.css")" rel="stylesheet">
+
+    <!-- STYLE CSS -->
+    <link href="@Url.Content("~/css/style.css")" rel="stylesheet">
+
+    <!-- Plugins CSS -->
+    <link href="@Url.Content("~/css/plugins.css")" rel="stylesheet">
+
+    <!--- FONT-ICONS CSS -->
+    <link href="@Url.Content("~/css/icons.css")" rel="stylesheet">
+
+    <!-- JQUERY JS -->
+    @*<script src="../assets/js/jquery.min.js"></script>*@
+    <script src="@Url.Content("~/js/jquery.min.js")"></script>
+
+    <!-- BOOTSTRAP JS -->
+    @*<script src="../assets/plugins/bootstrap/js/popper.min.js"></script>*@
+    <script src="@Url.Content("~/plugins/bootstrap/js/popper.min.js")"></script>
+    <script src="@Url.Content("~/plugins/bootstrap/js/bootstrap.min.js")"></script>    <!-- INTERNAL Switcher css -->
+    @*<link href="../assets/switcher/css/switcher.css" rel="stylesheet">*@
+    @*<link href="../assets/switcher/demo.css" rel="stylesheet">*@
+    <link href="@Url.Content("~/switcher/css/switcher.css")" rel="stylesheet">
+
+    <link href="@Url.Content("~/css/formValidation.css")" rel="stylesheet">
+
+</head>
+
+<body class="app sidebar-mini ltr login-img">
+    <div class="modal fade" id="confirmCambiarPassword" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog" style="width: 90%;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="myModalLabel">Cambiar Contraseña</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <form class="form-horizontal" id="formEdit" method="post">
+                    <div class="modal-body rowAlt">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="col-lg-4 control-label">Nueva Contraseña</label>
+                                    <div class="col-lg-8">
+                                        <input id="passwordNueva" name="passwordNueva" type="password" class="form-control input-sm" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="col-lg-8 control-label">Reingresar contraseña nueva</label>
+                                    <div class="col-lg-8">
+                                        <input id="passwordNuevaConfirmar" name="passwordNuevaConfirmar" type="password" class="form-control input-sm" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary btn-rounded" id="btnEditar"><i class="fa fa-check"></i> Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <style>
+        /* Hide the icon for phoneNumber field */
+        /*.fv-plugins-icon {
+            display: none;
+        }*/
+    </style>
+    <!-- BACKGROUND-IMAGE -->
+    <div class="">
+
+        <!-- GLOABAL LOADER -->
+        <div id="global-loader">
+            @*<img src="../assets/images/loader.svg" class="loader-img" alt="Loader">*@
+        </div>
+        <!-- /GLOABAL LOADER -->
+        <!-- PAGE -->
+        <div class="page">
+            <div class="">
+                <!-- Theme-Layout -->
+                <!-- CONTAINER OPEN -->
+
+
+                <div class="container-login100">
+                    <div class="wrap-login100 p-6">
+                        <div class="col col-login mx-auto mb-5">
+                            <div class="text-center">
+                                <a href="index.html"><img src="@Url.Content("~/images/brand/logo.png")" class="header-brand-img" style="height: 100px" alt=""></a>
+                            </div>
+                        </div>
+                        <form class="login100-form" id="formLogin">
+                            <span class="login100-form-title pb-5">
+                                Inicie sesión para acceder al Administrador
+                            </span>
+                            <div class="panel panel-primary">
+                                <div class="panel-body tabs-menu-body p-0 pt-5">
+                                    <div class="tab-content">
+                                        <div class="tab-pane active" id="tab5">
+                                            <div class="wrap-input100 input-group">
+                                                <input class="input100 form-control ms-0" type="text" id="user" name="user" placeholder="Usuario">
+                                            </div>
+                                            <div class="wrap-input100 input-group" id="Password-toggle">
+                                                <input class="input100 form-control ms-0" type="password" id="password" name="password" placeholder="Contraseña">
+                                            </div>
+                                            <div>
+                                                <div class="alert alert-dismissible alert-danger" id="alertMessage" role="alert" style="display: none;">
+                                                    <button type="button" class="close" data-dismiss="alert"><span aria-hidden="true">&times;</span><span class="sr-only">Close</span></button>
+                                                    <strong>Login</strong> guardado exitosamente
+                                                </div>
+                                            </div>
+                                            <div class="container-login100-form-btn">
+                                                <button type="submit" class="btn btn-info btn-rounded btn-block" id="btnLogin"> Ingresar</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+                <!-- CONTAINER CLOSED -->
+            </div>
+        </div>
+        <!-- End PAGE -->
+
+    </div>
+    <!-- BACKGROUND-IMAGE CLOSED -->
+    
+
+    <!-- SHOW PASSWORD JS -->
+    @*<script src="../assets/js/show-password.min.js"></script>*@
+    <script src="@Url.Content("~/js/show-password.min.js")"></script>
+
+    <!-- GENERATE OTP JS -->
+    @*<script src="../assets/js/generate-otp.js"></script>*@
+    <script src="@Url.Content("~/js/generate-otp.js")"></script>
+
+    <!-- Perfect SCROLLBAR JS-->
+    @*<script src="../assets/plugins/p-scroll/perfect-scrollbar.js"></script>*@
+    <script src="@Url.Content("~/plugins/p-scroll/perfect-scrollbar.js")"></script>
+
+
+    <!-- Color Theme js -->
+    @*<script src="../assets/js/themeColors.js"></script>*@
+    <script src="@Url.Content("~/js/themeColors.js")"></script>
+
+    <!-- CUSTOM JS -->
+    @*<script src="../assets/js/custom.js"></script>*@
+    <script src="@Url.Content("~/js/custom.js")"></script>
+
+
+    <!-- Custom-switcher -->
+    @*<script src="../assets/js/custom-swicher.js"></script>*@
+    <script src="@Url.Content("~/js/custom-swicher.js")"></script>
+
+
+    <!-- Switcher js -->
+    @*<script src="../assets/switcher/js/switcher.js"></script>*@
+    <script src="@Url.Content("~/switcher/js/switcher.js")"></script>
+
+    <script src="@Url.Content("~/js/formValidation.js")"></script>
+    <script src="@Url.Content("~/js/formValidation-Bootstrap5.min.js")"></script>
+    <script src="@Url.Content("~/js/jquery.blockUI.js")"></script>
+    <script src="@Url.Content("~/js/blockUI.build.js")"></script>
+    <script>
+        $(function () {
+            localStorage.setItem("vuelve", null);
+            localStorage.setItem("busqueda", "");
+            localStorage.setItem("PaginaActual", "");
+            localStorage.setItem("grilla", "");
+            localStorage.setItem("Paginado", 10);
+            localStorage.setItem("ventaFechaDesde", null);
+            localStorage.setItem("ventaFechaHasta", null);
+            localStorage.setItem("ventaVendedor", null);
+            localStorage.setItem("ventaSoloPendiente", null);
+
+            const fv = FormValidation.formValidation(
+                document.getElementById('formLogin'),
+                {
+                    fields: {
+                        user: {
+                            validators: {
+                                notEmpty: {
+                                    message: 'campo requeridoss'
+                                },
+                                numeric: {
+                                    message: 'solo numeros'
+                                }
+                            }
+                        },
+                        password: {
+                            validators: {
+                                notEmpty: {
+                                    message: 'campo requerido'
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        trigger: new FormValidation.plugins.Trigger(),
+                        submitButton: new FormValidation.plugins.SubmitButton(),
+                        bootstrap5: new FormValidation.plugins.Bootstrap5({
+                            rowSelector: function (field, ele) {
+                                switch (field) {
+                                    case 'user':
+                                    case 'password':
+                                        return '.wrap-input100';
+                                    default:
+                                        return '.row';
+                                }
+                            }
+                        }),
+                        icon: new FormValidation.plugins.Icon({
+                            valid: '',
+                            invalid: '',
+                            validating: '',
+                        }),
+                    },
+                }
+            ).on('core.form.valid', function (event){
+                $('#alertMessage').hide();
+
+                //var formData = new URLSearchParams();
+                //formData.append('user', $('#user').val());
+                //formData.append('password', $('#password').val());
+
+                $.ajax({
+                    url: '@Url.Action("Login")',
+                    type: 'POST',
+                    data: { 'user': $('#user').val(), 'password': $('#password').val() },
+                    //data: JSON.stringify({ 'user': $('#user').val(), 'password': $('#password').val() }),
+                    //body: formData.toString(),
+                    //contentType: "application/x-www-form-urlencoded",
+                    success: function (results) {
+                        if (!results.success) {
+                            $('#alertMessage').text(results.msg);
+                            $('#alertMessage').show();
+                        } else {
+                            if (results.cambioPassword == true)
+                                window.location.href = '@Url.Action("Index", "Home",new {})';
+                            else
+                                $('#confirmCambiarPassword').modal('show');
+                                //window.location.href = '@Url.Action("CambiarPassword", "Account")';
+                        }
+                    }
+                });
+            });
+
+
+            const fvEdit = FormValidation.formValidation(
+                document.getElementById('formEdit'),
+                {
+                    fields: {
+                        passwordNueva: {
+                            validators: {
+                                notEmpty: {
+                                    message: 'campo requeridoss'
+                                },
+                                identical: {
+                                    compare: function () {
+                                        return $("#passwordNuevaConfirmar").val();
+                                    },
+                                    message: 'el campo debe ser igual'
+                                },
+                            }
+                        },
+                        passwordNuevaConfirmar: {
+                            validators: {
+                                notEmpty: {
+                                    message: 'campo requerido'
+                                },
+                                identical: {
+                                    compare: function () {
+                                        return $("#passwordNueva").val();
+                                    },
+                                    message: 'el campo debe ser igual'
+                                },
+                            }
+                        }
+                    },
+                    plugins: {
+                        trigger: new FormValidation.plugins.Trigger(),
+                        submitButton: new FormValidation.plugins.SubmitButton(),
+                        bootstrap5: new FormValidation.plugins.Bootstrap5({
+                            rowSelector: function (field, ele) {
+                                switch (field) {
+                                    default:
+                                        return '.row';
+                                }
+                            }
+                        }),
+                        icon: new FormValidation.plugins.Icon({
+                            valid: '',
+                            invalid: '',
+                            validating: '',
+                        }),
+                    },
+                }
+            ).on('core.form.valid', function (event){
+                $.ajax({
+                    url: '@Url.Action("CambiarPassword")',
+                    type: 'POST',
+                    data: { pass: $('#passwordNueva').val(), passActual: $('#password').val() },
+                    success: function (results) {
+                        if (results.success) {
+
+                                window.location.href = '@Url.Action("Index", "Home")';
+                        } else {
+                            new PNotify({
+                                title: 'Error!',
+                                text: results.msg,
+                                type: 'danger',
+                                hide: false,
+                                styling: 'bootstrap3',
+                                animation: 'slide'
+                            });
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+    
+</body>
+</html>

@@ -1,0 +1,728 @@
+﻿@using BusinessLogic
+@model DataAccess.CuentasBancarias
+@{
+    Layout = null;
+}
+<style>
+    .bootstrap-switch-id-diferidoEdit {
+        width: 100%;
+    }
+</style>
+@if (ViewBag.Alta == true)
+{
+    <form class="form-horizontal rowAlt" role="form" id="formPrincipal">
+        <div class="panel panel-default">
+            <div class="panel-body">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>N° de Inicio</label>
+                                    <input type="text" class="form-control input-sm" id="inicio" name="inicio" value="@ViewBag.InicioMinimo" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Cantidad</label>
+                                    <input type="text" class="form-control input-sm" id="cantidad" name="cantidad" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label style="display: block;">Diferido</label>
+                                    <input type="checkbox" name="diferido" id="diferido" data-on-color="success" data-off-color="success" data-on-text="Si" data-off-text="No" checked>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <button type="submit" class="btn btn-success pull-right" id="btnGenerar">Generar Cheques</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+}
+<!-- Grilla -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered border-bottom dataTable no-footer" id="dataTables-example" width="100%"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar -->
+<div class="modal fade" id="confirmEdit" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Editar </h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form class="form-horizontal" id="formEdit" method="post">
+                <div class="modal-body rowAlt">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Número</label>
+                                    <input type="text" class="form-control input-sm" disabled="disabled" id="numeroCheque" name="numeroCheque" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label style="display: block;">Diferido</label>
+                                    <input type="checkbox" name="diferidoEdit" id="diferidoEdit" data-on-color="success" data-off-color="success" data-on-text="Si" data-off-text="No" checked>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Fecha Emisión</label>
+                                    <input type="text" class="input-sm form-control bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaEmision" name="fechaEmision" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Fecha Pago</label>
+                                    <input type="text" class="input-sm form-control bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaPago" name="fechaPago" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Fecha Cancelación</label>
+                                    <input type="text" class="input-sm form-control bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaCancelacion" name="fechaCancelacion" disabled="disabled" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-md-12">
+                                    <label>Estado</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="estado" name="estado" disabled>
+                                        <option></option>
+                                        @foreach (var item in ClasificadoresAdmin.GetList("Cheques - Estados"))
+                                        {
+                                            <option value="@item.Clas_Id">@item.Clas_Desc</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-12">
+                                    <label>Detalle</label>
+                                    <input type="text" class="form-control input-sm" id="detalle" name="detalle" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Persona</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="persona" name="persona">
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-md-12">
+                                    <label>Importe</label>
+                                    <input id="importe" name="importe" type="text" class="form-control input-sm" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+                </div>
+                <div class="modal-footer">
+                    @if (ViewBag.Alta == true)
+                    {
+                        <button type="submit" class="btn btn-primary" id="btnEditar"> Confirmar</button>
+                    }
+                    <button type="button" class="btn btn-default" data-bs-dismiss="modal"> Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Recibos -->
+<div class="modal fade" id="confirmRecibos" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Recibos </h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="panel panel-default">
+                        <div class="panel-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-bordered table-hover" id="dataTables-recibos" style="min-width: 100%;"></table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="clearfix"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Eliminar -->
+<div class="modal fade" id="confirmDelete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Anular </h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                ¿Confirma que desea anular el cheque? No podrá volver esta situación para atras.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-rounded delete"><i class="fa fa-check"></i> Confirmar</button>
+                <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    var id;
+    function generarTabla() {
+        $('#dataTables-example').DataTable({
+            dom: 'fBlrtip',
+            buttons: [
+                {
+                    extend: 'excel',
+                    text: 'Excel',
+                    title: 'Cheques Emitidos',
+                }
+            ],
+            "stateSave": true,
+            "scrollX": true,
+            "language": languageDatatablesOptions,
+            "destroy": true,"iDisplayLength": 100,
+            "ajax": {
+                "type": "GET",
+                "url": '@Url.Action("ChequesEmitidosGrilla")',
+                "data": { id: $('#cuentaId').val() },
+                "dataType": 'json',
+                "dataSrc": ""
+            },
+            "ordering": false,
+            "autoWidth": true,
+            "columns": [
+                {
+                    "sClass": "textAlignRight",
+                    "data": "numero",
+                    "title": 'N° de Cheque',
+                    "render": function (data, type, full, meta) {
+                        return '<span>' + data + '</span>';
+                    }
+                },
+                {
+                    "data": "detalle",
+                    "title": 'Detalle',
+                    "render": function (data, type, full, meta) {
+                        return '<span>' + data + '</span>';
+                    }
+                },
+                {
+                    "sClass": "textAlignRight",
+                    "data": "importe",
+                    "title": 'Importe',
+                    "render": function (data, type, full, meta) {
+                        return '<span class="float-end number">' + data + '</span>';
+                    }
+                },
+                {
+                    "sClass": "textAlignRight",
+                    "data": "saldo",
+                    "title": 'Saldo',
+                    "render": function (data, type, full, meta) {
+                        return '<span class="float-end number">' + data + '</span>';
+                    }
+                },
+                {
+                    "data": "diferido",
+                    "title": 'Diferido',
+                    "render": function (data, type, full, meta) {
+                        return '<span>' + data + '</span>';
+                    }
+                },
+                {
+                    "data": "fechaEmision",
+                    "title": 'F. Emisión',
+                    "render": function (data, type, full, meta) {
+                        return '<span>' + data + '</span>';
+                    }
+                },
+                {
+                    "data": "fechaPago",
+                    "title": 'F. Pago',
+                    "render": function (data, type, full, meta) {
+                        return '<span>' + data + '</span>';
+                    }
+                },
+                {
+                    "data": "fechaCancelacion",
+                    "title": 'F. Cancelación',
+                    "render": function (data, type, full, meta) {
+                        return '<span>' + data + '</span>';
+                    }
+                },
+                {
+                    "data": "persona",
+                    "title": 'Entregado a ',
+                    "render": function (data, type, full, meta) {
+                        return '<span>' + data + '</span>';
+                    }
+                },
+                {
+                    "data": "estado",
+                    "title": 'Estado',
+                    "render": function (data, type, full, meta) {
+                        return '<span>' + data + '</span>';
+                    }
+                },
+                {
+                    "data": "",
+                    "title": 'Acciones',
+                    "class": "claseAlign",
+                    "render": function (data, type, full, meta) {
+
+                        var algo = "";
+                        if ('@ViewBag.Alta' == 'True' && parseCurrency(full['importe']) == parseCurrency(full['saldo']) && full['estado'] != "CANCELADO") {
+                            algo += '<button type="button" class="btn btn-success btn-sm editarRegistro" title="Editar" id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#confirmEdit"><span class="glyphicon glyphicon-pencil"></span></button>';
+                            algo += '<button type="button" class="btn btn-success btn-sm preDelete" title="Anular" id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#confirmDelete"><span class="fa fa-ban"></span></button>';
+                        }
+                        // algo += '<button type="button" class="btn btn-warning btn-sm recibos" title="Comprobantes en los que se asigno el cheque" id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#confirmRecibos"><span class="glyphicon glyphicon-list-alt"></span></button>';
+                        return algo;
+                    }
+                }
+            ],
+        });
+        $('.dataTables_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+    }
+    $(function () {
+
+        // #region Agregar
+
+        $("[name='diferido']").bootstrapSwitch('state', true, true);
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    inicio: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            integer: {
+                                message: 'solo números'
+                            },
+                            greaterThan: {
+                                min: 1,
+                                message: 'el número mínimo es @ViewBag.InicioMinimo'
+                            }
+                        }
+                    },
+                    cantidad: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            integer: {
+                                message: 'solo números'
+                            },
+                            greaterThan: {
+                                min: 1,
+                                message: 'la cantidad minima es 1'
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var parameter = {
+                cueBanId: $('#cuentaId').val(),
+                inicio: $("#inicio").val(),
+                cantidad: $("#cantidad").val(),
+                diferido: $('[name="diferido"]').bootstrapSwitch('state')
+            };
+
+            $.ajax({
+                url: '@Url.Action("ChequesEmitidos")',
+                type: 'POST',
+                data: parameter,
+                success: function (results) {
+                    if (results.success) {
+                        mostrarNotificacionExito("Cheques generados exitosamente");
+
+                        $('#tabChequesEmitidos').removeClass('sinInfo text-info');
+                        $('#tabChequesEmitidos i').remove();
+
+                        $('#inicio,cantidad').val('');
+                        fv.resetForm();
+
+                        generarTabla();
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+                }
+            });
+        });
+
+        // #endregion Agregar
+
+        // #region Editar
+
+        $("[name='diferidoEdit']").bootstrapSwitch('state', true, true);
+
+        function listaPersonas() {
+            $.ajax({
+                url: '@Url.Action("GetPersonasOffline", "Personas")',
+                dataType: 'json',
+                type: 'GET',
+                success: function (data) {
+                    $('#persona').empty().trigger("change.select2");
+
+                    $('#persona').select2({
+                        data: data,
+                        placeholder: 'Seleccione una Persona',
+                        dropdownParent: $("#confirmEdit")
+                    });
+                }
+            });
+        }
+        $('#persona').on("change", function () {
+            fvEdit.revalidateField('persona');
+        });
+
+        $('#estado').select2({dropdownParent: $("#confirmEdit")});
+
+        $('#diferidoEdit').on('switchChange.bootstrapSwitch', function (event, state) {
+            if (state == true) {
+                $('#fechaPago').removeAttr('readonly');
+                fvEdit.enableValidator("fechaPago");
+            } else {
+                $('#fechaPago').attr('readonly', 'readonly');
+                fvEdit.disableValidator("fechaPago");
+                $('#fechaPago').val($('#fechaEmision').val());
+            }
+        });
+
+        $('#fechaEmision').on("change", function () {
+            fvEdit.revalidateField('fechaEmision');
+            if ($('[name="diferidoEdit"]').bootstrapSwitch('state') == false) {
+                $('#fechaPago').val($('#fechaEmision').val());
+            } else {
+                var fechaEmisionAux = $('#fechaEmision').val();
+                fvEdit.revalidateField('fechaPago','fechaPago', 'date', 'min', fechaEmisionAux);
+            }
+        });
+
+        $('#fechaPago').on("change", function () {
+            fvEdit.revalidateField('fechaPago');
+        });
+
+        $('body').off('click', '.editarRegistro').on('click', '.editarRegistro', function () {
+            id = this.id;
+
+            var table = $('#dataTables-example').DataTable();
+            var aData = table.row($(this).parents('tr')).data();
+
+            $('#detalle').val(aData.detalle);
+            $('#importe').val(parseCurrency(aData.importe));
+            $('#numeroCheque').val(aData.numero);
+            $('#estado').val(aData.estadoId).trigger("change.select2");
+            $('#persona').val(aData.personaId).trigger("change.select2");
+            $('#fechaEmision').val(aData.fechaEmision);
+            $('#fechaPago').val(aData.fechaPago);
+            $('#fechaCancelacion').val(aData.fechaCancelacion);
+
+            $("[name='diferidoEdit']").bootstrapSwitch('disabled', false);
+            if (aData.diferido == 'SI')
+                $("[name='diferidoEdit']").bootstrapSwitch('state', true, false);
+            else
+                $("[name='diferidoEdit']").bootstrapSwitch('state', false, false);
+            $("[name='diferidoEdit']").bootstrapSwitch('disabled', true);
+        });
+
+        const fvEdit = FormValidation.formValidation(
+            document.getElementById('formEdit'),
+            {
+                fields: {
+                    persona: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    detalle: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    importe: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            regexp: {
+                                regexp: /^\d+(,\d{3})*(\.\d*)?$/,
+                                message: 'solo números'
+                            },
+                        }
+                    },
+                    fechaEmision: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "formato incorrecto"
+                            }
+                        }
+                    },
+                    fechaPago: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            callback: {
+                                message: 'La fecha de pago debe ser posterior a la de emisión',
+                                callback: function (value, validator) {
+                                    var m = new moment($('#fechaPago').val(), 'DD/MM/YYYY', true);
+                                    var m2 = new moment($('#fechaEmision').val(), 'DD/MM/YYYY', true);
+                                    if (!m.isValid()) {
+                                        return false;
+                                    }
+                                    return m.isAfter(m2);
+                                }
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "CheqEmi_Id": id,
+                "CheqEmi_Nro": $("#numeroCheque").val(),
+                "CueBan_Id": $("#cuentaId").val(),
+                "CheqEmi_Dif": $('[name="diferidoEdit"]').bootstrapSwitch('state'),
+                "CheqEmi_FechaEmi": $("#fechaEmision").val(),
+                "CheqEmi_FechaPago": $("#fechaPago").val(),
+                "CheqEmi_Imp": parseCurrency($("#importe").val()),
+                "CheqEmi_Detalle": $("#detalle").val(),
+                "Per_Id": $("#persona").select2('val')
+            };
+            var parameter = {
+                model: sessionData,
+                diferido: $('[name="diferidoEdit"]').bootstrapSwitch('state')
+            };
+            $.ajax({
+                url: '@Url.Action("ChequesEmitidos")',
+                type: 'POST',
+                data: parameter,
+                success: function (results) {
+                    if (results.success) {
+                        mostrarNotificacionExito("Datos actualizados exitosamente");
+
+                        $('#importe,#detalle,#numero,#fechaPago,#fechaCancelacion,#fechaEmision').val('');
+                        $('#persona').select2('data', null);
+                        fvEdit.resetForm();
+
+                        id = null;
+
+                        $('#confirmEdit').modal('hide');
+
+                        generarTabla();
+
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+                }
+            });
+        });
+
+        // #endregion Editar
+
+        // #region Eliminar
+
+        $('body').on('click', 'button.preDelete', function () {
+            id = this.id;
+            $(this).parent().parent().find('td').css('background-color', 'red');
+        });
+
+        $('#confirmDelete').on('hidden.bs.modal', function (e) {
+            $('td').css('background-color', '');
+            if (id == null)
+                generarTabla();
+        });
+
+        $('body').off('click', 'button.delete').on('click', 'button.delete', function () {
+            $.ajax({
+                url: '@Url.Action("ChequesAnular")',
+                data: { id: id },
+                success: function (mydata) {
+                    if (mydata.success) {
+                        mostrarNotificacionExito("Cheque anulado exitosamente");
+
+                        id = null;
+                        $('#confirmDelete').modal('hide');
+                    } else {
+                        mostrarNotificacionError(mydata.msg);
+                    }
+                },
+                type: "POST"
+            });
+        });
+
+        // #endregion Eliminar
+        
+        // #region Recibos
+
+        $('body').on('click', 'button.recibos', function () {
+            id = this.id;
+            $(this).parent().parent().find('td').css('background-color', 'lightblue');
+            generarTablaRecibos();
+        });
+
+        function generarTablaRecibos() {
+            $('#dataTables-recibos').DataTable({
+                "stateSave": true,
+                "scrollX": true,
+                "language": languageDatatablesOptions,
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("ChequesComprobantesGrilla")',
+                    "data": { id: id },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "fechaPedido",
+                        "title": 'F. Pedido',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "proveedor",
+                        "title": 'Proveedor',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "desc",
+                        "title": 'Detalle',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "comprobante",
+                        "title": 'Comprobante',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "importe",
+                        "title": 'Importe',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fecha",
+                        "title": 'Fecha Carga',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                ],
+            });
+            $('#dataTables-recibos_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        $('#confirmRecibos').on('hidden.bs.modal', function (e) {
+            $('td').css('background-color', '');
+        });
+
+        // #endregion Recibos
+
+        listaPersonas();
+
+        generarTabla();
+    });
+</script>

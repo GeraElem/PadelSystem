@@ -1,0 +1,373 @@
+﻿@model DataAccess.CuentasBancarias
+<form class="form-horizontal rowAlt" role="form" id="formPrincipal">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Banco</label>
+                            <select class="form-control input-sm" style="width: 100%;" id="banco" name="banco">
+                                @foreach (var item in BusinessLogic.ClasificadoresAdmin.GetList("Bancos"))
+                                {
+                                    <option value="@item.Clas_Id">@item.Clas_Desc</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Tipo de Cuenta</label>
+                            <select class="form-control input-sm" style="width: 100%;" id="tipoCuenta" name="tipoCuenta">
+                                @foreach (var item in BusinessLogic.ClasificadoresAdmin.GetList("Cuentas Tipos"))
+                                {
+                                    <option value="@item.Clas_Id">@item.Clas_Desc</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Tipo Moneda</label>
+                            <select class="form-control input-sm" style="width: 100%;" id="tipoMoneda" name="tipoMoneda">
+                                @foreach (var item in BusinessLogic.ClasificadoresAdmin.GetList("Monedas Tipos"))
+                                {
+                                    <option value="@item.Clas_Id">@item.Clas_Desc</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">CBU</label>
+                            <input type="text" class="form-control input-sm" maxlength="22" placeholder="XXXXXXXXXXXXXXXXXXXXXX" id="cbu" name="cbu" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Alias</label>
+                            <input type="text" class="form-control input-sm" id="alias" name="alias" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Denominación</label>
+                            <input id="denominacion" name="denominacion" type="text" class="form-control input-sm" maxlength="100" />
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Cuenta</label>
+                            <input type="text" class="input-sm form-control" autocomplete="off" id="cuenta" name="cuenta" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">F. Desde</label>
+                            <input type="text" class="input-sm form-control bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaDesde" name="fechaDesde" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Fecha Hasta</label>
+                            <input type="text" class="input-sm form-control bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaHasta" name="fechaHasta" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label" style="display:block;">Virtual</label>
+                            <input type="checkbox" name="virtual" id="virtual" data-on-color="success" data-on-text="Si" data-off-text="No" checked tabindex="">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label" style="display:block;">Por defecto</label>
+                            <input type="checkbox" name="porDefecto" id="porDefecto" data-on-color="success" data-on-text="Si" data-off-text="No" checked tabindex="">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label style="display:block;">Tiene Chequera?</label>
+                            <input type="checkbox" name="chequera" id="chequera" data-on-color="success" data-on-text="Si" data-off-text="No" checked tabindex="">
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Observación</label>
+                            <textarea class="form-control input-sm" rows="1" id="observacion" name="observacion"></textarea>
+                        </div>
+                    </div>
+                </div>
+                @if (ViewBag.Alta == true)
+                {
+                    <div class="pull-right btn-Cont">
+                        <button type="submit" class="btn btn-success btn-rounded pull-right" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</form>
+<script>
+    $(function () {
+        $("#banco").select2();
+        $("#tipoCuenta").select2();
+        $("#tipoMoneda").select2();
+
+        $("[name='chequera']").bootstrapSwitch('state', true, true);
+        $("[name='virtual']").bootstrapSwitch('state', false, true);
+        $("[name='porDefecto']").bootstrapSwitch('state', false, true);
+
+
+        $('#fechaDesde').on("change", function () {
+            fv.revalidateField('fechaHasta');
+            fv.revalidateField("fechaDesde");
+        });
+
+        $('#fechaHasta').on("change", function () {
+            fv.revalidateField('fechaHasta');
+        });
+
+
+        const fechaMayor = function () {
+            return {
+                validate: function (input) {
+
+                    if ($('#fechaHasta').val() == '')
+                        return { valid: true };
+
+                    var d1 = $('#fechaDesde').val();
+                    var d2 = $('#fechaHasta').val();
+                    d1 = d1.split('/');
+                    d2 = d2.split('/');
+                    d1 = new Date(d1.pop(), d1.pop() - 1, d1.pop());
+                    d2 = new Date(d2.pop(), d2.pop() - 1, d2.pop());
+                    return {
+                        valid: d2 >= d1,
+                    };
+                },
+            };
+        };
+
+        FormValidation.validators.dates = fechaMayor;
+
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    banco: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    tipoCuenta: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    tipoMoneda: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    cbu: {
+                        validators: {
+                            numeric: {
+                                message: 'Solo números'
+                            }
+                        }
+                    },
+                    denominacion: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            stringLength: {
+                                max: 50,
+                                message: 'la denominacion no puede superar los 50 caracteres' + '<br />'
+                            },
+                        }
+                    },
+                    fechaDesde: {
+                        validators: {
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "formato incorrecto"
+                            },
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                        }
+                    },
+                    fechaHasta: {
+                        validators: {
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "formato incorrecto"
+                            },
+                            dates: {
+                                message: "La fecha debe ser posterior a la fecha de alta"
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                case 'banco':
+                                case 'tipoCuenta':
+                                case 'tipoMoneda':
+                                case 'cbu':
+                                case 'denominacion':
+                                case 'fechaDesde':
+                                case 'fechaHasta':
+                                    return '.form-group';
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "CueBan_Id": $("#cuentaId").val(),
+                "Clas_Banco_Id": $("#banco").val(),
+                "CueBan_CBU": $("#cbu").val(),
+                "CueBan_Alias": $("#alias").val(),
+                "CueBan_Den": $("#denominacion").val(),
+                "CueBan_Cuenta": $("#cuenta").val(),
+                "Clas_TipoCuenta_Id": $("#tipoCuenta").val(),
+                "Clas_TipoMoneda_Id": $("#tipoMoneda").val(),
+                "CueBan_FecDes": $("#fechaDesde").val(),
+                "CueBan_FecHas": $("#fechaHasta").val(),
+                "CueBan_FechaDesde": $("#fechaDesde").val(),
+                "CueBan_FechaHasta": $("#fechaHasta").val(),
+                "CueBan_Virtual": $('[name="virtual"]').bootstrapSwitch('state'),
+                "CueBan_PorDefecto": $('[name="porDefecto"]').bootstrapSwitch('state'),
+                "CueBan_Obs": $("#observacion").val(),
+                "CueBan_Cheq": $('[name="chequera"]').bootstrapSwitch('state'),
+            };
+            $.ajax({
+                url: '@Url.Action("Cuentas")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        if ($('#cuentaId').val() > 0) {
+                            new PNotify({
+                                title: 'Exito!',
+                                text: 'Datos actualizados exitosamente',
+                                type: 'success',
+                                hide: true,
+                                styling: 'bootstrap3',
+                                delay: 3000
+                            });
+                            if ($('[name="chequera"]').bootstrapSwitch('state') == true) {
+                                $('#tabChequera').show();
+                            } else {
+                                $('#tabChequera').hide();
+                            }
+                        } else {
+                            window.location.href = '@Url.Action("Index")/?id=' + results.msg;
+                        }
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3'
+                        });
+                    }
+                }
+            });
+        });
+    });
+</script>
+@if (Model != null)
+{
+    <script>
+        $(function () {
+            $("#banco").val("@Model.Clas_Banco_Id").trigger('change.select2');
+            $("#cbu").val("@Model.CueBan_CBU");
+            $("#alias").val("@Model.CueBan_Alias");
+            $("#denominacion").val("@Html.Raw(Model.CueBan_Den)");
+            $("#cuenta").val("@Html.Raw(Model.CueBan_Cuenta)");
+            $("#tipoCuenta").val("@Model.Clas_TipoCuenta_Id").trigger('change.select2');
+            $("#tipoMoneda").val("@Model.Clas_TipoMoneda_Id").trigger('change.select2');
+            $("#fechaDesde").val("@Model.CueBan_FecDes.ToShortDateString()");
+            $("#observacion").val("@Html.Raw(Model.CueBan_Obs)");
+
+
+            if ('@Model.CueBan_FecHas.ToString()' != "") {
+                $("#fechaHasta").val("@(Model.CueBan_FecHas != null ? Model.CueBan_FecHas.Value.ToShortDateString() : "")");
+            }
+             if ('@Model.CueBan_Virtual' == 'True') {
+                $("[name='virtual']").bootstrapSwitch('state', true, true);
+            } else {
+                $("[name='virtual']").bootstrapSwitch('state', false, true);
+            }
+            if ('@Model.CueBan_PorDefecto' == 'True') {
+                $("[name='porDefecto']").bootstrapSwitch('state', true, true);
+            }
+            else {
+                $("[name='porDefecto']").bootstrapSwitch('state', false, true);
+            }
+
+            if ('@Model.CueBan_Cheq' == 'True')
+                $("[name='chequera']").bootstrapSwitch('state', true, true);
+            else
+                $("[name='chequera']").bootstrapSwitch('state', false, true);
+        });
+    </script>
+}
+@if (Model != null && Model.CuentasBancariasMovimientos.Any())
+{
+    <script>
+        $(function () {
+            $("#fechaDesde,#cuenta,#cbu").attr('readonly','readonly');
+            $("#tipoCuenta,#tipoMoneda").select2('readonly',true);
+            $("[name='chequera']").bootstrapSwitch('disabled', true);
+        });
+    </script>
+}

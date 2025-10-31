@@ -1,0 +1,317 @@
+﻿@if (ViewBag.Alta == true)
+{
+    <div class="row">
+        <div class="col-lg-12">
+            <button type="button" class="btn btn-info  btn-block" id="btnAgregarForm"><i class="fa fa-plus"></i> Agregar</button>
+        </div>
+    </div>
+}
+<div class="row">
+    <div class="col-lg-12">
+        <form class="form-horizontal rowAlt" role="form" id="formPrincipal" style="display: none;">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Rubro</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="rubro" name="rubro">
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Subrubro</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="subrubro" name="subrubro">
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Materiales</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="material" name="material">
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Observación</label>
+                                    <textarea rows="2" class="form-control input-sm" name="observacion" id="observacion"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pull-right btn-Cont">
+                        <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<!-- Grilla -->
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered border-bottom dataTable no-footer" id="dataTables-example" width="100%"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var id = null;
+
+    $(function () {
+        function generarTabla() {
+            $('#dataTables-example').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Materiales Relacionados',
+                    }
+                ],
+                "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("RelacionadosGrilla")',
+                    "data": { id: $('#materialId').val() },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "materialRelacionado",
+                        "title": 'Material Relacionado',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "rubro",
+                        "title": 'Rubro',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "subrubro",
+                        "title": 'Subrubro',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "unidadMedida",
+                        "title": 'Unid. Med.',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "observaciones",
+                        "title": 'Obs.',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if (data != '')
+                                algo += '<button type="button" class="btn btn-success btn-sm" title="' + data + '"><span class="fa fa-check"></span></button>';
+                            else
+                                algo += '<button type="button" class="btn btn-danger btn-sm" title=""><span class="fa fa-times"></span></button>';
+                            return algo;
+                        }
+                    },
+                ],
+            });
+
+            $('#dataTables-example_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        // #region Agregar
+
+        $("#rubro, #subrubro, #material").select2();
+
+        function cargarRubros() {
+            $.ajax({
+                url: '@Url.Action("GetRubros", "Rubros")',
+                dataType: 'json',
+                type: 'GET',
+                success: function (data) {
+                    $('#rubro').select2({
+                        data: data,
+                        allowClear: true,
+                        placeholder: 'Seleccione un Rubro'
+                    });
+                    $('#rubro').val(null).trigger('change.select2');
+                }
+            });
+        }
+
+        cargarRubros();
+
+        $('#rubro').on("change", function () {
+            cargarSubrubros();
+            cargarMateriales();
+        });
+
+        $('#subrubro').on("change", function () {
+            cargarMateriales();
+        });
+
+        function cargarSubrubros() {
+            $.ajax({
+                url: '@Url.Action("GetSubRubrosByRubro", "Rubros")',
+                data: { rubroId: $('#rubro').val() },
+                dataType: 'json',
+                type: 'GET',
+                success: function (data) {
+                    $('#subrubro').empty().trigger("change.select2");
+
+                    $('#subrubro').select2({
+                        data: data,
+                        allowClear: true,
+                        placeholder: 'Seleccione un Subrubro'
+                    });
+
+                    $('#subrubro').val(null).trigger('change.select2');
+                }
+            });
+        }
+
+        $('#material').on("change", function () {
+            fv.revalidateField('material');
+        });
+
+        function cargarMateriales() {
+            $.ajax({
+                url: '@Url.Action("GetListByRubroOrSubrubro", "Materiales")',
+                data: { 
+                    rubroId: $('#rubro').val(),
+                    subrubroId: $('#subrubro').val(),
+                },
+                dataType: 'json',
+                type: 'GET',
+                success: function (data) {
+                    $('#material').empty().trigger("change.select2");
+
+                    $('#material').select2({
+                        data: data,
+                        placeholder: 'Seleccione un Material'
+                    });
+
+                    $('#material').val(null).trigger('change.select2');
+                }
+            });
+        }
+
+        cargarMateriales();
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    material: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+
+            if ($("#materialId").val() == $("#material").val()){
+                mostrarNotificacionAdvertencia("No puede seleccionarse el mismo material como relacionado.")
+            }
+
+            var sessionData = {
+                "Mat_Id": $("#materialId").val(),
+                "Mat_Id2": $("#material").val(),
+                "MatRel_Obs": $("#observacion").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Relacionados")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        mostrarNotificacionExito("Registro creado exitosamente");
+
+                        $('#material').val(null).trigger('change.select2');
+                        $("#observacion").val("");
+
+                        $('#tabRelacionados').removeClass('sinInfo text-azure');
+                        $('#tabRelacionados i').remove();
+
+                        fv.resetForm();
+
+                        generarTabla();
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+                }
+            });
+        });
+
+        // #endregion Agregar
+
+        generarTabla();
+    });
+
+</script>

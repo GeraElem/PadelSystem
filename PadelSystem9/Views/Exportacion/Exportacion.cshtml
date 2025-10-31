@@ -1,0 +1,325 @@
+﻿@using BusinessLogic
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+<form class="form-horizontal rowAlt" role="form" id="formExportacion">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="col-lg-3 form-label-small">Nombre <span class="marcaCampoObligatorio"> *</span></label>
+                            <div class="col-lg-9">
+                                <input type="text" class="form-control input-sm" name="nombre" id="nombre" maxlength="25" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="col-lg-4 form-label-small">Descripción <span class="marcaCampoObligatorio"> *</span></label>
+                            <div class="col-lg-8">
+                                <textarea rows="3" class="form-control input-sm" name="desc" id="desc" maxlength="300"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="col-lg-3 form-label-small">Archivo</label>
+                            <div class="col-lg-9">
+                                <select class="form-control input-sm" style="width: 100%;" id="archivo" name="archivo">
+                                    <option></option>
+                                    @foreach (var item in ClasificadoresAdmin.GetList("Exportaciones Archivos"))
+                                    {
+                                        <option value="@item.Clas_Id">@item.Clas_Desc</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="col-lg-3 form-label-small">Activo</label>
+                            <div class="col-lg-9" style="height: 30px;">
+                                <input type="checkbox" name="activo" id="activo" data-on-color="success" data-on-text="Si" data-off-text="No" checked>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label class="col-lg-2 form-label-small">Instrucción SQL</label>
+                            <label class="col-lg-10 control-label labelResult" id="instruccion"></label>
+                        </div>
+                    </div>
+                </div>
+
+                @if (ViewBag.Alta == true)
+                {
+                    <div class="pull-right btn-Cont">
+                        <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                    </div>
+                    <div class="pull-left btn-Cont">
+                        @*<button type="button" class="btn btn-success" id="btnGenerar">Generar Inst. SQL</button>*@
+                        <button type="button" class="btn btn-info btn-rounded" data-bs-toggle="modal" data-bs-target="#confirmInstSQL" id="btnGenerarManual">Generar Inst. SQL Manual</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="modal fade" id="confirmInstSQL" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" style="width: 100%;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Cargar Inst. SQL de Forma Manual</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <form class="form-horizontal" id="formEdit" method="post">
+                    <div class="modal-body rowAlt">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label class="col-lg-2 control-label">Inst. SQL</label>
+                                    <div class="col-lg-10">
+                                        <textarea rows="10" class="form-control input-sm" name="instSQL" id="instSQL"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                    </div>
+                    <div class="modal-footer">
+                        @if (ViewBag.Alta == true)
+                        {
+                            <button type="button" class="btn btn-primary btn-rounded" id="btnEditar"><i class="fa fa-check"></i> Confirmar</button>
+                        }
+                        <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+<script>
+    $(function () {
+        $("[name='activo']").bootstrapSwitch('state', true, true);
+        $('#archivo').select2();
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formExportacion'),
+            {
+                fields: {
+                    nombre: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    desc: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                case 'nombre':
+                                case 'desc':
+                                    return '.form-group';
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Exp_Id": $("#exportacionId").val(),
+                "Exp_Nom": $("#nombre").val(),
+                "Exp_Desc": $('#desc').val(),
+                "Clas_ExpArc_Id": $("#archivo").select2("val"),
+                "Exp_Act": $('[name="activo"]').bootstrapSwitch('state')
+            };
+
+            $.ajax({
+                url: '@Url.Action("Exportacion")',
+                type: 'POST',
+                data: JSON.stringify(sessionData),
+                contentType: "application/json",
+                success: function (results) {
+                    if (results.success) {
+                        window.location.href = '@Url.Action("Index")/' + results.msg;
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+
+
+
+        @*$('#formExportacion').bootstrapValidator({
+            live: 'enabled',
+            submitButtons: '#btnGuardar',
+            fields: {
+                nombre: {
+                    validators: {
+                        notEmpty: {
+                            message: 'campo requerido'
+                        }
+                    }
+                },
+                desc: {
+                    validators: {
+                        notEmpty: {
+                            message: 'campo requerido'
+                        }
+                    }
+                },
+                //archivo: {
+                //    validators: {
+                //        notEmpty: {
+                //            message: 'campo requerido'
+                //        }
+                //    }
+                //}
+            }
+        }).on('success.form.bv', function (e) {
+            e.preventDefault();
+
+            var sessionData = {
+                "Exp_Id": $("#exportacionId").val(),
+                "Exp_Nom": $("#nombre").val(),
+                "Exp_Desc": $('#desc').val(),
+                "Clas_ExpArc_Id": $("#archivo").select2("val"),
+                "Exp_Act": $('[name="activo"]').bootstrapSwitch('state')
+            };
+
+            $.ajax({
+                url: '@Url.Action("Exportacion")',
+                type: 'POST',
+                data: JSON.stringify(sessionData),
+                contentType: "application/json",
+                success: function (results) {
+                    if (results.success) {
+                        window.location.href = '@Url.Action("Index")/' + results.msg;
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });*@
+
+        $('#btnGenerar').on('click', function () {
+            $.ajax({
+                url: '@Url.Action("GenerarSQL")',
+                type: 'POST',
+                data: {id: $('#exportacionId').val() },
+                success: function (results) {
+                    if (results.success) {
+                        $('#alertMessage2').gelemAlert({
+                            tipo: 'success',
+                            texto: 'Instrucción generada exitosamente',
+                        });
+
+                        $('#link').load('@Url.Action("Exportacion")');
+                    } else {
+                        $('#alertMessage2').gelemAlert({
+                            tipo: 'danger',
+                            texto: results.msg,
+                        });
+                    }
+                }
+            });
+        });
+
+        $('#btnGenerarManual').on('click', function () {
+            $('#instSQL').val($('#instruccion').text());
+        });
+
+        $('#btnEditar').on('click', function () {
+            $.ajax({
+                url: '@Url.Action("GenerarSQL")',
+                type: 'POST',
+                data: { id: $('#exportacionId').val(), instruccion: $('#instSQL').val() },
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Exito!',
+                            text: 'Instrucción generada exitosamente',
+                            type: 'success',
+                            hide: true,
+                            styling: 'bootstrap3',
+                            delay: 2000,
+                        });
+
+                        $('#instruccion').text($('#instSQL').val());
+
+                        $('#confirmInstSQL').modal('hide');
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+    });
+</script>
+@if (Model != null)
+{
+    <script>
+        $(function () {
+            //Tipo
+            if ('@Model.Exp_Act' == 'True') {
+                $('#activo').bootstrapSwitch('state', true);
+            }
+            else {
+                $('#activo').bootstrapSwitch('state', false);
+            }
+
+            //Descripcion
+            $('#desc').val('@Html.Raw(Model.Exp_Desc)');
+
+            //Nombre
+            $('#nombre').val('@Html.Raw(Model.Exp_Nom)');
+
+            //Instrucción SQL
+            $('#instruccion').text('@Html.Raw(Model.Exp_SQL)');
+
+            $("#archivo").select2('val', '@Model.Clas_ExpArc_Id');
+        });
+    </script>
+}

@@ -1,0 +1,2243 @@
+﻿@{
+    var listaSegmentos = BusinessLogic.SegmentosAdmin.GetList();
+}
+
+@if (ViewBag.Alta == true)
+{
+    <div class="row">
+        <div class="col-lg-12">
+            <button type="button" class="btn btn-info  btn-block" id="btnAgregarForm"><i class="fa fa-plus"></i> Agregar</button>
+        </div>
+    </div>
+}
+<form class="form-horizontal rowAlt" role="form" id="formPrincipal" style="display: none;">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-md-1">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Nro</label>
+                            <input type="text" class="form-control input-sm" name="renglon" id="renglon" value="@ViewBag.ProximoRenglonAGuardar" disabled />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-11">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Descripción</label>
+                            <textarea rows="4" class="form-control input-sm" name="descripcion" id="descripcion"></textarea>
+                            @* <input type="text" class="form-control input-sm" name="descripcion" id="descripcion" maxlength="100" /> *@
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Cantidad</label>
+                            <input type="text" class="form-control input-sm" name="cantidad" id="cantidad" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Segmento </label>
+                            <select class="form-control input-sm" style="width: 100%;" id="segmento" name="segmento">
+                                <option></option>
+                                @foreach (var item in listaSegmentos)
+                                {
+                                    <option value="@item.Segm_Id">@item.Segm_Codigo - @item.Segm_Descripcion</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-9">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Observación</label>
+                            <textarea rows="2" class="form-control input-sm" name="observacion" id="observacion"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="pull-right btn-Cont">
+                        <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Grilla -->
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered border-bottom dataTable no-footer" style="cursor: pointer"  id="dataTables-example" width="100%"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar Item -->
+<div class="modal fade" id="confirmEditItems" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="z-index: 9990 !important">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Editar Item</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form class="form-horizontal rowAlt" role="form" id="formEditItem">
+                <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-1">
+                                <div class="form-group">
+                                    <div class="col-lg-12">
+                                        <label>Nro</label>
+                                        <input type="text" class="form-control input-sm" name="renglonEdit" id="renglonEdit" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-11">
+                                <div class="form-group">
+                                    <div class="col-lg-12">
+                                        <label>Descripción</label>
+                                        <textarea rows="4" class="form-control input-sm" name="descripcionEdit" id="descripcionEdit"></textarea>
+                                        @* <input type="text" class="form-control input-sm" name="descripcionEdit" id="descripcionEdit" maxlength="100" /> *@
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-1">
+                                <div class="form-group">
+                                    <div class="col-lg-12">
+                                        <label>Cantidad</label>
+                                        <input type="text" class="form-control input-sm" name="cantidadEdit" id="cantidadEdit" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <div class="col-lg-12">
+                                        <label class="form-label">Segmento</label>
+                                        <select class="form-control input-sm" style="width: 100%;" id="segmentoEdit" name="segmentoEdit">
+                                            <option></option>
+                                            @foreach (var item in listaSegmentos)
+                                            {
+                                                <option value="@item.Segm_Id">@item.Segm_Codigo - @item.Segm_Descripcion</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-9">
+                                <div class="form-group">
+                                    <div class="col-lg-12">
+                                        <label>Observación</label>
+                                        <textarea rows="2" class="form-control input-sm" name="observacionEdit" id="observacionEdit"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+                <div class="modal-footer d-flex justify-content-between">
+                    @if (ViewBag.Alta == true)
+                    {
+                        <!-- Izquierda -->
+                        <div>
+                            <button type="button" class="btn btn-danger btn-rounded" id="btnPreDeleteItem">
+                                <i class="glyphicon glyphicon-trash"></i> Eliminar
+                            </button>
+                        </div>
+
+                        <!-- Derecha -->
+                        <div>
+                            <button type="submit" class="btn btn-primary btn-rounded" id="btnConfirmarEditarItem">
+                                <i class="fa fa-check"></i> Confirmar
+                            </button>
+                            <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal">
+                                <i class="fa fa-times"></i> Cancelar
+                            </button>
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Solo Derecha -->
+                        <div class="ms-auto">
+                            <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal">
+                                <i class="fa fa-times"></i> Cancelar
+                            </button>
+                        </div>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="confirmDeleteItems" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="z-index: 9991 !important">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Eliminar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                ¿Confirma que desea eliminar?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="btnConfirmarDeleteItems">Confirmar</button>
+                <button type="button" class="btn btn-default" data-bs-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Productos -->
+<div class="modal fade" id="confirmProductos" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header d-flex align-items-center justify-content-between">
+                <h4 class="modal-title mb-0" id="myModalLabel">
+                    <small>Nro:</small> <span id="confirmProductosNro"></span> --
+                    <small>Descripción:</small> <span id="confirmProductosDescripcion"></span> <button id="confirmProductosDescripcionBoton" type="button" class="btn btn-success btn-sm" autocomplete="off"><span class="fa fa-file-text-o"></span></button> --
+                    <small>Cantidad:</small> <span id="confirmProductosCantidad"></span> --
+                    <small>Segmento:</small> <span id="confirmProductosSegmento"></span>
+                </h4>
+
+                <div class="d-flex align-items-center">
+                    <button type="button" class="btn btn-success me-2" id="btnEditarItem">
+                        <i class="glyphicon glyphicon-pencil"></i> Editar
+                    </button>
+                    <button type="button" class="btn btn-success me-2" id="btnDuplicarItem">
+                        <i class="glyphicon glyphicon-duplicate"></i> Duplicar
+                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <button type="button" class="btn btn-info btn-block" id="btnAgregarFormProductos"><i class="fa fa-plus"></i> Agregar</button>
+                    </div>
+                </div>
+                <form class="form-horizontal rowAlt" role="form" id="formProducto" style="display: none;">
+                    <input type="hidden" id="presupuestoItemId" value=""/> 
+                    <div class="row">
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Material</label>
+                                    @* <select class="form-control input-sm" style="width: 100%;" id="productoMaterial" name="productoMaterial">
+                                        <option></option>
+                                        @foreach (var item in BusinessLogic.MaterialesAdmin.GetList())
+                                        {
+                                            var unidadMedida = item.RubSub_Id != null ? item.RubrosSub.UnidadesMedidas : item.Rubros.UnidadesMedidas;
+                                            <option value="@item.Mat_Id"
+                                                    data-cantidad="@(unidadMedida != null ? unidadMedida.UnidMed_Cantidad : false)" 
+                                                    data-largo="@(unidadMedida != null ? unidadMedida.UnidMed_Largo : false)"
+                                                    data-ancho="@(unidadMedida != null ? unidadMedida.UnidMed_Ancho : false)"
+                                                    data-espesor="@(unidadMedida != null ? unidadMedida.UnidMed_Espesor : false)"
+                                                    data-cantos="@(unidadMedida != null ? unidadMedida.UnidMed_Cantos: false)"
+                                                    data-tieneprecios="@item.MaterialesPrecios.Any().ToString()">
+                                                @item.NombreCompleto
+                                            </option>
+                                        }
+                                    </select> *@
+                                    <select class="form-control input-sm" style="width: 100%;" id="productoMaterial" name="productoMaterial">
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label style="display:block">Cantidad</label>
+                                    <input type="text" class="form-control input-sm" name="productoCantidad" id="productoCantidad" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-5" id="divAlertSinPrecios" style="display: none">
+                            <div class="alert alert-danger" role="alert" style="margin-top: 11px">
+                                No hay PRECIO DE VENTA
+                                <button type="button" style="margin-left: 15px" class="btn btn-success btn-rounded" id="btnCargarUnCosto">
+                                    <i class="glyphicon glyphicon-plus"></i> Cargar un Costo
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label style="display:block">Carga Manual</label>
+                                    <input type="text" class="form-control input-sm" name="productoCargaManual" id="productoCargaManual" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label style="display:block">Espesor</label>
+                                    <input type="text" class="form-control input-sm" name="productoEspesor" id="productoEspesor" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label style="display:block">Ancho</label>
+                                    <input type="text" class="form-control input-sm" name="productoAncho" id="productoAncho" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label style="display:block">Largo</label>
+                                    <input type="text" class="form-control input-sm" name="productoLargo" id="productoLargo" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-1">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label style="display: block;">Cantos</label>
+                                    <input type="checkbox" name="productoCantos" id="productoCantos" data-on-color="info" data-on-text="SI" data-off-text="NO" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" id="divCantos" style="display:none">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Cantos</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="productoMaterialCantos" name="productoMaterialCantos">
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label style="display:block">Carga Manual</label>
+                                    <input type="text" class="form-control input-sm" name="productoCargaManualCantos" id="productoCargaManualCantos" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="row">   
+                                    <div class="col-lg-6 form-check">
+                                        <div class="form-check"> 
+                                            <input class="form-check-input" type="checkbox" value="" id="productoLargoDerecho" name="productoLargoDerecho">
+                                            <label class="form-check-label" for="productoLargoDerecho">Largo 1</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-6 form-check">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="" id="productoLargoIzquierdo" name="productoLargoIzquierdo">
+                                            <label class="form-check-label" for="productoLargoIzquierdo">Largo 2</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-lg-6 form-check">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="" id="productoAnchoDerecho" name="productoAnchoDerecho">
+                                            <label class="form-check-label" for="productoAnchoDerecho">Ancho 1</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-6 form-check">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" value="" id="productoAnchoIzquierdo" name="productoAnchoIzquierdo">
+                                            <label class="form-check-label" for="productoAnchoIzquierdo">Ancho 2</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Observación</label>
+                                    <textarea rows="2" class="form-control input-sm" name="productoObservacion" id="productoObservacion"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="pull-right btn-Cont">
+                                <button type="submit" class="btn btn-success btn-rounded" id="btnGuardarProducto"><i class="fa fa-check"></i> Cargar</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="card">
+                            <div class="card-header">Fabricados</div>
+                            <div class="card-body">
+                                @* <button type="button" class="btn btn-danger btnEliminarItemsMateriales" id="btnEliminarItemsMaterialesFabricados" style="float: right; display:none"><i class="fa fa-trash"></i> Eliminar</button> *@
+                                <div class="table-responsive">
+                                    <table class="table table-bordered border-bottom dataTable no-footer" id="dataTables-productosFabricados" width="100%"></table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="card">
+                            <div class="card-header">No Fabricados</div>
+                            <div class="card-body">
+                                @* <button type="button" class="btn btn-danger btnEliminarItemsMateriales" id="btnEliminarItemsMaterialesNoFabricados" style="float: right; display:none"><i class="fa fa-trash"></i> Eliminar</button> *@
+                                <div class="table-responsive">
+                                    <table class="table table-bordered border-bottom dataTable no-footer" id="dataTables-productosNoFabricados" width="100%"></table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+@* 
+<div class="modal fade" id="confirmDeleteMaterialesItems" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Eliminar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                ¿Confirma que desea eliminar?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="deleteMaterialesItems">Confirmar</button>
+                <button type="button" class="btn btn-default" data-bs-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div> *@
+
+<div class="modal fade" id="confirmDeleteMaterialesItems_Lista" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="z-index: 9999 !important">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Eliminar registros</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                ¿Confirma que desea eliminar los registros seleccionados?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="deleteMaterialesItems_Lista">Confirmar</button>
+                <button type="button" class="btn btn-default" data-bs-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="confirmDuplicarItem" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Duplicar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                ¿Duplica el item y los materiales?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="btnConfirmarDuplicarItems">Confirmar</button>
+                <button type="button" class="btn btn-default" data-bs-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Desglosado -->
+<div class="modal fade" id="confirmDesglosado" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="z-index: 9990 !important">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Costos Desglosados</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <button type="button" class="btn btn-danger btnEliminarItemsMateriales" id="btnEliminarItemsMaterialesDesglosados" style="float: right; display:none"><i class="fa fa-trash"></i> Eliminar</button>
+                        <div class="table-responsive">
+                            <table class="table table-bordered border-bottom dataTable no-footer" id="dataTables-desglose" width="100%"></table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-bs-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.Partial("~/Views/Materiales/_Costos_CargaRapida.cshtml")
+
+<script>
+    var id = null;
+
+    $(function () {
+        function generarTabla() {
+            var oTable = $('#dataTables-example').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Items',
+                    }
+                ],
+                "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("ItemsGrilla")',
+                    "data": { id: $('#presupuestoId').val() },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "renglon",
+                        "title": 'Nro',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "descripcionPrimerRenglon",
+                        "title": 'Descripción',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "descripcion",
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            algo += '<button type="button" class="btn btn-success btn-sm" title="' + data + '"><span class="fa fa-file-text-o"></span></button>';
+                            return algo;
+                        }
+                    },
+                    {
+                        "data": "cantidad",
+                        "title": 'Cantidad',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "segmento",
+                        "title": 'Segmento',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "observaciones",
+                        "title": 'Obs.',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if (data != '')
+                                algo += '<button type="button" class="btn btn-success btn-sm" title="' + data + '"><span class="fa fa-check"></span></button>';
+                            else
+                                algo += '<button type="button" class="btn btn-danger btn-sm" title=""><span class="fa fa-times"></span></button>';
+                            return algo;
+                        }
+                    },
+                ],
+                "fnInitComplete": function (oSettings) {
+                    //On click in row, redirect to page Product of ID
+                    $(oTable.fnGetNodes()).click(function () {
+                        var iPos = oTable.fnGetPosition(this);
+                        var aData = oSettings.aoData[iPos]._aData;
+                        //redirect
+                        $('#confirmProductos').modal('show');
+                        $("#confirmProductosNro").text(aData.renglon);
+                        $("#confirmProductosDescripcion").text(aData.descripcionPrimerRenglon);
+                        $("#confirmProductosDescripcionBoton").attr("title", aData.descripcion);
+                        $("#confirmProductosCantidad").text(aData.cantidad);
+                        $("#confirmProductosSegmento").text(aData.segmento);
+
+                        $("#presupuestoItemId").val(aData.id);
+                        // generarTablaProductos(aData.id);
+
+                        // ! Preparo else emergente del editar en caso de que se quiera editar
+                        $("#renglonEdit").val(aData.renglon);
+                        $("#descripcionEdit").val(aData.descripcion);
+                        $("#cantidadEdit").val(aData.cantidad);
+                        $("#segmentoEdit").val(aData.segmentoId).trigger("change.select2");
+                        $("#observacionEdit").val(aData.observaciones);
+
+                        presupuestosItemsMaterialesGrilla(aData.id);
+                    });
+                },
+            });
+
+            $('#dataTables-example_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        // #region Agregar
+
+        $("#segmento").select2();
+
+        $('#segmento').on("change", function () {
+            fv.revalidateField('segmento');
+        });
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    descripcion: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    cantidad: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            integer: {
+                                message: 'solo números'
+                            },
+                            greaterThan : {
+                                message: 'debe ser mayor a 0',
+                                min: 1
+                            }
+                        }
+                    },
+                    segmento: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Pres_Id": $("#presupuestoId").val(),
+                "PresItem_Renglon": $("#renglon").val(),
+                "PresItem_Cantidad": $("#cantidad").val(),
+                "PresItem_Descripcion": $("#descripcion").val(),
+                "Segm_Id": $("#segmento").val(),
+                "PresItem_Obs": $("#observacion").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Items")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Éxito',
+                            text: "Registro creado exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+
+                        $("#renglon").val(parseInt($("#renglon").val()) + 1);
+                        $("#cantidad, #descripcion, #observacion").val("");
+                        $("#segmento").val("").trigger('change');
+
+                        $('#tabItems').removeClass('sinInfo text-azure');
+                        $('#tabItems i').remove();
+
+                        fv.resetForm();
+
+                        generarTabla();
+
+                        // Tuve que resetear el formulario con un timeout porque si no los select2 quedaban como campo requerido
+                        setTimeout(() => {
+                            fv.resetForm();
+                        }, 10);
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        // #endregion Agregar
+
+        // #region Productos
+
+        $('body').on('click', '#btnCargarUnCosto', function () {
+            $('#confirmCostosCR').modal('show');
+            $("#materialIdCostosCR").val($('#productoMaterial').val())
+        });
+
+        function cargarProductos_Materiales() {
+            $.ajax({
+                url: '@Url.Action("GetList_Select2", "Materiales")',
+                dataType: 'json',
+                type: 'GET',
+                success: function (data) {
+                    $('#productoMaterial').empty().trigger("change.select2");
+
+                    $('#productoMaterial').select2({
+                        data: data,
+                        placeholder: 'Seleccione un Material',
+                        dropdownParent: $("#confirmProductos")
+                    });
+
+                    blanquearSelect2("productoMaterial", fvProducto);
+
+                    if ($("#materialIdCostosCR").val() != "")
+                        $('#productoMaterial').val($("#materialIdCostosCR").val()).trigger("change.select2")
+                }
+            });
+        }
+        cargarProductos_Materiales();
+
+        $(document).on('materialCostoCRCreadoEvent', function(event, data) {
+            cargarProductos_Materiales();
+
+            $("#divAlertSinPrecios").hide();
+            $("#btnGuardarProducto").show();
+        });
+
+        $("[name='productoCantos']").bootstrapSwitch('state', false, true);
+
+        $("[name='productoCantos']").on('switchChange.bootstrapSwitch', function (event, state) {
+            if (state == true) {
+                $('#divCantos').show();
+                cargarMateriales_Cantos();
+                fvProducto.enableValidator("productoMaterialCantos");
+            } else {
+                $('#divCantos').hide();
+                fvProducto.disableValidator("productoMaterialCantos");
+            }
+        });
+
+        $('body').off('click', '#btnAgregarFormProductos').on('click', '#btnAgregarFormProductos', function () {
+            $('#formProducto').toggle();
+        });
+        
+       
+
+        $("#productoMaterial").select2({dropdownParent: $("#confirmProductos")});
+
+        function cargarMateriales_Cantos() {
+            $.ajax({
+                url: '@Url.Action("GetListByMaterialRelacionado", "Materiales")',
+                data: {
+                    materialRelacionadoId: $('#productoMaterial').val()
+                },
+                dataType: 'json',
+                type: 'GET',
+                success: function (data) {
+                    $('#productoMaterialCantos').empty().trigger("change.select2");
+
+                    $('#productoMaterialCantos').select2({
+                        data: data,
+                        placeholder: 'Seleccione un Canto',
+                        dropdownParent: $("#confirmProductos")
+                    });
+
+                    $('#productoMaterialCantos').val(null).trigger('change.select2');
+                }
+            });
+        }
+
+        $('#productoMaterial').on("change", function () {
+            $("#productoCantidad, #productoLargo, #productoAncho, #productoEspesor, #productoCargaManual").val("").prop("disabled", false);
+            $("[name='productoCantos']").bootstrapSwitch("state", false, true);
+            $("[name='productoCantos']").bootstrapSwitch("disabled", true);
+
+            fvProducto.revalidateField('productoMaterial');
+
+            const selectedOption = $(this).find('option:selected');
+
+            // Obtenemos los valores de los data-attributes
+            // const cantidad = selectedOption.data('cantidad') === true || selectedOption.data('cantidad') === "True";
+            // const largo = selectedOption.data('largo') === true || selectedOption.data('largo') === "True";
+            // const ancho = selectedOption.data('ancho') === true || selectedOption.data('ancho') === "True";
+            // const espesor = selectedOption.data('espesor') === true || selectedOption.data('espesor') === "True";
+            // const cantos = selectedOption.data('cantos') === true || selectedOption.data('cantos') === "True";
+            // const tieneprecios = selectedOption.data('tieneprecios') === true || selectedOption.data('tieneprecios') === "True";
+            
+            const cantidad = $("#productoMaterial").select2("data")[0].cantidad;
+            const largo = $("#productoMaterial").select2("data")[0].largo;
+            const ancho = $("#productoMaterial").select2("data")[0].ancho;
+            const espesor = $("#productoMaterial").select2("data")[0].espesor;
+            const cantos = $("#productoMaterial").select2("data")[0].cantos;
+            const tieneprecios = $("#productoMaterial").select2("data")[0].tieneprecios;
+            debugger;
+            if (tieneprecios){
+                $("#divAlertSinPrecios").hide();
+                $("#btnGuardarProducto").show();
+            } else {
+                $("#divAlertSinPrecios").show();
+                $("#btnGuardarProducto").hide();
+            }
+            
+            // Guardamos para usarlos en otras funciones
+            window.selectedMaterialData = { largo, ancho, espesor, cantos };
+
+            // Habilitar/deshabilitar campos según los valores
+            $('#productoCantidad').prop('disabled', !cantidad);
+            $('#productoLargo').prop('disabled', !largo);
+            $('#productoAncho').prop('disabled', !ancho);
+            $('#productoEspesor').prop('disabled', !espesor);
+
+            $("[name='productoCantos']").bootstrapSwitch("disabled", !cantos);
+
+            deshabilitarCamposUnidadesMedida();
+
+            // Validadores
+            fvProducto.disableValidator("productoCantidad");
+            fvProducto.disableValidator("productoLargo");
+            fvProducto.disableValidator("productoAncho");
+            fvProducto.disableValidator("productoEspesor");
+
+            if (cantidad) fvProducto.enableValidator("productoCantidad");
+            if (largo) fvProducto.enableValidator("productoLargo");
+            if (ancho) fvProducto.enableValidator("productoAncho");
+            if (espesor) fvProducto.enableValidator("productoEspesor");
+
+            // Reglas de exclusividad
+            aplicarReglasExclusividad();
+
+            // Guardamos para usarlos en otras funciones
+            window.selectedMaterialData = { largo, ancho, espesor, cantos };
+
+            // Reordenamos campos según corresponda
+            reordenarCampos(largo, ancho, espesor);
+        });
+
+        function reordenarCampos(largo, ancho, espesor) {
+            // Contenedor principal de la fila de medidas
+            const $row     = $("#productoCargaManual").closest(".row");
+
+            // Agarramos SIEMPRE el .col-md-* que envuelve a cada campo
+            const $carga   = $("#productoCargaManual").closest(".col-md-2");
+            const $espesor = $("#productoEspesor").closest(".col-md-2");
+            const $ancho   = $("#productoAncho").closest(".col-md-2");
+            const $largo   = $("#productoLargo").closest(".col-md-2");
+            const $cantos  = $("[name='productoCantos']").closest(".col-md-1");
+
+            // Armamos el orden
+            const orden = [];
+
+            // 1) Carga Manual siempre primero
+            orden.push($carga);
+
+            // 2) Medidas en orden según reglas
+            if (largo && ancho && espesor) {
+                // Espesor, Ancho, Largo
+                orden.push($espesor, $ancho, $largo);
+            } else if (largo && ancho) {
+                // Largo, Ancho (Espesor lo mandamos después)
+                orden.push($largo, $ancho, $espesor);
+            } else {
+                // Cualquier otro caso
+                orden.push($espesor, $ancho, $largo);
+            }
+
+            // 3) Cantos siempre al final
+            orden.push($cantos);
+
+            // Reinsertamos en orden
+            const vistos = new Set();
+            orden.forEach($el => {
+                if ($el && $el.length && !vistos.has($el[0])) {
+                    vistos.add($el[0]);
+                    $row.append($el);
+                }
+            });
+        }
+
+        function aplicarReglasExclusividad() {
+            const cargaManualStr = $("#productoCargaManual").val().trim();
+            const cargaManual = cargaManualStr !== "";
+
+            const largoStr = $("#productoLargo").val().trim();
+            const anchoStr = $("#productoAncho").val().trim();
+            const espesorStr = $("#productoEspesor").val().trim();
+
+            const largoVal = parseCurrency(largoStr);
+            const anchoVal = parseCurrency(anchoStr);
+            const espesorVal = parseCurrency(espesorStr);
+
+            const { largo, ancho, espesor, cantos } = window.selectedMaterialData || {};
+
+            if (cargaManual) {
+                // Caso 1: Se ingresó carga manual => desactivar dimensiones
+                $("#productoLargo, #productoAncho, #productoEspesor").val("").prop("disabled", true);
+                fvProducto.disableValidator("productoLargo");
+                fvProducto.disableValidator("productoAncho");
+                fvProducto.disableValidator("productoEspesor");
+
+                if ($('[name="productoCantos"]').bootstrapSwitch('state'))
+                    fvProducto.enableValidator("productoCargaManualCantos");
+                else
+                    fvProducto.disableValidator("productoCargaManualCantos");
+
+
+            } else if (!isNaN(largoVal) || !isNaN(anchoVal) || !isNaN(espesorVal)) {
+                // Caso 2: Se ingresó alguna dimensión => desactivar carga manual
+                $("#productoCargaManual").val("").prop("disabled", true);
+                fvProducto.disableValidator("productoCargaManual");
+                fvProducto.disableValidator("productoCargaManualCantos");
+
+                // Reactivar dimensiones si el material las permite
+                if (largo) $("#productoLargo").prop("disabled", false);
+                if (ancho) $("#productoAncho").prop("disabled", false);
+                if (espesor) $("#productoEspesor").prop("disabled", false);
+
+                // Reactivar cantos si corresponde
+                if (typeof cantos !== "undefined") {
+                    if (cantos) {
+                        $("[name='productoCantos']").bootstrapSwitch("disabled", false);
+                    } else {
+                        $("[name='productoCantos']").bootstrapSwitch("state", false, true);
+                        $("[name='productoCantos']").bootstrapSwitch("disabled", true);
+                    }
+                }
+            } else {
+                // Caso 3: No se ingresó nada => estado inicial
+                $("#productoCargaManual").prop("disabled", false);
+                fvProducto.enableValidator("productoCargaManual");
+                fvProducto.enableValidator("productoCargaManualCantos");
+
+                if (largo) $("#productoLargo").prop("disabled", false);
+                if (ancho) $("#productoAncho").prop("disabled", false);
+                if (espesor) $("#productoEspesor").prop("disabled", false);
+
+            }
+        }
+
+        $('#productoCargaManual, #productoLargo, #productoAncho, #productoEspesor').on("input", function () {
+            aplicarReglasExclusividad();
+        });
+
+        $('#productoMaterialCantos').on("change", function () {
+            fvProducto.revalidateField('productoMaterialCantos');
+        });
+
+        function presupuestosItemsMaterialesGrilla(itemId) {
+            $.ajax({
+                url: '@Url.Action("PresupuestosItemsMaterialesFabricadoGrilla")',
+                "data": {
+                    id: itemId
+                },
+                dataType: 'json',
+                type: 'GET',
+                success: function (data) {
+                    generarTablaProductosFabricados(data.listFabricado);
+                    generarTablaProductosNoFabricados(data.listNoFabricado);
+                }
+            });
+        }
+
+        function generarTablaProductosFabricados(data){
+            var oTable = $('#dataTables-productosFabricados').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Presupuestos - Items - Materiales Fabricados',
+                    }
+                ],
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                // "ajax": {
+                //     "type": "GET",
+                //     "url": '@Url.Action("PresupuestosItemsMaterialesGrilla")',
+                //     "data": { id: itemId },
+                //     "dataType": 'json',
+                //     "dataSrc": ""
+                // },
+                "data": data,
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "material",
+                        "title": 'Material',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "rubro",
+                        "title": 'Rubro',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "subrubro",
+                        "title": 'Subrubro',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fechaDesde",
+                        "title": 'Fecha Desde',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "tamanioAgrupado",
+                        "title": 'Volumen',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    @* {
+                        "data": "cantidad",
+                        "title": 'Cantidad',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    
+                    {
+                        "data": "espesor",
+                        "title": 'Espesor',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "ancho",
+                        "title": 'Ancho',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "largo",
+                        "title": 'Largo',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "cantos",
+                        "title": 'Cantos',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "tamanio",
+                        "title": 'Volumen',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    }, *@
+                    @* {
+                        "data": "observaciones",
+                        "title": 'Obs.',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if (data != '')
+                                algo += '<button type="button" class="btn btn-success btn-sm" title="' + data + '"><span class="fa fa-check"></span></button>';
+                            else
+                                algo += '<button type="button" class="btn btn-danger btn-sm" title=""><span class="fa fa-times"></span></button>';
+                            return algo;
+                        }
+                    }, *@
+                    @* {
+                        "data": "",
+                        "title": 'Acciones',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if ('@ViewBag.Alta' == 'True' && $("#tituloEstado").text().trim() == "EN ELABORACION") {
+                                algo += '<button type="button" class="btn btn-danger btn-sm preDeleteMaterialesItems" title="Eliminar" id="' + full.id + '"><span class="fa fa-trash center"></span></button>';
+                            }
+                            return algo;
+                        }
+                    } *@
+                    @* {
+                        "data": "",
+                        "title": 'Eliminar',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if ('@ViewBag.Alta' == 'True' && $("#tituloEstado").text().trim() == "EN ELABORACION") {
+                                algo += '<input type="checkbox" name="deleteMaterialItem" class="preDeleteMaterialItemCheck deleteMaterialItem">';
+                            }
+                            return algo;
+                        }
+                    } *@
+                ],
+                "fnInitComplete": function (oSettings) {
+                    // acá ya tenemos la instancia DataTable
+                    var api = this.api();
+
+                    $(api.rows().nodes()).on('click', function () {
+                        var aData = api.row(this).data();
+
+                        $('#confirmDesglosado').modal('show');
+
+                        // Generar registros con datos heredados + detalle
+                        var detalle = aData.desagregado.map(function (d) {
+                            return {
+                                id: aData.id,
+                                material: aData.material,
+                                rubro: aData.rubro,
+                                subrubro: aData.subrubro,
+                                fechaDesde: aData.fechaDesde,
+                                cantidad: d.cantidad,
+                                espesor: d.espesor,
+                                ancho: d.ancho,
+                                largo: d.largo,
+                                cantos: d.cantos,
+                                tamanio: d.tamanio,
+                                observaciones: d.observaciones
+                            };
+                        });
+
+                        generarTablaDesglosados(detalle);
+                    });
+                },
+            });
+
+            $('.dataTables_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        function generarTablaProductosNoFabricados(data){
+            var oTable = $('#dataTables-productosNoFabricados').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Presupuestos - Items - Materiales No Fabricados',
+                    }
+                ],
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                // "ajax": {
+                //     "type": "GET",
+                //     "url": '@Url.Action("PresupuestosItemsMaterialesGrilla")',
+                //     "data": { id: itemId },
+                //     "dataType": 'json',
+                //     "dataSrc": ""
+                // },
+                "data": data,
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "material",
+                        "title": 'Material',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "rubro",
+                        "title": 'Rubro',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "subrubro",
+                        "title": 'Subrubro',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fechaDesde",
+                        "title": 'Fecha Desde',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "tamanioAgrupado",
+                        "title": 'Volumen',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    @* {
+                        "data": "cantidad",
+                        "title": 'Cantidad',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "espesor",
+                        "title": 'Espesor',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "ancho",
+                        "title": 'Ancho',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "largo",
+                        "title": 'Largo',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "cantos",
+                        "title": 'Cantos',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "tamanio",
+                        "title": 'Volumen',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "observaciones",
+                        "title": 'Obs.',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if (data != '')
+                                algo += '<button type="button" class="btn btn-success btn-sm" title="' + data + '"><span class="fa fa-check"></span></button>';
+                            else
+                                algo += '<button type="button" class="btn btn-danger btn-sm" title=""><span class="fa fa-times"></span></button>';
+                            return algo;
+                        }
+                    }, *@
+                    @* {
+                        "data": "",
+                        "title": 'Acciones',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if ('@ViewBag.Alta' == 'True' && $("#tituloEstado").text().trim() == "EN ELABORACION") {
+                                algo += '<button type="button" class="btn btn-danger btn-sm preDeleteMaterialesItemsNoFabricados" title="Eliminar" id="' + full.id + '"><span class="fa fa-trash center"></span></button>';
+                            }
+                            return algo;
+                        }
+                    } *@
+                    @* {
+                        "data": "",
+                        "title": 'Eliminar',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if ('@ViewBag.Alta' == 'True' && $("#tituloEstado").text().trim() == "EN ELABORACION") {
+                                algo += '<input type="checkbox" name="deleteMaterialItemNoFabricado" class="preDeleteMaterialItemCheck deleteMaterialItemNoFabricado">';
+                            }
+                            return algo;
+                        }
+                    } *@
+                ],
+                "fnInitComplete": function (oSettings) {
+                    // acá ya tenemos la instancia DataTable
+                    var api = this.api();
+
+                    $(api.rows().nodes()).on('click', function () {
+                        var aData = api.row(this).data();
+
+                        $('#confirmDesglosado').modal('show');
+
+                        // Generar registros con datos heredados + detalle
+                        var detalle = aData.desagregado.map(function (d) {
+                            return {
+                                id: aData.id,
+                                material: aData.material,
+                                rubro: aData.rubro,
+                                subrubro: aData.subrubro,
+                                fechaDesde: aData.fechaDesde,
+                                cantidad: d.cantidad,
+                                espesor: d.espesor,
+                                ancho: d.ancho,
+                                largo: d.largo,
+                                cantos: d.cantos,
+                                tamanio: d.tamanio,
+                                observaciones: d.observaciones
+                            };
+                        });
+
+                        generarTablaDesglosados(detalle);
+                    });
+                },
+            });
+
+            $('.dataTables_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        function generarTablaDesglosados(data){
+            var oTable1 = $('#dataTables-desglose').DataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Costos - Desglose',
+                    }
+                ],
+                // "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "data": data,
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "material",
+                        "title": 'Material',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "rubro",
+                        "title": 'Rubro',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "subrubro",
+                        "title": 'Subrubro',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fechaDesde",
+                        "title": 'Fecha Desde',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "cantidad",
+                        "title": 'Cantidad',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "espesor",
+                        "title": 'Espesor',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "ancho",
+                        "title": 'Ancho',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "largo",
+                        "title": 'Largo',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "cantos",
+                        "title": 'Cantos',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "tamanio",
+                        "title": 'Volumen',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "observaciones",
+                        "title": 'Obs.',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if (data != '')
+                                algo += '<button type="button" class="btn btn-success btn-sm" title="' + data + '"><span class="fa fa-check"></span></button>';
+                            else
+                                algo += '<button type="button" class="btn btn-danger btn-sm" title=""><span class="fa fa-times"></span></button>';
+                            return algo;
+                        }
+                    },
+                    {
+                        "data": "",
+                        "title": 'Eliminar',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if ('@ViewBag.Alta' == 'True' && $("#tituloEstado").text().trim() == "EN ELABORACION") {
+                                algo += '<input type="checkbox" name="deleteMaterialItem" class="preDeleteMaterialItemCheck deleteMaterialItemDesglosado">';
+                            }
+                            return algo;
+                        }
+                    }
+                ],
+            });
+        }
+
+        const fvProducto = FormValidation.formValidation(
+            document.getElementById('formProducto'),
+            {
+                fields: {
+                    productoMaterial: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    productoCantidad: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                        }
+                    },
+                    productoLargo: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    productoAncho: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    productoEspesor: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    productoCargaManual: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            greaterThan : {
+                                min: 0,
+                                message: 'debe ser igual o mayor a 0'
+                            },
+                        }
+                    },
+                    productoMaterialCantos: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    productoCargaManualCantos: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            greaterThan : {
+                                min: 0,
+                                message: 'debe ser igual o mayor a 0'
+                            },
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "PreItm_Id": $("#presupuestoItemId").val(),
+                "Mat_Id": $("#productoMaterial").val(),
+                "PretmMat_Cantidad": $("#productoCantidad").val(),
+                "PreItmMat_Ancho": $("#productoAncho").val(),
+                "PreItmMat_Largo": $("#productoLargo").val(),
+                "PreItmMat_Espesor": $("#productoEspesor").val(),
+                "PreItmMat_FechaDesde": '@DateTime.Now.ToString("dd/MM/yyyy")',
+                "PreItmMat_CargaManual": $("#productoCargaManual").val(),
+                "PreItmMat_Obs": $("#productoObservacion").val(),
+            };
+
+            // #region Cantos
+            var listCantos = [];
+            // Si se selecciono el switch Cantos en si compruebo cuantos items más se van a crear según los checks seleccionados
+            var productoCargaManualCantoAux = $("#productoCargaManualCantos").val();
+            if ($('[name="productoCantos"]').bootstrapSwitch('state')){
+                if (!$('#productoLargoDerecho').is(":checked") 
+                    && !$('#productoLargoIzquierdo').is(":checked")
+                    && !$('#productoAnchoDerecho').is(":checked")
+                    && !$('#productoAnchoIzquierdo').is(":checked")){
+                        mostrarNotificacionAdvertencia("Debe marcar por lo menos un canto");
+                        return false;
+                    }
+
+                // Largo derecho
+                if ($('#productoLargoDerecho').is(":checked"))
+                    listCantos.push({
+                        "PreItm_Id": $("#presupuestoItemId").val(),
+                        "Mat_Id": $("#productoMaterialCantos").val(),
+                        "PretmMat_Cantidad": $("#productoCantidad").val(),
+                        "PreItmMat_Largo": $("#productoLargo").val(),
+                        "PreItmMat_CargaManual": productoCargaManualCantoAux,
+                        "PreItmMat_FechaDesde": '@DateTime.Now.ToString("dd/MM/yyyy")'
+                    });
+
+                // Largo izquierdo
+                if ($('#productoLargoIzquierdo').is(":checked"))
+                    listCantos.push({
+                        "PreItm_Id": $("#presupuestoItemId").val(),
+                        "Mat_Id": $("#productoMaterialCantos").val(),
+                        "PretmMat_Cantidad": $("#productoCantidad").val(),
+                        "PreItmMat_Largo": $("#productoLargo").val(),
+                        "PreItmMat_CargaManual": productoCargaManualCantoAux,
+                        "PreItmMat_FechaDesde": '@DateTime.Now.ToString("dd/MM/yyyy")'
+                    });
+
+                // Ancho derecho
+                if ($('#productoAnchoDerecho').is(":checked"))
+                    listCantos.push({
+                        "PreItm_Id": $("#presupuestoItemId").val(),
+                        "Mat_Id": $("#productoMaterialCantos").val(),
+                        "PretmMat_Cantidad": $("#productoCantidad").val(),
+                        "PreItmMat_Ancho": $("#productoAncho").val(),
+                        "PreItmMat_CargaManual": productoCargaManualCantoAux,
+                        "PreItmMat_FechaDesde": '@DateTime.Now.ToString("dd/MM/yyyy")'
+                    });
+
+                // Ancho izquierdo
+                if ($('#productoAnchoIzquierdo').is(":checked"))
+                    listCantos.push({
+                        "PreItm_Id": $("#presupuestoItemId").val(),
+                        "Mat_Id": $("#productoMaterialCantos").val(),
+                        "PretmMat_Cantidad": $("#productoCantidad").val(),
+                        "PreItmMat_Ancho": $("#productoAncho").val(),
+                        "PreItmMat_CargaManual": productoCargaManualCantoAux,
+                        "PreItmMat_FechaDesde": '@DateTime.Now.ToString("dd/MM/yyyy")'
+                    });
+            }
+
+            // #endregion Cantos
+
+            var datos = {
+                model: sessionData,
+                listaItemsCantos: listCantos,
+            }
+
+            $.ajax({
+                url: '@Url.Action("PresupuestosItemsMateriales_ConCantos")',
+                type: 'POST',
+                data: datos,
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Éxito',
+                            text: "Registro guardado exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+
+                        $("#productoCantidad, #productoAncho, #productoLargo, #productoEspesor, #productoObservacion").val("");
+
+                        $("#productoMaterial").val(null).trigger("change.select2");
+
+                        $("[name='productoCantos']").bootstrapSwitch("state", false, true)
+
+                        // Deschequeo los checkbox para cantos
+                        $("#productoLargoDerecho, #productoLargoIzquierdo, #productoAnchoDerecho, #productoAnchoIzquierdo").prop( "checked", false );
+
+                        $('#divCantos').hide();
+
+                        // generarTablaProductos($("#presupuestoItemId").val());
+                        presupuestosItemsMaterialesGrilla($("#presupuestoItemId").val());
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+                }
+            });
+        });
+
+        function deshabilitarCamposUnidadesMedida(){
+            fvProducto.disableValidator("productoCantidad");
+            fvProducto.disableValidator("productoLargo");
+            fvProducto.disableValidator("productoAncho");
+            fvProducto.disableValidator("productoEspesor");
+            fvProducto.disableValidator("productoMaterialCantos");
+            fvProducto.disableValidator("productoCargaManualCantos");
+        }
+
+        deshabilitarCamposUnidadesMedida();
+
+        // function habilitarCampos(){
+        //     var cantidad = selectedOption.data('cantidad') === true || selectedOption.data('cantidad') === "True";
+
+        //     if (cantidad){
+        //         fvProducto.enableValidator("productoCantidad");
+        //     }
+
+        //     if ($("#productoCargaManual").val() == "" 
+        //         && $("#productoLargo").val() == ""
+        //         && $("#productoAncho").val() == ""
+        //         && $("#productoEspesor").val() == ""){
+        //             // No hace nada, es el caso inicial donde todo esta vacio y no debe pasar nada
+        //     } else if ($("#productoCargaManual").val() != ""){ // Si se ingreso un 
+        //         fvProducto.disableValidator("productoLargo");
+        //         fvProducto.disableValidator("productoAncho");
+        //         fvProducto.disableValidator("productoEspesor");
+        //         $("#productoLargo, #productoAncho, #productoEspesor").val("")
+
+        //         $("[name='productoCantos']").bootstrapSwitch('state', false, true);
+
+        //         $("[name='productoCantos']").bootstrapSwitch('toggleDisabled',!cantos,!cantos);
+        //     } else {
+        //         // Obtenemos los valores de los data-attributes
+        //         var largo = selectedOption.data('largo') === true || selectedOption.data('largo') === "True";
+        //         var ancho = selectedOption.data('ancho') === true || selectedOption.data('ancho') === "True";
+        //         var espesor = selectedOption.data('espesor') === true || selectedOption.data('espesor') === "True";
+        //         var cantos = selectedOption.data('cantos') === true || selectedOption.data('cantos') === "True";
+
+        //         if (!cantos){
+        //             $("[name='productoCantos']").bootstrapSwitch('state', false, true);
+        //         }
+
+        //         $("[name='productoCantos']").bootstrapSwitch('toggleDisabled',!cantos,!cantos);
+
+        //         deshabilitarCamposUnidadesMedida();
+
+        //         if (largo){
+        //             fvProducto.enableValidator("productoLargo");
+        //         }
+
+        //         if (ancho){
+        //             fvProducto.enableValidator("productoAncho");
+        //         }
+
+        //         if (espesor){
+        //             fvProducto.enableValidator("productoEspesor");
+        //         }
+        //     }
+        // }
+
+    //     function habilitarCampos() {
+    //         let cargaManual = $("#productoCargaManual").val().trim() !== "";
+    //         let largo = $("#productoLargo").val().trim() !== "";
+    //         let ancho = $("#productoAncho").val().trim() !== "";
+    //         let espesor = $("#productoEspesor").val().trim() !== "";
+
+    //         if (cargaManual) {
+    //             aplicarReglaCargaManual();
+    //         } else if (largo || ancho || espesor) {
+    //             aplicarReglaDimensiones();
+    //         } else {
+    //             aplicarEstadoInicial();
+    //         }
+    //     }
+
+    //         function aplicarReglaCargaManual() {
+    //     // Vaciar y deshabilitar dimensiones
+    //     $("#productoLargo, #productoAncho, #productoEspesor").val("");
+    //     fvProducto.disableValidator("productoLargo");
+    //     fvProducto.disableValidator("productoAncho");
+    //     fvProducto.disableValidator("productoEspesor");
+
+    //     // Vaciar y deshabilitar cantos
+    //     $("[name='productoCantos']").bootstrapSwitch('state', false, true);
+    //     $("[name='productoCantos']").bootstrapSwitch('toggleDisabled', true, true);
+    // }
+
+    // function aplicarReglaDimensiones() {
+    //     // Vaciar y deshabilitar carga manual
+    //     $("#productoCargaManual").val("");
+    //     fvProducto.disableValidator("productoCargaManual");
+
+    //     // Habilitar campos según los data-attributes del option seleccionado
+    //     const selectedOption = $("#productoMaterial option:selected");
+    //     const largo = selectedOption.data('largo') === true || selectedOption.data('largo') === "True";
+    //     const ancho = selectedOption.data('ancho') === true || selectedOption.data('ancho') === "True";
+    //     const espesor = selectedOption.data('espesor') === true || selectedOption.data('espesor') === "True";
+    //     const cantos = selectedOption.data('cantos') === true || selectedOption.data('cantos') === "True";
+
+    //     fvProducto.enableValidator("productoLargo");
+    //     fvProducto.enableValidator("productoAncho");
+    //     fvProducto.enableValidator("productoEspesor");
+
+    //     if (cantos) {
+    //         $("[name='productoCantos']").bootstrapSwitch('toggleDisabled', false, true);
+    //     } else {
+    //         $("[name='productoCantos']").bootstrapSwitch('state', false, true);
+    //         $("[name='productoCantos']").bootstrapSwitch('toggleDisabled', true, true);
+    //     }
+    // }
+
+    // function aplicarEstadoInicial() {
+    //     // Estado inicial, cuando todos los campos están vacíos
+    //     fvProducto.disableValidator("productoLargo");
+    //     fvProducto.disableValidator("productoAncho");
+    //     fvProducto.disableValidator("productoEspesor");
+    //     fvProducto.disableValidator("productoCargaManual");
+
+    //     $("[name='productoCantos']").bootstrapSwitch('toggleDisabled', true, true);
+    // }
+
+        // #endregion Productos
+
+        // #region Eliminar Materiales Items
+
+        @* $('body').off('click', 'button.preDeleteMaterialesItems').on('click', 'button.preDeleteMaterialesItems', function () {
+            $('#confirmDeleteMaterialesItems').modal('show');
+
+            var table = $('#dataTables-productosFabricados').DataTable();
+            var aData = table.row($(this).parents('tr')).data();
+            id = aData.id;
+            $(this).parent().parent().find('td').css('background-color', 'red');
+        });
+        
+        $('body').off('click', 'button.preDeleteMaterialesItemsNoFabricados').on('click', 'button.preDeleteMaterialesItemsNoFabricados', function () {
+            $('#confirmDeleteMaterialesItems').modal('show');
+
+            var table = $('#dataTables-productosNoFabricados').DataTable();
+            var aData = table.row($(this).parents('tr')).data();
+            id = aData.id;
+            $(this).parent().parent().find('td').css('background-color', 'red');
+        });
+
+        $('body').off('click', 'button#deleteMaterialesItems').on('click', 'button#deleteMaterialesItems', function () {
+                $.ajax({
+                    url: '@Url.Action("PresupuestosItemsMaterialesDelete")',
+                    data: { id: id },
+                    success: function (results) {
+                        if (results.success) {
+                            new PNotify({
+                                title: 'Exito!',
+                                text: 'Dato eliminado exitosamente',
+                                type: 'success',
+                                hide: true,
+                                styling: 'bootstrap3',
+                                delay: 2000
+                            });
+                            presupuestosItemsMaterialesGrilla($("#presupuestoItemId").val());
+                        } else {
+                            new PNotify({
+                                title: 'Error!',
+                                text: results.msg,
+                                type: 'danger',
+                                hide: false,
+                                styling: 'bootstrap3',
+                                animation: 'slide'
+                            });
+                        }
+                        id = null;
+                        $('#confirmDeleteMaterialesItems').modal('hide');
+                        presupuestosItemsMaterialesGrilla($("#presupuestoItemId").val());
+                    },
+                    type: "POST"
+                });
+            });
+
+            $('#confirmDeleteMaterialesItems').on('hidden.bs.modal', function (e) {
+                $('td').css('background-color', '');
+                if (id == null) {
+                    presupuestosItemsMaterialesGrilla($("#presupuestoItemId").val());
+                }
+            }); *@
+
+        // Arrays globales
+        var idsFabricados = [];
+        var idsNoFabricados = [];
+        var idsDesglosados = [];
+
+        // Evento solo para checkboxes de FABRICADOS
+        $('body').on('change', '.deleteMaterialItem', function () {
+            var table = $('#dataTables-productosFabricados').DataTable();
+            var aData = table.row($(this).closest('tr')).data();
+            var id = aData.id;
+
+            if ($(this).is(':checked')) {
+                if (!idsFabricados.includes(id)) {
+                    idsFabricados.push(id);
+                }
+            } else {
+                idsFabricados = idsFabricados.filter(x => x !== id);
+            }
+
+            if (idsFabricados.length){
+                $("#btnEliminarItemsMaterialesFabricados").show();
+            } else {
+                $("#btnEliminarItemsMaterialesFabricados").hide();                
+            }
+
+            console.log("IDs Fabricados:", idsFabricados);
+        });
+
+        // Evento solo para checkboxes de NO FABRICADOS
+        $('body').on('change', '.deleteMaterialItemNoFabricado', function () {
+            var table = $('#dataTables-productosNoFabricados').DataTable();
+            var aData = table.row($(this).closest('tr')).data();
+            var id = aData.id;
+
+            if ($(this).is(':checked')) {
+                if (!idsNoFabricados.includes(id)) {
+                    idsNoFabricados.push(id);
+                }
+            } else {
+                idsNoFabricados = idsNoFabricados.filter(x => x !== id);
+            }
+
+            if (idsNoFabricados.length){
+                $("#btnEliminarItemsMaterialesNoFabricados").show();
+            } else {
+                $("#btnEliminarItemsMaterialesNoFabricados").hide();
+            }
+
+            console.log("IDs No Fabricados:", idsNoFabricados);
+        });
+
+        // Evento solo para checkboxes de DESGLOSADOS
+        $('body').on('change', '.deleteMaterialItemDesglosado', function () {
+            var table = $('#dataTables-desglose').DataTable();
+            var aData = table.row($(this).closest('tr')).data();
+            var id = aData.id;
+
+            if ($(this).is(':checked')) {
+                if (!idsDesglosados.includes(id)) {
+                    idsDesglosados.push(id);
+                }
+            } else {
+                idsDesglosados = idsDesglosados.filter(x => x !== id);
+            }
+
+            if (idsDesglosados.length){
+                $("#btnEliminarItemsMaterialesDesglosados").show();
+            } else {
+                $("#btnEliminarItemsMaterialesDesglosados").hide();
+            }
+        });
+        
+        $('body').off('click', 'button.btnEliminarItemsMateriales').on('click', 'button.btnEliminarItemsMateriales', function () {
+            $('#confirmDeleteMaterialesItems_Lista').modal('show');
+        });
+
+        $('body').off('click', 'button#deleteMaterialesItems_Lista').on('click', 'button#deleteMaterialesItems_Lista', function () {
+            var todosIds = idsFabricados.concat(idsNoFabricados);
+            todosIds = todosIds.concat(idsDesglosados);
+            $.ajax({
+                url: '@Url.Action("PresupuestosItemsMaterialesDelete_Lista")',
+                data: { ids: todosIds },
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Exito!',
+                            text: 'Datos eliminados exitosamente',
+                            type: 'success',
+                            hide: true,
+                            styling: 'bootstrap3',
+                            delay: 2000
+                        });
+                        presupuestosItemsMaterialesGrilla($("#presupuestoItemId").val());
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                    idsFabricados = [];
+                    idsNoFabricados = [];
+                    $('#confirmDeleteMaterialesItems_Lista').modal('hide');
+                    $('#confirmDesglosado').modal('hide');
+                    presupuestosItemsMaterialesGrilla($("#presupuestoItemId").val());
+                    $(".btnEliminarItemsMateriales").hide();
+                },
+                type: "POST"
+            });
+        });
+
+        // #endregion Eliminar Materiales Items
+
+        // #region Duplicar Items
+
+        $('body').on('click', '#btnDuplicarItem', function () {
+            $('#confirmDuplicarItem').modal('show');
+        });
+
+        $('body').off('click', 'button#btnConfirmarDuplicarItems').on('click', 'button#btnConfirmarDuplicarItems', function () {
+            $.ajax({
+                url: '@Url.Action("ItemsDuplicar")',
+                data: { id: $("#presupuestoItemId").val() },
+                success: function (results) {
+                    if (results.success) {
+                        mostrarNotificacionExito("Operación realizada con exito!");
+                        
+                        $('#confirmDuplicarItem, #confirmProductos').modal('hide');
+                        generarTabla();
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+                },
+                type: "POST"
+            });
+        });
+
+        // #endregion Duplicar Items
+
+        // #region Editar Item
+
+        $('body').on('click', '#btnEditarItem', function () {
+            $('#confirmEditItems').modal('show');
+
+            if ($("#tituloEstado").text().trim() == "EN ELABORACION")
+                $("#btnPreDeleteItem").show();
+            else
+                $("#btnPreDeleteItem").hide();
+        });
+        
+        $("#segmentoEdit").select2({dropdownParent: $("#confirmEditItems")});
+
+        $('#segmentoEdit').on("change", function () {
+            fvItemEdit.revalidateField('segmentoEdit');
+        });
+
+        const fvItemEdit = FormValidation.formValidation(
+            document.getElementById('formEditItem'),
+            {
+                fields: {
+                    descripcionEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    cantidadEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            integer: {
+                                message: 'solo números'
+                            },
+                            greaterThan : {
+                                message: 'debe ser mayor a 0',
+                                min: 1
+                            }
+                        }
+                    },
+                    segmentoEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "PresItem_Id": $("#presupuestoItemId").val(),
+                "Pres_Id": $("#presupuestoId").val(),
+                "PresItem_Renglon": $("#renglonEdit").val(),
+                "PresItem_Cantidad": $("#cantidadEdit").val(),
+                "PresItem_Descripcion": $("#descripcionEdit").val(),
+                "Segm_Id": $("#segmentoEdit").val(),
+                "PresItem_Obs": $("#observacionEdit").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Items")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Éxito',
+                            text: "Registro actualizado exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+
+                        fvItemEdit.resetForm();
+
+
+                        $("#confirmProductosNro").text($("#renglonEdit").val());
+                        $("#confirmProductosDescripcion").text($("#descripcionEdit").val());
+                        $("#confirmProductosCantidad").text($("#cantidadEdit").val());
+                        $("#confirmProductosSegmento").text($("#segmentoEdit option:selected").text());
+
+                        generarTabla();
+
+                        $('#confirmEditItems').modal('hide');
+
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        // #endregion Editar Item
+
+        // #region Delete Item
+        debugger;
+        $('body').off('click', '#btnPreDeleteItem').on('click', '#btnPreDeleteItem', function () {
+            $("#confirmDeleteItems").modal('show');
+        });
+
+        $('body').off('click', 'button#btnConfirmarDeleteItems').on('click', 'button#btnConfirmarDeleteItems', function () {
+                $.ajax({
+                    url: '@Url.Action("ItemsDelete")',
+                    data: { id: $("#presupuestoItemId").val() },
+                    success: function (results) {
+                        if (results.success) {
+                            new PNotify({
+                                title: 'Exito!',
+                                text: 'Dato eliminado exitosamente',
+                                type: 'success',
+                                hide: true,
+                                styling: 'bootstrap3',
+                                delay: 2000
+                            });
+                        } else {
+                            new PNotify({
+                                title: 'Error!',
+                                text: results.msg,
+                                type: 'danger',
+                                hide: false,
+                                styling: 'bootstrap3',
+                                animation: 'slide'
+                            });
+                        }
+                        id = null;
+                        $('#confirmEditItems, #confirmDeleteItems, #confirmProductos').modal('hide');
+                        generarTabla();
+                    },
+                    type: "POST"
+                });
+            });
+
+        // #endregion Delete Item
+
+        generarTabla();
+    });
+
+</script>

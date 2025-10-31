@@ -1,0 +1,653 @@
+﻿@if (ViewBag.Alta == true)
+{
+    <div class="row">
+        <div class="col-lg-12">
+            <button type="button" class="btn btn-info  btn-block" id="btnAgregarForm"><i class="fa fa-plus"></i> Agregar</button>
+        </div>
+    </div>
+}
+<form class="form-horizontal rowAlt" role="form" id="formPrincipal" style="display: none;">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Tipo</label><span class="marcaCampoObligatorio"> *</span>
+                            <select class="form-control input-sm select2" style="width: 100%;" id="tipo" name="tipo">
+                                @foreach (var item in BusinessLogic.ClasificadoresAdmin.GetList("Domicilios Tipos"))
+                                {
+                                    <option value="@item.Clas_Id">@item.Clas_Desc</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Principal</label>
+                            <input type="checkbox" name="principal" id="principal" data-on-color="info" data-on-text="SI" data-off-text="NO" checked />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Dirección</label><span class="marcaCampoObligatorio"> *</span>
+                            <input id="direccion" name="direccion" type="text" class="form-control input-sm" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Localidad</label><span class="marcaCampoObligatorio"> *</span>
+                            <select class="input-sm form-control" id="localidad" name="localidad"></select>
+                            @*<input type="text" class="input-sm form-control" id="localidad" name="localidad" maxlength="50" />*@
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>F. Desde</label><span class="marcaCampoObligatorio"> *</span>
+                            <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaDesde" name="fechaDesde" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>F. Hasta</label>
+                            <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaHasta" name="fechaHasta" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="pull-right btn-Cont">
+                <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="clearfix"></div>
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered border-bottom dataTable no-footer" title="Domicilios" id="dataTables-example" style="cursor: pointer" width="100%"></table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<!-- Modal Edit-->
+<div class="modal fade" id="confirmEdit" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Editar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form class="form-horizontal rowAlt" id="formEdit" method="post">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Tipo</label><span class="marcaCampoObligatorio"> *</span>
+                                    <select class="form-control input-sm select2" style="width: 100%;" id="tipoEdit" name="tipoEdit">
+                                        @foreach (var item in BusinessLogic.ClasificadoresAdmin.GetList("Domicilios Tipos"))
+                                        {
+                                            <option value="@item.Clas_Id">@item.Clas_Desc</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Principal</label>
+                                    <input type="checkbox" name="principalEdit" id="principalEdit" data-on-color="info" data-on-text="SI" data-off-text="NO" checked />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Dirección</label><span class="marcaCampoObligatorio"> *</span>
+                                    <input id="direccionEdit" name="direccionEdit" type="text" class="form-control input-sm" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Localidad</label><span class="marcaCampoObligatorio"> *</span>
+                                    <select class="input-sm form-control" id="localidadEdit" name="localidadEdit"></select>
+                                    @*<input type="text" class="input-sm form-control" id="localidadEdit" name="localidadEdit" maxlength="50" />*@
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>F. Desde</label><span class="marcaCampoObligatorio"> *</span>
+                                    <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaDesdeEdit" name="fechaDesdeEdit" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>F. Hasta</label>
+                                    <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaHastaEdit" name="fechaHastaEdit" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    @if (ViewBag.Alta == true)
+                    {
+                        <button type="submit" class="btn btn-info btn-rounded" id="btnEditar"><i class="fa fa-check"></i> Confirmar</button>
+                    }
+                    <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="confirmDelete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Eliminar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                Confirma que desea eliminar el registro?
+            </div>
+            <div class="modal-footer">
+                @if (ViewBag.Alta == true)
+                {
+                    <button type="button" class="btn btn-info btn-rounded deleteConfirmar"><i class="fa fa-check"></i> Confirmar</button>
+                }
+                <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    var id;
+    var nombreCampo;
+
+    $("#tipo").select2();
+    $("#tipoEdit").select2({ dropdownParent: $("#confirmEdit") });
+    $(function () {
+        function generarTabla() {
+            $('#dataTables-example').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Listado de Domicilios',
+                    }
+                ],
+                "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("DomiciliosGrilla")',
+                    "data": { id: $('#personaId').val() },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "tipo",
+                        "title": 'Tipo',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="tipoGrid">' + data + '</span><input type="hidden" id="hiddenTip" value="' + full['tipoId'] + '"/>';
+                        }
+                    },
+                    {
+                        "data": "domicilio",
+                        "title": 'Dirección',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="direccionGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "localidad",
+                        "title": 'Localidad',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="localidadGrid">' + data + '</span><input type="hidden" id="hiddenLoc" value="' + full['localidadId'] + '"/>';
+                        }
+                    },
+                    {
+                        "data": "fechaDesde",
+                        "title": 'F. Desde',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="fechaDesdeGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fechaHasta",
+                        "title": 'F. Hasta',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="fechaHastaGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "principal",
+                        "title": 'Principal',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="principalGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "",
+                        "title": 'Acciones',
+                        "class": "claseAlign",
+                        "render": function (data, type, full, meta) {
+
+                            var algo = "";
+                            if ('@ViewBag.Alta' == 'True')
+                                algo += '<button type="button" class="btn btn-success btn-sm editarRegistro" title="Editar" id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#confirmEdit"><span class="glyphicon glyphicon-pencil"></span></button>'
+                            return algo;
+                        }
+                    }
+                ],
+            });
+
+            $('#dataTables-example_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        $("[name='principal']").bootstrapSwitch('state', true, true);
+
+        $('#fechaDesde').on("change", function () {
+            fv.revalidateField('fechaDesde');
+            fv.revalidateField('fechaHasta');
+        });
+
+        $('#fechaHasta').on("change", function () {
+            fv.revalidateField('fechaHasta');
+        });
+
+        const fechaMayor = function () {
+            return {
+                validate: function (input) {
+
+                    if ($('#fechaHasta').val() == '')
+                        return { valid: true };
+
+                    var d1 = $('#fechaDesde').val();
+                    var d2 = $('#fechaHasta').val();
+                    d1 = d1.split('/');
+                    d2 = d2.split('/');
+                    d1 = new Date(d1.pop(), d1.pop() - 1, d1.pop());
+                    d2 = new Date(d2.pop(), d2.pop() - 1, d2.pop());
+                    return {
+                        valid: d2 >= d1,
+                    };
+                },
+            };
+        };
+
+        FormValidation.validators.dates = fechaMayor;
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    tipo: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    direccion: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            stringLength: {
+                                max: 50,
+                                message: 'la dirección no puede superar los 50 caracteres'
+                            },
+                        }
+                    },
+                    localidad: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    fechaDesde: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "Formato incorrecto"
+                            }
+                        }
+                    },
+                    fechaHasta: {
+                        validators: {
+                            dates: {
+                                format: 'DD/MM/YYYY',
+                                message: "La fecha debe ser superior a la fecha desde"
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                case 'tipo':
+                                case 'direccion':
+                                case 'localidad':
+                                case 'fechaDesde':
+                                case 'fechaHasta':
+                                    return '.form-group';
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Per_Id": $("#personaId").val(),
+                "Clas_DomTip_Id": $("#tipo").val(),
+                "PerDom_Direccion": $("#direccion").val(),
+                "Clas_LugNac_Id": $("#localidad").select2("val")[$("#localidad").select2("val").length - 1],
+                "PerDom_FecDes": $("#fechaDesde").val(),
+                "PerDom_FecHas": $("#fechaHasta").val(),
+                "PerDom_Marca": $('[name="principal"]').bootstrapSwitch('state'),
+            };
+            $.ajax({
+                url: '@Url.Action("Domicilios")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Éxito',
+                            text: "Registro guardado exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                        $('#tabDomicilios').removeClass('sinInfo text-azure');
+                        $('#tabDomicilios i').remove();
+
+                        /*$('#tipo,#lugar').select2('data', null);*/
+                        $('#direccion,#fechaDesde,#FechaHasta').val('')
+                        /*$('#marca').bootstrapSwitch('state', false, false);*/
+                        fv.resetForm();
+
+                        generarTabla();
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        $("[name='principalEdit']").bootstrapSwitch('state', true, true);
+
+        $('#fechaDesdeEdit').on("change", function () {
+            fvEdit.revalidateField('fechaDesdeEdit');
+            fvEdit.revalidateField('fechaHastaEdit');
+        });
+
+        $('#fechaHastaEdit').on("change", function () {
+            fvEdit.revalidateField('fechaHastaEdit');
+        });
+
+        const fechaMayorEdit = function () {
+            return {
+                validate: function (input) {
+
+                    if ($('#fechaHastaEdit').val() == '')
+                        return { valid: true };
+
+                    var d1 = $('#fechaDesdeEdit').val();
+                    var d2 = $('#fechaHastaEdit').val();
+                    d1 = d1.split('/');
+                    d2 = d2.split('/');
+                    d1 = new Date(d1.pop(), d1.pop() - 1, d1.pop());
+                    d2 = new Date(d2.pop(), d2.pop() - 1, d2.pop());
+                    return {
+                        valid: d2 >= d1,
+                    };
+                },
+            };
+        };
+
+        FormValidation.validators.datesEdit = fechaMayorEdit;
+
+        const fvEdit = FormValidation.formValidation(
+
+            document.getElementById('formEdit'),
+            {
+                fields: {
+                    tipoEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    direccionEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            stringLength: {
+                                max: 50,
+                                message: 'la dirección no puede superar los 50 caracteres'
+                            },
+                        }
+                    },
+                    localidadEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    fechaDesdeEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "Formato incorrecto"
+                            }
+                        }
+                    },
+                    fechaHastaEdit: {
+                        validators: {
+                            datesEdit: {
+                                format: 'DD/MM/YYYY',
+                                message: "La fecha debe ser superior a la fecha desde"
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                case 'tipo':
+                                case 'direccionEdit':
+                                case 'localidadEdit':
+                                case 'fechaDesdeEdit':
+                                case 'fechaHastaEdit':
+                                    return '.form-group';
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "PerDom_Id": id,
+                "Per_Id": $("#personaId").val(),
+                "Clas_DomTip_Id": $("#tipoEdit").val(),
+                "PerDom_Direccion": $("#direccionEdit").val(),
+                "Clas_LugNac_Id": $("#localidadEdit").select2("val")[$("#localidad").select2("val").length - 1],
+                "PerDom_FecDes": $("#fechaDesdeEdit").val(),
+                "PerDom_FecHas": $("#fechaHastaEdit").val(),
+                "PerDom_Marca": $('[name="principalEdit"]').bootstrapSwitch('state'),
+            };
+            $.ajax({
+                url: '@Url.Action("Domicilios")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Éxito',
+                            text: "Registro guardado exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+
+                        /*$('#tipo,#lugar').select2('data', null);*/
+                        /*$('#marca').bootstrapSwitch('state', false, false);*/
+                        fvEdit.resetForm();
+                        $("#confirmEdit").modal('hide');
+
+                        generarTabla();
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        $('body').off('click', '.editarRegistro').on('click', '.editarRegistro', function () {
+            var table = $('#dataTables-example').DataTable();
+            var aData = table.row($(this).parents('tr')).data();
+            id = this.id;
+            $(this).parent().parent().find('td').css('background-color', 'yellow');
+            $('#direccionEdit').val($(this).parents('tr').find('#direccionGrid').text());
+            $('#fechaDesdeEdit').val($(this).parents('tr').find('#fechaDesdeGrid').text());
+            $('#fechaHastaEdit').val($(this).parents('tr').find('#fechaHastaGrid').text());
+            $('#tipoEdit').val(aData.tipoId).trigger('change.select2')
+            if ($(this).parents('tr').find('#principalGrid').text() == 'SI')
+                $("[name='principalEdit']").bootstrapSwitch('state', true, false);
+            else
+                $("[name='principalEdit']").bootstrapSwitch('state', false, true);
+
+            console.log(aData.localidadId);
+
+            $('#localidadEdit').select2('val', aData.localidadId);
+        });
+
+        $('#confirmEdit').on('show.bs.modal', function (e) {
+            $('body').on({
+                'mousewheel': function (e) {
+                    if (e.target.id == 'el') return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            });
+        });
+
+        $('#confirmEdit').on('hidden.bs.modal', function (e) {
+            $('td').css('background-color', '');
+            if (id == null)
+                generarTabla();
+        });
+        //$('#lugarEdit').select2('readonly', true);
+
+        clasificador('localidad', 'Localidades', fv, true, 317);
+        //$('#localidad').select2('val', 317);
+        clasificador('localidadEdit', 'Localidades', fv, true, 0);
+
+
+        generarTabla();
+    });
+
+</script>

@@ -1,0 +1,46 @@
+﻿@model Dictionary<string, object>
+@{
+}
+<div class="form-group">
+    <div class="col-lg-12">
+        <label>Cotizacion</label>
+        <input type="text" class="form-control input-sm" id="cotizacion@(Model["Sufijo"])" name="cotizacion@(Model["Sufijo"])" value="1" disabled />
+        <div class="alert alert-info" role="alert">
+            Cotización informada por AFIP
+        </div>
+    </div>
+</div>
+
+<script>
+    //Agrega el campo al validador
+    let nombreFormulario = $('#cotizacion@(Model["Sufijo"])').closest('form').attr('id');
+
+    function obtenerCotizacion(monedaAbrev, fechaCotizacion) {
+        $.ajax({
+            url: '@Url.Action("GetCotizacionAFIP", "AFIP_CondicionesIva")',
+            data: { moneda: monedaAbrev, fecha: fechaCotizacion },
+            success: function (results) {
+                if (results.success) {
+                    $('#cotizacion@(Model["Sufijo"])').val(results.valorCotizacion);
+                    $('#cotizacion@(Model["Sufijo"])').trigger("keyup");
+                } else {
+                    $('#cotizacion@(Model["Sufijo"])').val('');
+                    new PNotify({
+                        title: 'No se pudo obtener la cotización de AFIP',
+                        text: results.msg,
+                        type: 'danger',
+                        hide: false,
+                        styling: 'bootstrap3',
+                        animation: 'slide'
+                    });
+                }
+            },
+            type: "POST"
+        });
+    }
+
+    $(function () {
+
+    });
+
+</script>

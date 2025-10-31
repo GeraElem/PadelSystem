@@ -1,0 +1,478 @@
+﻿@if (ViewBag.Alta == true)
+{
+    <div class="row">
+        <div class="col-lg-12">
+            <button type="button" class="btn btn-info  btn-block" id="btnAgregarForm"><i class="fa fa-plus"></i> Agregar</button>
+        </div>
+    </div>
+}
+<div class="row">
+    <div class="col-lg-12">
+        <form class="form-horizontal rowAlt" role="form" id="formPrincipal" style="display: none;">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-1">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Código</label>
+                                    <input type="text" class="form-control input-sm" name="codigo" id="codigo" value="@ViewBag.ProximoCodigoAGuardar" disabled />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Descripción</label><span class="marcaCampoObligatorio"> *</span>
+                                    <input type="text" class="form-control input-sm" name="descripcion" id="descripcion" maxlength="100" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Unidad de Medida </label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="unidadDeMedida" name="unidadDeMedida">
+                                        <option></option>
+                                        @foreach (var item in BusinessLogic.UnidadesMedidasAdmin.GetList())
+                                        {
+                                            <option value="@item.UnidMed_Id">@item.UnidMed_Nombre</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Observación</label>
+                                    <textarea rows="2" class="form-control input-sm" name="observacion" id="observacion"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pull-right btn-Cont">
+                        <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<!-- Grilla -->
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered border-bottom dataTable no-footer" id="dataTables-example" width="100%"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Edit-->
+<div class="modal fade" id="confirmEdit" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Editar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form class="form-horizontal rowAlt" id="formEdit" method="post">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-1">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Código</label>
+                                    <input type="text" class="form-control input-sm" name="codigoEdit" id="codigoEdit" disabled />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Descripción</label><span class="marcaCampoObligatorio"> *</span>
+                                    <input type="text" class="form-control input-sm" name="descripcionEdit" id="descripcionEdit" maxlength="100" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Unidad de Medida </label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="unidadDeMedidaEdit" name="unidadDeMedidaEdit">
+                                        <option></option>
+                                        @foreach (var item in BusinessLogic.UnidadesMedidasAdmin.GetList())
+                                        {
+                                            <option value="@item.UnidMed_Id">@item.UnidMed_Nombre</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label style="display: block;">Activo</label>
+                                    <input type="checkbox" name="activoEdit" id="activoEdit" data-on-color="info" data-on-text="SI" data-off-text="NO" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Observación</label>
+                                    <textarea rows="2" class="form-control input-sm" name="observacionEdit" id="observacionEdit"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    @if (ViewBag.Alta == true)
+                    {
+                        <button type="submit" class="btn btn-info btn-rounded" id="btnEditar"><i class="fa fa-check"></i> Confirmar</button>
+                    }
+                    <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    var id = null;
+
+    $(function () {
+        function generarTabla() {
+            var oTable = $('#dataTables-example').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Subrubros',
+                    }
+                ],
+                "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("SubrubrosGrilla")',
+                    "data": { id: $('#rubroId').val() },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "codigo",
+                        "title": 'Código',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "descripcion",
+                        "title": 'Descripción',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "unidadMedida",
+                        "title": 'Unid. Med.',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "activo",
+                        "title": 'Act.',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "observaciones",
+                        "title": 'Obs.',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                ],
+                "fnInitComplete": function (oSettings) {
+                    //On click in row, redirect to page Product of ID
+                    $(oTable.fnGetNodes()).click(function () {
+                        var iPos = oTable.fnGetPosition(this);
+                        var aData = oSettings.aoData[iPos]._aData;
+                        //redirect
+                        $('#confirmEdit').modal('show');
+
+                        id = aData.id;
+                        $("#codigoEdit").val(aData.codigo);
+                        $("#descripcionEdit").val(aData.descripcion);
+                        $("#observacionEdit").val(aData.observaciones);
+                        $('#unidadDeMedidaEdit').val(aData.unidadMedidaId).trigger('change.select2')
+
+                        if (aData.activo == "SI") {
+                            $("[name='activoEdit']").bootstrapSwitch('state', true, true);
+                        } else {
+                            $("[name='activoEdit']").bootstrapSwitch('state', false, true);
+                        }
+                    });
+                },
+            });
+
+            $('#dataTables-example_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        // #region Agregar
+
+        $("#unidadDeMedida").select2();
+
+        $('#unidadDeMedida').on("change", function () {
+            fv.revalidateField('unidadDeMedida');
+        });
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    descripcion: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    unidadDeMedida: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Rub_Id": $("#rubroId").val(),
+                "RubSub_Codigo": $("#codigo").val(),
+                "RubSub_Descripcion": $("#descripcion").val(),
+                "UnidMed_Id": $("#unidadDeMedida").val(),
+                "RubSub_Activo": 1,
+                "RubSub_Obs": $("#observacion").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Subrubros")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Éxito',
+                            text: "Registro creado exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+
+                        $("#codigo").val(parseInt($("#codigo").val()) + 1);
+                        $("#descripcion, #observacion").val("");
+                        blanquearSelect2("unidadDeMedida", fv);
+
+                        $('#tabSubRubros').removeClass('sinInfo text-azure');
+                        $('#tabSubRubros i').remove();
+
+                        fv.resetForm();
+
+                        generarTabla();
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        // #endregion Agregar
+
+        // #region Editar
+
+        $("#unidadDeMedidaEdit").select2();
+
+        $('#unidadDeMedidaEdit').on("change", function () {
+            fvEdit.revalidateField('unidadDeMedidaEdit');
+        });
+
+        // $('body').off('click', '.editarRegistro').on('click', '.editarRegistro', function () {
+        //     var table = $('#dataTables-example').DataTable();
+        //     var aData = table.row($(this).parents('tr')).data();
+        //     id = aData.id;
+        //     $(this).parent().parent().find('td').css('background-color', 'yellow');
+
+        //     $("#codigoEdit").val(aData.codigo);
+        //     $("#descripcionEdit").val(aData.descripcion);
+        //     $("#observacionEdit").val(aData.observaciones);
+        //     $('#unidadDeMedidaEdit').val(aData.unidadMedidaId).trigger('change.select2')
+
+        //     if (aData.activo == "SI") {
+        //         $("[name='activoEdit']").bootstrapSwitch('state', true, true);
+        //     } else {
+        //         $("[name='activoEdit']").bootstrapSwitch('state', false, true);
+        //     }
+        // });
+
+        const fvEdit = FormValidation.formValidation(
+            document.getElementById('formEdit'),
+            {
+                fields: {
+                    descripcionEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    unidadDeMedidaEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "RubSub_Id": id,
+                "Rub_Id": $("#rubroId").val(),
+                "RubSub_Codigo": $("#codigoEdit").val(),
+                "RubSub_Descripcion": $("#descripcionEdit").val(),
+                "UnidMed_Id": $("#unidadDeMedidaEdit").val(),
+                "RubSub_Activo": $('[name="activoEdit"]').bootstrapSwitch('state'),
+                "RubSub_Obs": $("#observacionEdit").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Subrubros")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Éxito',
+                            text: "Registro actualizado exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                        id = null;
+                        fvEdit.resetForm();
+                        $("#confirmEdit").modal('hide');
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        $('#confirmEdit').on('show.bs.modal', function (e) {
+            $('body').on({
+                'mousewheel': function (e) {
+                    if (e.target.id == 'el') return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            });
+        });
+
+        $('#confirmEdit').on('hidden.bs.modal', function (e) {
+            $('td').css('background-color', '');
+            if (id == null)
+                generarTabla();
+        });
+
+        // #endregion Editar
+
+        generarTabla();
+    });
+
+</script>

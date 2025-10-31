@@ -1,0 +1,276 @@
+﻿@model DataAccess.UnidadesMedidas
+<form class="form-horizontal rowAlt" role="form" id="formPrincipal">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Nombre</label>
+                            <input type="text" class="form-control input-sm" name="nombre" id="nombre" maxlength="20" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-10">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Descripción</label><span class="marcaCampoObligatorio"> *</span>
+                            <input type="text" class="form-control input-sm" name="descripcion" id="descripcion" maxlength="500" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label style="display:block">Cantidad</label>
+                            <input type="checkbox" name="cantidad" id="cantidad" data-on-color="info" data-on-text="SI" data-off-text="NO" checked tabindex="">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label style="display:block">Largo</label>
+                            <input type="checkbox" name="largo" id="largo" data-on-color="info" data-on-text="SI" data-off-text="NO" checked tabindex="">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label style="display:block">Ancho</label>
+                            <input type="checkbox" name="ancho" id="ancho" data-on-color="info" data-on-text="SI" data-off-text="NO" checked tabindex="">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label style="display:block">Espesor</label>
+                            <input type="checkbox" name="espesor" id="espesor" data-on-color="info" data-on-text="SI" data-off-text="NO" checked tabindex="">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label style="display:block">Cantos</label>
+                            <input type="checkbox" name="cantos" id="cantos" data-on-color="info" data-on-text="SI" data-off-text="NO" checked tabindex="">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label style="display:block">Activo</label>
+                            <input type="checkbox" name="activo" id="activo" data-on-color="info" data-on-text="SI" data-off-text="NO" checked tabindex="">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Observación</label>
+                            <textarea class="form-control input-sm" rows="1" id="observacion" name="observacion"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @if (ViewBag.Alta == true)
+            {
+                @if (Model.UnidMed_Id != 0 && ViewBag.PuedeEliminar)
+                {
+                    <div class="pull-left btn-Cont">
+                        <button type="button" class="btn btn-danger btn-rounded pull-right" style="margin-left:5px;" data-bs-toggle="modal" data-bs-target="#confirmDelete" id="btnDelete"><i class="glyphicon glyphicon-trash"></i> Eliminar</button>
+                    </div>
+                }
+                <div class="pull-right btn-Cont">
+                    <button type="submit" class="btn btn-success btn-rounded pull-right" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                </div>
+            }
+        </div>
+    </div>
+</form>
+
+<!-- Modal Eliminar -->
+<div class="modal fade" id="confirmDelete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Eliminar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                ¿Confirma que desea eliminar el registro?
+            </div>
+            <div class="modal-footer">
+                @if (ViewBag.Alta == true)
+                {
+                    <button type="button" class="btn btn-primary btn-rounded delete"><i class="fa fa-check"></i> Confirmar</button>
+                }
+                <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(function () {
+        $("[name='cantidad'], [name='largo'], [name='ancho'], [name='espesor'], [name='cantos'], [name='activo']").bootstrapSwitch('state',true,false);
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    nombre: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            // Compruebo que por lo menos se haya seleccionado un switch en si
+            if (!$('[name="cantidad"]').bootstrapSwitch('state')
+                && !$('[name="largo"]').bootstrapSwitch('state')
+                && !$('[name="ancho"]').bootstrapSwitch('state')
+                && !$('[name="espesor"]').bootstrapSwitch('state')
+                && !$('[name="cantos"]').bootstrapSwitch('state')
+                ){
+                new PNotify({
+                    title: 'Atención!',
+                    text: "Debe seleccionar por lo menos un switch en SI",
+                    type: 'danger',
+                    hide: true,
+                    styling: 'bootstrap3',
+                    delay: 3000
+                });
+                return false;
+            }
+
+            var sessionData = {
+                "UnidMed_Id": $("#unidadMedidaId").val(),
+                "UnidMed_Nombre": $("#nombre").val(),
+                "UnidMed_Descripcion": $("#descripcion").val(),
+                "UnidMed_Cantidad": $('[name="cantidad"]').bootstrapSwitch('state'),
+                "UnidMed_Largo": $('[name="largo"]').bootstrapSwitch('state'),
+                "UnidMed_Ancho": $('[name="ancho"]').bootstrapSwitch('state'),
+                "UnidMed_Espesor": $('[name="espesor"]').bootstrapSwitch('state'),
+                "UnidMed_Cantos": $('[name="cantos"]').bootstrapSwitch('state'),
+                "UnidMed_Activo": $('[name="activo"]').bootstrapSwitch('state'),
+                "UnidMed_Obs": $("#observacion").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("UnidadesMedidas")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        if ($('#unidadMedidaId').val() > 0) {
+                            new PNotify({
+                                title: 'Exito!',
+                                text: 'Datos actualizados exitosamente',
+                                type: 'success',
+                                hide: true,
+                                styling: 'bootstrap3',
+                                delay: 3000
+                            });
+                        } else {
+                            window.location.href = '@Url.Action("Index")/?id=' + results.msg;
+                        }
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'error',
+                            hide: false,
+                            styling: 'bootstrap3'
+                        });
+                    }
+                }
+            });
+        });
+
+        $('body').off('click', 'button.delete').on('click', 'button.delete', function () {
+            $.ajax({
+                url: '@Url.Action("UnidadesMedidasDelete")',
+                data: { id: $("#unidadMedidaId").val() },
+                success: function (results) {
+                    if (results.success) {
+                        mostrarNotificacionExito('Registro eliminado exitosamente');
+                        window.location.href = '@Url.Action("Buscador")';
+                    } else {
+                        mostrarNotificacionError(results.msg)
+                    }
+               },
+                type: "POST"
+            });
+        });
+    });
+</script>
+@if (Model != null)
+{
+    <script>
+        $(function () {
+            $("#nombre").val("@Html.Raw(Model.UnidMed_Nombre)");
+            $("#descripcion").val("@Html.Raw(Model.UnidMed_Descripcion)");
+            
+            if ('@Model.UnidMed_Cantidad' == 'True') {
+                $("[name='cantidad']").bootstrapSwitch('state', true, true);
+            } else {
+                $("[name='cantidad']").bootstrapSwitch('state', false, true);
+            }
+
+            if ('@Model.UnidMed_Largo' == 'True') {
+                $("[name='largo']").bootstrapSwitch('state', true, true);
+            } else {
+                $("[name='largo']").bootstrapSwitch('state', false, true);
+            }
+
+            if ('@Model.UnidMed_Ancho' == 'True') {
+                $("[name='ancho']").bootstrapSwitch('state', true, true);
+            } else {
+                $("[name='ancho']").bootstrapSwitch('state', false, true);
+            }
+
+            if ('@Model.UnidMed_Espesor' == 'True') {
+                $("[name='espesor']").bootstrapSwitch('state', true, true);
+            } else {
+                $("[name='espesor']").bootstrapSwitch('state', false, true);
+            }
+
+            if ('@Model.UnidMed_Cantos' == 'True') {
+                $("[name='cantos']").bootstrapSwitch('state', true, true);
+            } else {
+                $("[name='cantos']").bootstrapSwitch('state', false, true);
+            }
+
+            if ('@Model.UnidMed_Activo' == 'True') {
+                $("[name='activo']").bootstrapSwitch('state', true, true);
+            } else {
+                $("[name='activo']").bootstrapSwitch('state', false, true);
+            }
+
+            $("#observacion").val("@Html.Raw(Model.UnidMed_Obs)");
+        });
+    </script>
+}

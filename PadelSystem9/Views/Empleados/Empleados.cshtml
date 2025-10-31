@@ -1,0 +1,195 @@
+﻿@model DataAccess.Empleados
+@using System.Globalization
+@using System
+@using System.Text.Json
+
+<form class="form-horizontal rowAlt" role="form" id="formPrincipal">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Fecha Alta</label><span class="marcaCampoObligatorio"> *</span>
+                            <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaAlta" name="fechaAlta" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Fecha Baja </label>
+                            <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" id="fechaHasta" name="fechaHasta" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Sector <span class="marcaCampoObligatorio"> *</span></label>
+                            <select class="form-control input-sm" style="width: 100%;" id="sector" name="sector">
+                                <option></option>
+                                @foreach (var item in BusinessLogic.ClasificadoresAdmin.GetList("Empleados Sectores"))
+                                {
+                                    <option value="@item.Clas_Id">@item.Clas_Desc</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Legajo</label>
+                            <input type="number" class="form-control input-sm" id="legajo" name="legajo" />
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Observación</label>
+                            <textarea rows="2" style="width: 100% !important" class="form-control input-sm" id="observacion" name="observacion"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @if (ViewBag.Alta == true)
+            {
+                <div class="pull-right btn-Cont">
+                    <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                </div>
+            }
+        </div>
+    </div>
+</form>
+
+<script>
+    $(function () {
+        $('#fechaAlta').on("change", function () {
+            fv.revalidateField('fechaAlta');
+        });
+
+        $('#fechaHasta').on("change", function () {
+            fv.revalidateField('fechaHasta');
+            if ($("#fechaHasta").val() != "") {
+                $("#alertaRendiciones").show();
+            }
+            else {
+                $("#alertaRendiciones").hide();
+            }
+        });
+
+        $("#sector").select2();
+
+        $('#sector').on("change", function () {
+            fv.revalidateField('sector');
+        });
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),{
+            fields: {
+                persona: {
+                    validators: {
+                        notEmpty: {
+                            message: 'campo requerido'
+                        }
+                    }
+                },
+                fechaAlta: {
+                    validators: {
+                        date: {
+                            format: 'DD/MM/YYYY',
+                            message: "formato incorrecto"
+                        },
+                        notEmpty: {
+                            message: 'campo requerido'
+                        },
+                    }
+                },
+                sector: {
+                    validators: {
+                        notEmpty: {
+                            message: 'campo requerido'
+                        }
+                    }
+                },
+            },
+            plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+        }).on('core.form.valid', function(e) {
+            var sessionData = {
+                "Per_Id": $("#personaId").val(),
+                "Emp_Id": $("#empleadoId").val(),
+                "Emp_FechaAlta": $("#fechaAlta").val(),
+                "Clas_EmpleadoSector_Id": $('#sector').val(),
+                "Emp_Legajo": $('#legajo').val(),
+                "Emp_Obs": $("#observacion").val(),
+            };
+
+            $.ajax({
+                url: '@Url.Action("Empleados")',
+                type: 'POST',
+                data: sessionData,
+                success: function(results) {
+                    if (results.success) {
+                        if ($('#empleadoId').val() > 0) {
+                            new PNotify({
+                                title: 'Éxito',
+                                text: "Datos actualizados exitosamente",
+                                type: 'success',
+                                hide: true,
+                                delay: 3000,
+                                styling: 'bootstrap3',
+                                animation: 'slide'
+                            });
+                            location.reload();
+
+                        } else {
+
+                            window.location.href = '@Url.Action("Index")/?id=' + $("#personaId").val();
+                        }
+                    } else {
+                        new PNotify({
+                            title: 'Error',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+        
+    });
+</script>
+@if (Model != null)
+{
+    <script>
+        $(function () {
+            $("#fechaAlta").val('@Model.Emp_FechaAlta.ToString("dd/MM/yyyy")');
+            if ("@Model.Emp_FechaBaja.ToString()" != "") {
+                $("#fechaHasta").val("@(Model.Emp_FechaBaja != null ? Model.Emp_FechaBaja.Value.ToString("dd/MM/yyyy") : "")");
+            };
+            $("#observacion").val(@Html.Raw(JsonSerializer.Serialize(Model.Emp_Obs ?? "")));
+            $("#sector").val('@Model.Clas_EmpleadoSector_Id').change();
+            $("#legajo").val('@Model.Emp_Legajo');
+            $("#email").val('@Model.Personas.Per_MAIL');
+        });
+    </script>
+}

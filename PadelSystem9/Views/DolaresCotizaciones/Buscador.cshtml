@@ -1,0 +1,874 @@
+﻿@{
+    ViewBag.Title = "Dolares cotizaciones";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@using BusinessLogic
+
+@*  Alta Registro  *@
+
+<div class="page-header">
+    <h1 class="page-title">Cotizaciones</h1>
+    @if (ViewBag.Alta == true)
+    {
+        <div>
+            <button type="button" class="btn btn-info  btn-block" id="btnAgregarForm"><i class="fa fa-plus"></i> Agregar</button>
+        </div>
+    }
+</div>
+
+<form class="form-horizontal rowAlt" role="form" id="formPrincipal" style="display: none;">
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Moneda</label>
+                            <select class="form-control input-sm" style="width: 100%;" id="moneda" name="moneda">
+                                @foreach (var item in ClasificadoresAdmin.GetList("Monedas Tipos").Where(x => x.Clas_Desc != "PESOS"))
+                                {
+                                    <option value="@item.Clas_Id">@item.Clas_Desc</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Fecha</label>
+                            <input type="text" class="form-control datepicker2" id="fecha" name="fecha" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Compra</label>
+                            <input type="text" class="input-sm form-control" autocomplete="off" id="cotizacion" name="cotizacion" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-group">Subir Archivo</label>
+                            <input id="adjunto" type="file" class="form-control" name="adjunto" data-show-preview="false">
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+
+                @*<div class="col-md-2">
+                <div class="form-group">
+                    <div class="col-lg-12">
+                        <label>Tipo Cambio</label>
+                        <select class="form-control input-sm" style="width: 100%;" id="tipoCambio" name="tipoCambio">
+                            @foreach (var item in ClasificadoresAdmin.GetList("Cotizaciones Tipos"))
+                            {
+                                <option value="@item.Clas_Id">@item.Clas_Desc</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>*@
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-group">Observaciones</label>
+                            <textarea class="form-control input-sm" rows="4" id="observaciones" name="observaciones"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="pull-right btn-Cont">
+                <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered border-bottom dataTable no-footer" title="Dolares cotizaciones" id="dataTables-example" width="100%"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="confirmDelete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Eliminar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                ¿Confirma que desea eliminar?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary delete">Confirmar</button>
+                <button type="button" class="btn btn-default" data-bs-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar -->
+<div class="modal fade" id="confirmEdit" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" style="width: 90%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Editar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form class="form-horizontal" id="formEdit" method="post">
+                <div class="modal-body rowAlt">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Moneda</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="monedaEdit" name="monedaEdit">
+                                        @foreach (var item in ClasificadoresAdmin.GetList("Monedas Tipos"))
+                                        {
+                                            <option value="@item.Clas_Id">@item.Clas_Desc</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Fecha</label>
+                                    <input type="text" class="form-control datepicker2" id="fechaEdit" name="fechaEdit" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Compra</label>
+                                    <input type="text" class="input-sm form-control" autocomplete="off" id="cotizacionEdit" name="cotizacionEdit" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Subir Archivo</label>
+                                    <input id="adjuntoEdit" type="file" class="form-control" name="adjuntoEdit" data-show-preview="false">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Adjunto</label>
+                                    <input type="text" class="form-control input-sm" id="textoAdjuntoEdit" name="textoAdjuntoEdit" disabled />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+
+                        @*<div class="col-md-2">
+                                <div class="form-group">
+                                    <div class="col-lg-12">
+                                        <label>Tipo Cambio</label>
+                                        <select class="form-control input-sm" style="width: 100%;" id="tipoCambioEdit" name="tipoCambioEdit">
+                                            @foreach (var item in ClasificadoresAdmin.GetList("Cotizaciones Tipos"))
+                                            {
+                                                <option value="@item.Clas_Id">@item.Clas_Desc</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>*@
+                        <div class="clearfix"></div>
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Observaciones</label>
+                                    <textarea class="form-control input-sm" rows="4" id="observacionesEdit" name="observacionesEdit"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    @if (ViewBag.Alta == true)
+                    {
+                        <button type="submit" class="btn btn-primary btn-rounded" id="btnEditar"><i class="fa fa-check"></i> Confirmar</button>
+                    }
+                    <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Movimientos -->
+<div class="modal fade" id="confirmMovimientos" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" style="width: 90%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Movimientos</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body rowAlt">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered border-bottom dataTable no-footer" id="dataTables-exampleMovimientos" style="min-width: 100%;"></table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(function () {
+
+        $('#monedaEdit').select2({ dropdownParent: $("#confirmEdit")});
+        $('#tipoCambio, #tipoCambioEdit').select2({ placeholder: 'Seleccionar Cambio' });
+        generarTabla();
+        function generarTabla() {
+            $('#dataTables-example').DataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excelHtml5',
+                        messageTop: 'Listado de cotizaciones del dolar',
+                        title: 'Cotizaciones Dolar - Fecha: @DateTime.Now.ToString("dd-MM-yyyy")',
+                    },
+                ],
+                "stateSave": true,
+                "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true, "iDisplayLength": 25,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("BuscadorGrilla")',
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "moneda",
+                        "title": 'Monedas',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fecha",
+                        "title": 'Fecha',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "cotizacion",
+                        "title": 'Compra',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end" id="cotizacionGrid">' + data + '</span>';
+                        }
+                    },
+                    //{
+                    //    "data": "venta",
+                    //    "title": 'Venta',
+                    //    "render": function (data, type, full, meta) {
+                    //        return '<span class="float-end" id="cotizacionGrid">' + data + '</span>';
+                    //    }
+                    //},
+                    {
+                        "className": 'text-center',
+                        "data": "stringAdjunto",
+                        "title": 'Adjunto',
+                        "render": function (data, type, full, meta) {
+                            var icono = "";
+                            if (full['stringAdjunto'] != '')
+                                icono += '<button type="button"><a class="btn btn-success btn-sm" target="_blank" href="@Url.Content("/Uploads/DolaresCotizaciones/")'
+                                    + full['stringAdjunto'] + '"><span id="adjuntoGrid" class="glyphicon glyphicon-download-alt"></span></a></button>';
+                            else
+                                icono += '<button type="button" class="btn btn-danger btn-sm"><span class="glyphicon glyphicon-download-alt"></span></button>';
+                            return icono;
+                        }
+                    },
+                    {
+                        "data": "observacion",
+                        "title": 'Observacion',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if (full['obs'] != '')
+                                algo += '<button type="button" class="btn btn-success btn-sm" title="' + full['obs'] + '"><span class="fa fa-check"></span></button>';
+                            else
+                                algo += '<button type="button" class="btn btn-danger btn-sm" title=""><span class="fa fa-times"></span></button>';
+                            return algo;
+                        }
+                    },
+                    {
+                        "data": "",
+                        "title": 'Acciones',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if ('@ViewBag.Alta' == 'True') {
+                                if ('@ViewBag.UltimoRegistro' == full['id']) {
+                                    algo += '<button type="button" class="btn btn-success btn-sm editarRegistro" title="Editar" id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#confirmEdit"><span class="glyphicon glyphicon-pencil"></span></button>';
+                                }
+                            }
+                            //algo += '<button type="button" class="btn btn-success btn-sm detalles" title="Movimientos" data-bs-toggle="modal" data-bs-target="#confirmMovimientos"><span class="glyphicon glyphicon-list"></span></button>';
+                            if ('@ViewBag.Alta' == 'True' && !full.existeCuentaBancariaMovimiento ) {
+                                algo += '<button type="button" class="btn btn-danger btn-sm preDelete" title="Eliminar" id="' + full.id + '" data-bs-toggle="modal" data-bs-target="#confirmDelete"><span class="fa fa-trash center"></span></button>';
+                            }
+                            return algo;
+                        }
+                    }
+                ],
+            });
+        }
+        $('.dataTables_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+
+        // #region Agregar
+
+        $('#moneda').select2({ placeholder: 'Seleccionar Moneda' });
+
+        $('#fecha').on("change", function () {
+            fv.revalidateField('fecha');
+        });
+
+        function uploadfileEncuadreLegal(Id) {
+            var banner = $("#adjunto").val();
+            if (banner) {
+                var file = document.getElementById('adjunto').files[0];
+                var formData = new FormData();
+                formData.append(file.name, file);
+                var xhr = new XMLHttpRequest();
+                var url = "@Url.Action("UploadArchivoDolarCotizacion")/" + Id;
+                xhr.open('POST', url, false);
+                xhr.onload = function (e) {
+                    var response = $.parseJSON(e.target.response);
+                    if (response.success == false) {
+                        new PNotify({
+                            title: 'Error!',
+                            text: response.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3'
+                        });
+                    }
+                };
+                xhr.send(formData);
+                //$('#adjunto').fileinput('clear');
+            }
+        }
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    fecha: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "La fecha no puede ser mayor a la fecha actual",
+                                max: '@(DateTime.Now.ToString("dd/MM/yyyy"))'
+                            }
+                        }
+                    },
+                    cotizacion: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo numeros',
+                                decimalSeparator: "."
+                            }
+                        }
+                    },
+                    moneda: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                case 'fecha':
+                                case 'cotizacion':
+                                case 'moneda':
+                                //case 'venta':
+                                    return '.form-group';
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "DolCot_Fecha": $("#fecha").val(),
+                "DolCot_CotizacionCompra": parseCurrency($("#cotizacion").val()),
+                "DolCot_Obs": $("#observaciones").val(),
+                "Clas_TipoMoneda_Id": $("#moneda").select2('val'),
+                "DolCot_CotizacionVenta": 0/*$("#venta").val()*/,
+            };
+                $.ajax({
+                url: '@Url.Action("DolaresCotizaciones")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Exito!',
+                            text: 'Datos guardados exitosamente',
+                            type: 'success',
+                            hide: true,
+                            styling: 'bootstrap3',
+                            delay: 3000,
+                        });
+                        uploadfileEncuadreLegal(results.msg);
+                        $('#fecha,#observaciones,#cotizacion, #adjunto').val('');
+                        $("#moneda").select2('data', null);
+                        fv.resetForm();
+                        generarTabla();
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                        fv.resetForm();
+                    }
+                }
+            });
+        });
+
+        // #endregion Agregar
+
+        // #region Editar
+
+        function uploadfileEncuadreLegalEdit(Id) {
+            var banner = $("#adjuntoEdit").val();
+            if (banner) {
+                var file = document.getElementById('adjuntoEdit').files[0];
+                var formData = new FormData();
+                formData.append(file.name, file);
+                var xhr = new XMLHttpRequest();
+                var url = "@Url.Action("UploadArchivoDolarCotizacion")/" + Id;
+                xhr.open('POST', url, false);
+                xhr.onload = function (e) {
+                    var response = $.parseJSON(e.target.response);
+                    if (response.success == false) {
+                        new PNotify({
+                            title: 'Error!',
+                            text: response.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3'
+                        });
+                    }
+                };
+                xhr.send(formData);
+            }
+        }
+
+        //$("#adjuntoEdit").fileinput({
+        //    previewFileType: "pdf",
+        //    browseClass: "btn btn-sm btn-success",
+        //    browseLabel: " Archivo",
+        //    browseIcon: '<i class="glyphicon glyphicon-file"></i>',
+        //    removeClass: "btn btn-sm btn-danger",
+        //    removeLabel: " Borrar",
+        //    removeIcon: '<i class="glyphicon glyphicon-trash"></i>',
+        //    showUpload: false,
+        //    allowedFileExtensions: ["jpg", "png", "pdf"]
+        //});
+
+        $('body').off('click', '.editarRegistro').on('click', '.editarRegistro', function () {
+            var table = $('#dataTables-example').DataTable();
+            var aData = table.row($(this).parents('tr')).data();
+            id = aData.id;
+            //id = this.id;
+            $(this).parent().parent().find('td').css('background-color', 'yellow');
+            $("#fechaEdit").val(aData.fecha);
+            $("#cotizacionEdit").val(parseCurrency(aData.cotizacion));
+            //$("#ventaEdit").val(aData.venta.replace(".", ""));
+            $("#observacionEdit").val(aData.observacion);
+            id = aData.id;
+            $('#adjuntoEdit').val($(this).parents('tr').find('#adjuntoGrid').text());
+            $("#textoAdjuntoEdit").val(aData.stringAdjunto);
+            //$("#monedaEdit").select2('val', aData.monedaId);
+            $('#monedaEdit').val(aData.monedaId).trigger('change.select2')
+        });
+
+        $('#fechaEdit').on("change", function () {
+            fv.revalidateField('fechaEdit');
+
+            obtenerCotizacion($("#fechaEdit").val(), "cotizacionEdit");
+        });
+
+        const fvEdit = FormValidation.formValidation(
+            document.getElementById('formEdit'),
+            {
+                fields: {
+                    fechaEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "La fecha no puede ser mayor a la fecha actual",
+                                max: '@DateTime.Now.ToString("dd/MM/yyyy")'
+                            }
+                        }
+                    },
+                    cotizacionEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo numeros',
+                                decimalSeparator: "."
+                            }
+                        }
+                    },
+                    monedaEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                        }
+                    },
+                    //ventaEdit: {
+                    //    validators: {
+                    //        notEmpty: {
+                    //            message: 'campo requerido'
+                    //        },
+                    //        numeric: {
+                    //            message: 'solo numeros',
+                    //            decimalSeparator: ","
+                    //        }
+                    //    },
+                    //},
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                case 'fechaEdit':
+                                case 'cotizacionEdit':
+                                case 'monedaEdit':
+                                //case 'ventaEdit':
+                                    return '.form-group';
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "DolCot_Id": id,
+                "DolCot_Fecha": $("#fechaEdit").val(),
+                "DolCot_CotizacionCompra": parseCurrency($("#cotizacionEdit").val()),
+                "DolCot_Obs": $("#observacionesEdit").val(),
+                "DolCot_Adjunto": $("#textoAdjuntoEdit").val(),
+                "Clas_TipoMoneda_Id": $("#monedaEdit").select2('val'),
+                "DolCot_CotizacionVenta": 0 /*$("#ventaEdit").val()*/,
+            };
+
+            $.ajax({
+                url: '@Url.Action("DolaresCotizaciones")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Exito!',
+                            text: 'Datos actualizados exitosamente',
+                            type: 'success',
+                            hide: true,
+                            styling: 'bootstrap3',
+                            delay: 3000,
+                        });
+                        uploadfileEncuadreLegalEdit(results.msg);
+                        $("#adjuntoEdit").val('');
+                        fvEdit.resetForm();
+                        id = null;
+                        $('#confirmEdit').modal('hide');
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        $('#confirmEdit').on('show.bs.modal', function (e) {
+            $('body').on({
+                'mousewheel': function (e) {
+                    if (e.target.id == 'el') return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            });
+        });
+
+        $('#confirmEdit').on('hidden.bs.modal', function (e) {
+            $('td').css('background-color', '');
+            if (id == null)
+                generarTabla();
+        });
+
+        // #endregion Editar
+
+        // #region Eliminar
+
+        $('body').off('click', 'button.preDelete').on('click', 'button.preDelete', function () {
+            var table = $('#dataTables-example').DataTable();
+            var aData = table.row($(this).parents('tr')).data();
+            id = aData.id;
+            //id = this.id;
+            $(this).parent().parent().find('td').css('background-color', 'red');
+        });
+
+        $('body').off('click', 'button.delete').on('click', 'button.delete', function () {
+                $.ajax({
+                    url: '@Url.Action("DolaresCotizacionesDelete")',
+                    data: { id: id },
+                    success: function (results) {
+                        if (results.success) {
+                            new PNotify({
+                                title: 'Exito!',
+                                text: 'Dato eliminado exitosamente',
+                                type: 'success',
+                                hide: true,
+                                styling: 'bootstrap3',
+                                delay: 2000
+                            });
+
+                        } else {
+                            new PNotify({
+                                title: 'Error!',
+                                text: results.msg,
+                                type: 'danger',
+                                hide: false,
+                                styling: 'bootstrap3',
+                                animation: 'slide'
+                            });
+                        }
+                        id = null;
+                        $('#confirmDelete').modal('hide');
+                        generarTabla();
+                    },
+                    type: "POST"
+                });
+            });
+
+            $('#confirmDelete').on('hidden.bs.modal', function (e) {
+                $('td').css('background-color', '');
+                if (id == null) {
+                    generarTabla();
+                }
+            });
+
+        // #endregion Eliminar
+
+        // #region Movimientos
+
+        $('body').off('click', '.detalles').on('click', '.detalles', function () {
+            var table = $('#dataTables-example').DataTable();
+            var aData = table.row($(this).parents('tr')).data();
+            //id = this.id;
+            $(this).parent().parent().find('td').css('background-color', 'yellow');
+            generarTablaMovimientos(aData.id);
+        });
+
+        $('#confirmMovimientos').on('hidden.bs.modal', function (e) {
+            $('td').css('background-color', '');
+        });
+
+        function generarTablaMovimientos(_id) {
+            var oTable = $('#dataTables-exampleMovimientos').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Dolares Cotizaciones - Listado de Movimientos',
+                    }
+                ],
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("MovimientosGrilla")',
+                    "data": { id: _id },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "cuentaBancaria",
+                        "title": 'Cta. Banc. Referencia',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fecha",
+                        "title": 'Fecha',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "detalle",
+                        "title": 'Detalle',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "comprobante",
+                        "title": 'Comprobante',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "cotizacion",
+                        "title": 'Cotización',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "tipoCambio",
+                        "title": 'Tipo Cambio',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "sClass": 'textAlignRight',
+                        "data": "importe",
+                        "title": 'Importe',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    //{
+                    //    "data": "cuenta",
+                    //    "title": 'Cuenta',
+                    //    "render": function (data, type, full, meta) {
+                    //        return '<span>' + data + '</span>';
+                    //    }
+                    //},
+                ],
+
+            });
+        }
+
+        // #endregion Movimientos
+    });
+</script>
+
+
+

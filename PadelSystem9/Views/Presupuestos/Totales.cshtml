@@ -1,0 +1,478 @@
+﻿@if (ViewBag.Alta == true)
+{
+    <div class="row">
+        <div class="col-lg-12">
+            <button type="button" class="btn btn-info  btn-block" id="btnAgregarForm"><i class="fa fa-plus"></i> Agregar</button>
+        </div>
+    </div>
+}
+<div class="row">
+    <div class="col-lg-12">
+        <form class="form-horizontal rowAlt" role="form" id="formPrincipal" style="display: none;">
+            <div class="panel panel-default">
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Costo Fabricado</label>
+                                    <input type="text" class="form-control input-sm" name="costoFabricado" id="costoFabricado" value="@ViewBag.TotalCalculadoFabricado" disabled />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Adicional %</label>
+                                    <input type="text" class="form-control input-sm" name="adicionalPorcentaje" id="adicionalPorcentaje" value="10"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Subtotal</label>
+                                    <input type="text" class="form-control input-sm" name="subtotal" id="subtotal" disabled/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Utilidad Coef.</label>
+                                    <input type="text" class="form-control input-sm" name="utilidadPorcentaje" id="utilidadPorcentaje" value="3.5" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Precio Fabricado</label>
+                                    <input type="text" class="form-control input-sm" name="precioFabricado" id="precioFabricado" disabled />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Costo No Fabricado</label>
+                                    <input type="text" class="form-control input-sm" name="costoNoFabricado" id="costoNoFabricado" value="@ViewBag.TotalCalculadoNoFabricado" disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Descuento %</label>
+                                    <input type="text" class="form-control input-sm" name="descuentoPorcentaje" id="descuentoPorcentaje" value="0" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Descuento $</label>
+                                    <input type="text" class="form-control input-sm" name="descuentoImporte" id="descuentoImporte" disabled/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Precio Venta</label>
+                                    <input type="text" class="form-control input-sm" name="precioVenta" id="precioVenta" disabled />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Ajuste / Redondeo</label>
+                                    <input type="text" class="form-control input-sm" name="ajusteRedondeo" id="ajusteRedondeo" value="0"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Precio Venta Final</label>
+                                    <input type="text" class="form-control input-sm" name="precioVentaFinal" id="precioVentaFinal" disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Observación</label>
+                                    <textarea rows="2" class="form-control input-sm" name="observacion" id="observacion"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pull-right btn-Cont">
+                        <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Grilla -->
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered border-bottom dataTable no-footer" id="dataTables-example" width="100%"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var id = null;
+
+    $(function () {
+        function generarTabla() {
+            $('#dataTables-example').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Totales',
+                    }
+                ],
+                "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("TotalesGrilla")',
+                    "data": { id: $('#presupuestoId').val() },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "fecha",
+                        "title": 'Fecha',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "importeFabricado",
+                        "title": 'Costo Fabricado',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "adicional",
+                        "title": 'Adic. %',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "subtotal",
+                        "title": 'Subtotal',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "utilidad",
+                        "title": 'Utilidad Coef.',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "precioFabricado",
+                        "title": 'Precio Fabricado',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "importeNoFabricado",
+                        "title": 'Accesorios',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "precioVenta",
+                        "title": 'Precio Venta',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "descuentoPorcentaje",
+                        "title": 'Descuento %',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "descuentoImporte",
+                        "title": 'Descuento $',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "ajuste",
+                        "title": 'Ajuste',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "precioVentaFinal",
+                        "title": 'Precio Venta Final',
+                        "render": function (data, type, full, meta) {
+                            return '<span class="float-end number">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "observaciones",
+                        "title": 'Obs.',
+                        "className": 'text-center',
+                        "render": function (data, type, full, meta) {
+                            var algo = "";
+                            if (data != '')
+                                algo += '<button type="button" class="btn btn-success btn-sm" title="' + data + '"><span class="fa fa-check"></span></button>';
+                            else
+                                algo += '<button type="button" class="btn btn-danger btn-sm" title=""><span class="fa fa-times"></span></button>';
+                            return algo;
+                        }
+                    },
+                ],
+            });
+
+            $('#dataTables-example_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        // #region Agregar
+
+        $("#unidadDeMedida").select2();
+
+        $('#unidadDeMedida').on("change", function () {
+            fv.revalidateField('unidadDeMedida');
+        });
+
+        $('#adicionalPorcentaje, #utilidadPorcentaje, #descuentoPorcentaje, #ajusteRedondeo').on("keyup", function () {
+            calcularTotales();
+        });
+
+        function calcularTotales(){
+            debugger;
+            let costoFabricadoValor = parseCurrency($("#costoFabricado").val());
+
+            let adicionalValor = parseCurrency($("#adicionalPorcentaje").val());
+        
+            let subtotal = costoFabricadoValor + (adicionalValor == 0 ? 0 : costoFabricadoValor * adicionalValor / 100);
+
+            $("#subtotal").val(numeral(subtotal).format('0,0.00'))
+
+            let utilidadValor = parseCurrency($("#utilidadPorcentaje").val());
+
+            let precioFabricado = utilidadValor == 0 ? 0 : subtotal * utilidadValor;
+
+            $("#precioFabricado").val(numeral(precioFabricado).format('0,0.00'))
+
+            let precioVenta = parseCurrency($("#costoNoFabricado").val()) + precioFabricado;
+
+            let descuentoValor = $("#descuentoPorcentaje").val() != "" ? parseCurrency($("#descuentoPorcentaje").val()) : 0;
+
+            if (descuentoValor > 0) {
+                var precioVentaConDescuentoAplicado = precioVenta * descuentoValor / 100;
+                $("#descuentoImporte").val(numeral(precioVentaConDescuentoAplicado).format('0,0.00'));
+                
+                precioVenta -= precioVentaConDescuentoAplicado;
+            }else{
+                $("#descuentoImporte").val("");
+            }
+
+            $("#precioVenta").val(numeral(precioVenta).format('0,0.00'))
+
+            let ajusteRedondeoValor = $("#ajusteRedondeo").val() != "" ? parseCurrency($("#ajusteRedondeo").val()) : 0;
+            
+            let precioVentaFinal = precioVenta + ajusteRedondeoValor;
+
+            $("#precioVentaFinal").val(numeral(precioVentaFinal).format('0,0.00'))
+        }
+
+        calcularTotales();
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    adicionalPorcentaje: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo números',
+                            },
+                            between: {
+                                message: 'debe ser entre 0 y 100',
+                                min: 0,
+                                max: 100
+                            }
+                        }
+                    },
+                    utilidadPorcentaje: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo números',
+                            },
+                            lessThan: {
+                                message: 'debe ser menor o igual a 100',
+                                max: 100
+                            },
+                            greaterThan: {
+                                message: 'debe ser mayor a 0',
+                                min: 0,
+                                inclusive: false
+                            }
+                        }
+                    },
+                    descuentoPorcentaje: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo números',
+                            },
+                            lessThan: {
+                                message: 'debe ser menor o igual a 100',
+                                max: 100
+                            },
+                            greaterThan: {
+                                message: 'debe ser mayor o igual 0',
+                                min: 0,
+                            }
+                        }
+                    },
+                    ajusteRedondeo: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo números',
+                            },
+                        }
+                    }
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Pres_Id": $("#presupuestoId").val(),
+                "PresTot_ImporteFabricado": parseCurrency($("#costoFabricado").val()),
+                "PresTot_Adicional": parseCurrency($("#adicionalPorcentaje").val()),
+                "PresTot_Utilidad": parseCurrency($("#utilidadPorcentaje").val()),
+                "PresTot_ImporteNoFabricado": parseCurrency($("#costoNoFabricado").val()),
+                "PresTot_Fecha": '@DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss")',
+                "PresTot_Venta": parseCurrency($("#precioVenta").val()),
+                "PresTot_Descuento": parseCurrency($("#descuentoPorcentaje").val()),
+                "PresTot_Ajuste": parseCurrency($("#ajusteRedondeo").val()),
+                "PresTot_VentaFinal": parseCurrency($("#precioVentaFinal").val()),
+
+                "PresTot_Obs": $("#observacion").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Totales")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        mostrarNotificacionExito("Registro creado exitosamente");
+
+                        $("#adicionalPorcentaje").val("10");
+                        $("#utilidadPorcentaje").val("3.5");
+                        $("#descuentoPorcentaje, #ajusteRedondeo").val("0");
+                        $("#observacion").val("");
+
+                        calcularTotales();
+
+                        $('#tabTotales').removeClass('sinInfo text-azure');
+                        $('#tabTotales i').remove();
+                        
+                        $("#btnReportePresupuesto").show();
+
+                        fv.resetForm();
+
+                        generarTabla();
+
+                        $("#formPrincipal").hide();
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+                }
+            });
+        });
+
+        // #endregion Agregar
+
+        generarTabla();
+    });
+
+</script>

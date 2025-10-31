@@ -1,0 +1,260 @@
+﻿@model DataAccess.Presupuestos
+@{
+    ViewBag.Title = Model == null ? "Agregar Presupuesto" : "Editar Presupuesto";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    
+}
+
+<div class="page-header">
+    <h1 class="page-title">@(Model == null ? "Agregar Presupuesto" : "Editar Presupuesto")</h1>
+    <div>
+        <a class="btn btn-info btn-rounded volver" href="@Url.Action("Buscador")"><i class="fa fa-caret-left"></i> Volver</a>
+    </div>
+</div>
+
+<!-- Modal Opciones de Formato PDF-->
+<div class="modal fade" id="confirmOpcionesFormatoPdf" style="display:none" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title"> Opciones de Formato</h4>
+                <button class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">x</span>
+                </button>
+            </div>
+            <form id="formPDFIndex" class="form-horizontal" method="post">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h1>PDF</h1>          
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            Seleccione la opción deseada:
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                        </div>
+                        @*FEDE: A PEDIDO DEL USUARIO, SE CAMBIO EL ORDEN DE LOS BOTONES... 
+                            PERO SE DECIDIÓ QUE SE SIGAN MANDANDO EL NÚMERO DE LA OPCIÓN COMO ANTES, 
+                            POR ESO NO COINCIDEN LOS NUMEROS CON EL TEXTO
+                        *@
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-warning btn-rounded" id="btnReportePresupuesto_opcion2" style="color:black !important">
+                                1. Precio por Item
+                            </button>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-success btn-rounded" id="btnReportePresupuesto_opcion1">
+                                2. Solo Precio Final
+                            </button>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-success btn-rounded" id="btnReportePresupuesto_opcion3">
+                                3. Precio de Accesorios
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h1>Email</h1>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Mail</label>
+                                    <input type="text" class="form-control input-sm" name="mailPresupuesto" id="mailPresupuesto" maxlength="100" value="@Model.Clientes.Personas.Per_MAIL"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-warning btn-rounded" id="btnEmailPresupuesto_opcion2" style="color:black !important">
+                                1. Precio por Item
+                            </button>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-success btn-rounded" id="btnEmailPresupuesto_opcion1">
+                                2. Solo Precio Final
+                            </button>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-success btn-rounded" id="btnEmailPresupuesto_opcion3">
+                                3. Precio de Accesorios
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            @if (Model != null)
+            {
+                <div class="card-header">
+                    <div class="card-title text-info col-10">
+                        <small>Cliente:</small><span id="tituloCliente"> @Model.Clientes.Personas.NombreCompleto</span>
+                        <small>Nro Presupuesto:</small><span id="tituloNumero"> @Model.Pres_Numero</span>
+                        <small>Estado:</small><span id="tituloEstado"> @Model.Clasificadores.Clas_Desc</span>
+                        <input type="hidden" value="@Model.Pres_Id" name="presupuestoId" id="presupuestoId" />
+                        @if (ViewBag.HayModificacionesPosteriores == true)
+                        {
+                            <div class="alert alert-warning" role="alert" style="color: #856404">
+                                Hay modificaciones posteriores al PRECIO VENTA FINAL
+                            </div>
+                        }
+                    </div>
+                    <div class="col-2">
+                        <button type="button" class="btn btn-primary btn-rounded botónPDF" id="btnReportePresupuesto" style="display: @(ViewBag.ExistenRegistrosTotales == true ? "block" : "none")">
+                            <i class="fa fa-file-pdf-o"></i> Presupuesto
+                        </button>
+                    </div>
+                </div>
+            }
+            <div class="card-body">
+                <div class="panel panel-primary">
+                    <div class="tab-menu-heading tab-menu-heading-boxed">
+                        <div class="tabs-menu-boxed">
+                            <ul class="nav panel-tabs" role="tablist" id="myTab">
+                                <li role="presentation"><a href="#" id="datos" role="tab" class="active" data-bs-toggle="tab" aria-expanded="true" role-section="@Url.Action("Presupuestos")/@(Model != null ? Model.Pres_Id.ToString() : "")">Datos</a></li>
+                                @if (Model != null)
+                                {
+                                    <li><a href="#" class="@(Model !=null && Model.PresupuestosItems.Any() ? "" : "sinInfo")" id="tabItems" data-bs-toggle="tab" role-section="@Url.Action("Items")/@(Model != null ? Model.Pres_Id.ToString() : "")">Items</a></li>
+                                    <li><a href="#" class="@(Model !=null && Model.PresupuestosItems.Any() ? "" : "sinInfo")" id="tabItems" data-bs-toggle="tab" role-section="@Url.Action("Costos")/@(Model != null ? Model.Pres_Id.ToString() : "")">Costos</a></li>
+                                    <li><a href="#" class="@(Model !=null && Model.PresupuestosTotales.Any() ? "" : "sinInfo")" id="tabTotales" data-bs-toggle="tab" role-section="@Url.Action("Totales")/@(Model != null ? Model.Pres_Id.ToString() : "")">Totales</a></li>
+                                    <li><a href="#" class="@(Model !=null && Model.PresupuestosTextos.Any() ? "" : "sinInfo")" id="tabTextos" data-bs-toggle="tab" role-section="@Url.Action("Textos")/@(Model != null ? Model.Pres_Id.ToString() : "")">Textos</a></li>
+                                    <li><a href="#" class="@(Model !=null && Model.PlanesPagos.Any() ? "" : "sinInfo")" id="tabPlanesPagos" data-bs-toggle="tab" role-section="@Url.Action("_PlanesPagos")/@(Model != null ? Model.Pres_Id.ToString() : "")">Plan de Pago</a></li>
+                                    <li><a href="#" class="@(Model !=null && Model.PresupuestosEstados.Any() ? "" : "sinInfo")" id="tabEstados" data-bs-toggle="tab" role-section="@Url.Action("Estados")/@(Model != null ? Model.Pres_Id.ToString() : "")">Estados</a></li>
+                                    <li><a href="#" class="@(Model !=null && Model.PresupuestosAdjuntos.Any() ? "" : "sinInfo")" id="tabAdjuntos" data-bs-toggle="tab" role-section="@Url.Action("Adjuntos")/@(Model != null ? Model.Pres_Id.ToString() : "")">Adjuntos</a></li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="panel-body tabs-menu-body">
+                        <div class="tab-content" id="">
+                            <div id="link">@Html.Partial("Presupuestos")</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(function () {
+        //$('.nav-pills, .nav-tabs').tabdrop({ text: '<i class="fa fa-align-justify"></i>' });;
+        //codigo para cargar las partialview de cada solapa
+        $('#myTab a').click(function (e) {
+            e.preventDefault();
+            var id = this.id;
+            if ($(this).attr('role-section') != null && $(this).attr('role-section') != '') {
+                $(this).tab('show');
+                $.ajax({
+                    url: $(this).attr('role-section'),
+                    data: { data: id },
+                    success: function (mydata) {
+                        $("#link").empty().append(mydata);
+                    },
+                    type: "GET"
+                });
+            }
+        });
+
+        $('.sinInfo').append('<i class="fa fa-exclamation-triangle"></i>').addClass('text-azure');
+
+        $('body').off('click', 'button#btnReportePresupuesto').on('click', 'button#btnReportePresupuesto', function () {
+            $("#confirmOpcionesFormatoPdf").modal('show');
+        });
+
+        // #region PDF
+
+        $('body').off('click', 'button#btnReportePresupuesto_opcion1').on('click', 'button#btnReportePresupuesto_opcion1', function () {
+            location.href = '@Url.Action("Presupuesto", "Reportes")/?id=' + $("#presupuestoId").val() + '&opcion=1';
+        });
+
+        $('body').off('click', 'button#btnReportePresupuesto_opcion2').on('click', 'button#btnReportePresupuesto_opcion2', function () {
+            location.href = '@Url.Action("Presupuesto", "Reportes")/?id=' + $("#presupuestoId").val() + '&opcion=2';
+        });
+
+        $('body').off('click', 'button#btnReportePresupuesto_opcion3').on('click', 'button#btnReportePresupuesto_opcion3', function () {
+            location.href = '@Url.Action("Presupuesto", "Reportes")/?id=' + $("#presupuestoId").val() + '&opcion=3';
+        });
+
+        // #endregion PDF
+
+        // #region Email
+
+        $('body').off('click', 'button#btnEmailPresupuesto_opcion1').on('click', 'button#btnEmailPresupuesto_opcion1', function () {
+            enviarMail(1)
+        });
+
+        $('body').off('click', 'button#btnEmailPresupuesto_opcion2').on('click', 'button#btnEmailPresupuesto_opcion2', function () {
+            enviarMail(2);
+        });
+
+        $('body').off('click', 'button#btnEmailPresupuesto_opcion3').on('click', 'button#btnEmailPresupuesto_opcion3', function () {
+            enviarMail(3);
+        });
+
+        function enviarMail(opcion){
+            var sessionData = {
+                "id": $("#presupuestoId").val(),
+                "email": $("#mailPresupuesto").val(),
+                "opcion": opcion,
+            };
+            $.ajax({
+                url: '@Url.Action("SendEmail_Presupuesto", "Emails")',
+                type: 'GET',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Éxito',
+                            text: "Email enviado exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        }
+
+        // #endregion Email
+    });
+
+</script>
+
+

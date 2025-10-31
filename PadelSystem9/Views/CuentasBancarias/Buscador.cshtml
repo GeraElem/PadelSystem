@@ -1,0 +1,155 @@
+﻿@{
+    ViewBag.Title = "Cuentas Bancarias";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="page-header">
+    <h1 class="page-title">Cuentas Bancarias</h1>
+    @if (ViewBag.Alta == true)
+    {
+        <div>
+            <button type="button" class="btn btn-info btn-block" onclick="location.href='@Url.Action("Index")'"><i class="fa fa-plus"></i>Agregar</button>
+        </div>
+    }
+</div>
+
+<!-- Grilla -->
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered border-bottom dataTable no-footer" title="Cuentas Bancarias" id="dataTables-example" style="cursor: pointer" width="100%"></table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script>
+    $(function() {
+        function generarTabla() {
+            var oTable = $('#dataTables-example').dataTable({
+                //"stateSave": true,
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Cuentas Bancarias',
+                    }
+                ],
+                "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("BuscadorGrilla")',
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                //"autoWidth": true,
+                "columns": [
+                {
+                    "data": "banco",
+                    "title": 'Entidad',
+                    "render": function (data, type, full, meta) {
+                        return '<span id="entidadGrid">' + data + '</span><input type="hidden" id="hiddenEntidad" value="' + full['bancoId'] + '"/>';
+                    }
+                },
+                {
+                    "data": "tipoCuenta",
+                    "title": 'Tipo',
+                    "render": function (data, type, full, meta) {
+                        return '<span id="tipoGrid">' + data + '</span><input type="hidden" id="hiddenTipo" value="' + full['tipoCuentaId'] + '"/>';
+                    }
+                },
+                {
+                    "data": "tipoMoneda",
+                    "title": 'Moneda',
+                    "render": function (data, type, full, meta) {
+                        return '<span id="tipoGrid">' + data + '</span>';
+                    }
+                },
+                {
+                    "data": "nombre",
+                    "title": 'Denominación',
+                    "render": function (data, type, full, meta) {
+                        return '<span id="nombreGrid">' + data + '</span>';
+                    }
+                },
+                {
+                    "data": "cbu",
+                    "title": 'CBU',
+                    "render": function (data, type, full, meta) {
+                        return '<span id="cbuGrid">' + data + '</span>';
+                    }
+                },
+                {
+                    "data": "alias",
+                    "title": 'Alias',
+                    "render": function (data, type, full, meta) {
+                        return '<span id="cbuGrid">' + data + '</span>';
+                    }
+                },
+                {
+                    "data": "fechaDesde",
+                    "title": 'F. Desde',
+                    "render": function (data, type, full, meta) {
+                        return '<span id="fechaDesdeGrid">' + data + '</span>';
+                    }
+                },
+                {
+                    "data": "fechaHasta",
+                    "title": 'F. Hasta',
+                    "render": function (data, type, full, meta) {
+                        return '<span id="fechaHastaGrid">' + data + '</span>';
+                    }
+                },
+                //{
+                //    "data": "porDefecto",
+                //    "title": 'Por Defecto',
+                //    "render": function (data, type, full, meta) {
+                //        return '<span id="porDefectoGrid">' + data + '</span>';
+                //    }
+                //},
+            ],
+            "fnInitComplete": function (oSettings) {
+                //On click in row, redirect to page Product of ID
+                $(oTable.fnGetNodes()).click(function () {
+                    var iPos = oTable.fnGetPosition(this);
+                    var aData = oSettings.aoData[iPos]._aData;
+                    //redirect
+                    document.location.href = "@Url.Action("Index")/?id=" + aData.id;
+                    });
+                },
+
+        });
+        }
+
+        generarTabla();
+    });
+</script>

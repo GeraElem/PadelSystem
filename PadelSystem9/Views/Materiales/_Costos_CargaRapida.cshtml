@@ -1,0 +1,335 @@
+﻿@{
+    var listaMonedas = BusinessLogic.ClasificadoresAdmin.GetList("Monedas Tipos");
+
+    var clasIdMonedaPesos = listaMonedas.FirstOrDefault(x => x.Clas_Desc == "PESOS").Clas_Id;
+}
+
+<!-- Modal Costos Carga Rapida -->
+<div class="modal fade" id="confirmCostosCR" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Costos - Carga Rápida</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form class="form-horizontal rowAlt" role="form" id="formCostosCR">
+                <input type="hidden" id="materialIdCostosCR"/>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Proveedor</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="proveedorCostosCR" name="proveedorCostosCR">
+                                        <option></option>
+                                        @foreach (var item in BusinessLogic.ProveedoresAdmin.GetList())
+                                        {
+                                            <option value="@item.Prov_Id">
+                                                @item.Personas.Per_Ape
+                                            </option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Fecha</label>
+                                    <input type="text" class="form-control input-sm bfh-phone datepicker2" autocomplete="off" data-format="dd/dd/dddd" placeholder="xx/xx/xxxx" id="fechaCostosCR" name="fechaCostosCR" value="@DateTime.Now.ToString("dd/MM/yyyy")" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Moneda</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="monedaCostosCR" name="monedaCostosCR">
+                                        <option></option>
+                                        @foreach (var item in listaMonedas)
+                                        {
+                                            <option value="@item.Clas_Id">
+                                                @item.Clas_Desc
+                                            </option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Cotizacion</label>
+                                    <input type="text" class="form-control input-sm" name="cotizacionCostosCR" id="cotizacionCostosCR" value="1" disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Costo Proveedor</label>
+                                    <input type="text" class="form-control input-sm" name="importeCostosCR" id="importeCostosCR" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Flete %</label>
+                                    <input type="text" class="form-control input-sm" name="fletePorcentajeCostosCR" id="fletePorcentajeCostosCR" value="0" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Utilidad %</label>
+                                    <input type="text" class="form-control input-sm" name="utilidadPorcentajeCostosCR" id="utilidadPorcentajeCostosCR" value="0" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Precio Venta</label>
+                                    <input type="text" class="form-control input-sm" name="precioVentaTotalizadorCostosCR" id="precioVentaTotalizadorCostosCR" disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label class="form-label">Observación</label>
+                                    <textarea rows="2" class="form-control input-sm" name="observacionCostosCR" id="observacionCostosCR"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success btn-rounded" id="btnGuardarCostosCR"><i class="fa fa-check"></i> Guardar</button>
+                    <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function setearMaterialIdCostosCR(materialId){
+        $("#materialIdCostosCR").val(materialId);
+    }
+
+    $(function () {
+        // #region Agregar Costo Carga Rapida
+
+        $("#monedaCostosCR").val(@clasIdMonedaPesos).trigger("change.select2");
+
+        $("#proveedorCostosCR").select2({
+            allowClear: true,
+            placeholder: 'Seleccione una Proveedor'
+        });
+
+        $("#monedaCostosCR").select2();
+
+        $('#proveedorCostosCR').on("change", function () {
+            fvCostosCR.revalidateField('proveedorCostosCR');
+        });
+
+        $('#monedaCostosCR').on("change", function () {
+            fvCostosCR.revalidateField('monedaCostosCR');
+            getCotizacionFechaExacta();
+        });
+
+        $('#fechaCostosCR').on("change", function () {
+            fvCostosCR.revalidateField('fechaCostosCR');
+            getCotizacionFechaExacta();
+        });
+
+        $('#importeCostosCR, #fletePorcentajeCostosCR, #utilidadPorcentajeCostosCR').on("keyup", function () {
+            calcularPrecioVenta();
+        });
+
+        debugger;
+        function calcularPrecioVenta(){
+            let importe = $("#importeCostosCR").val() != "" ? parseCurrency($("#importeCostosCR").val()) : 0;
+            let fletePorcentajeValue = $("#fletePorcentajeCostosCR").val() != "" ? parseCurrency($("#fletePorcentajeCostosCR").val()) : 0;
+
+            let costoProveedor_Flete = 0;
+            if (fletePorcentajeValue != 0)
+                costoProveedor_Flete = importe * fletePorcentajeValue / 100;
+
+            let utilidadPorcentajeValue = $("#utilidadPorcentajeCostosCR").val() != "" ? parseCurrency($("#utilidadPorcentajeCostosCR").val()) : 0;
+            let costoProveedor_Utilidad = 0;
+            if (utilidadPorcentajeValue != 0)
+                costoProveedor_Utilidad = importe * utilidadPorcentajeValue / 100;
+
+            let costoProveedor_Cotizacion = importe * parseCurrency($("#cotizacionCostosCR").val())
+
+            let total = costoProveedor_Flete + costoProveedor_Utilidad + costoProveedor_Cotizacion;
+
+            $("#precioVentaTotalizadorCostosCR").val(numeral(total).format('0,0.00'));
+        }
+
+        function getCotizacionFechaExacta(){
+            if ($("#monedaCostosCR").val() != "" && $("#monedaCostosCR").select2('data')[0]['text'].trim() != "PESOS" && $("#fechaCostosCR").val() != ""){
+                $.ajax({
+                    url: '@Url.Action("GetDolarByFechaExactayMoneda", "DolaresCotizaciones")',
+                    data: {
+                        fecha: $("#fechaCostosCR").val(),
+                        clasMonedaId: $("#monedaCostosCR").val()
+                    },
+                    success: function (results) {
+                        if (results.success) {
+                            if (results.id == 0){
+                                mostrarNotificacionAdvertencia("No se encontró una cotización para la moneda y fecha seleccionada.");
+                                $("#btnGuardarCostosCR").hide();
+                            }else{
+                                $("#cotizacionCostosCR").val(numeral(results.cotizacionAux).format('0.00'));
+                                calcularPrecioVenta();
+                                $("#btnGuardarCostosCR").show();
+                            }
+                        } else {
+                            mostrarNotificacionError(results.msg);
+                        }
+                    },
+                    type: "POST"
+                });
+            } else if ($("#monedaCostosCR").select2('data')[0]['text'].trim() == "PESOS"){
+                $("#cotizacionCostosCR").val("1");
+                calcularPrecioVenta();
+                $("#btnGuardarCostosCR").show();
+            }
+        }
+
+        const fvCostosCR = FormValidation.formValidation(
+            document.getElementById('formCostosCR'),
+            {
+                fields: {
+                    fechaCostosCR: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "formato incorrecto"
+                            },
+                        }
+                    },
+                    monedaCostosCR: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    importeCostosCR: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo numeros',
+                            },
+                            greaterThan : {
+                                message: 'debe ser igual o mayor a 0',
+                                min: 0
+                            }
+                        }
+                    },
+                    fletePorcentajeCostosCR: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo numeros',
+                            },
+                            between: {
+                                message: 'debe ser entre 0 y 100',
+                                min: 0,
+                                max: 100
+                            }
+                        }
+                    },
+                    utilidadPorcentajeCostosCR: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'solo numeros',
+                            },
+                            between : {
+                                message: 'debe ser entre 0 y 100',
+                                min: 0,
+                                max: 100
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Mat_Id": $("#materialIdCostosCR").val(),
+                "Clas_Moneda_Id": $("#monedaCostosCR").val(),
+                "MatPrec_Cotizacion": parseCurrency($("#cotizacionCostosCR").val()),
+                "MatPrec_Fecha": $("#fechaCostosCR").val(),
+                "MatPrec_Importe": parseCurrency($("#importeCostosCR").val()),
+                "MatPrec_Flete": parseCurrency($("#fletePorcentajeCostosCR").val()),
+                "MatPrec_Utilidad": parseCurrency($("#utilidadPorcentajeCostosCR").val()),
+                "MatPrec_Manual": true,
+                "Prov_Id": $("#proveedorCostosCR").val(),
+                "MatPrec_Obs": $("#observacionCostosCR").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("MaterialesPrecios", "Proveedores")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        mostrarNotificacionExito("Registro creado exitosamente");
+
+                        $("#importeCostosCR, #precioVentaTotalizadorCostosCR, #observacionCostosCR").val("");
+                        $("#fletePorcentajeCostosCR, #utilidadPorcentajeCostosCR").val("0");
+                        $("#cotizacionCostosCR").val("1");
+                        $("#fechaCostosCR").val("@DateTime.Now.ToString("dd/MM/yyyy")");
+
+                        $("#proveedorCostosCR").val(null).trigger("change.select2");
+                        $("#monedaCostosCR").val(@clasIdMonedaPesos).trigger("change.select2");
+
+                        fvCostosCR.resetForm();
+
+                        $(document).trigger('materialCostoCRCreadoEvent');
+
+                        $('#confirmCostosCR').modal('hide');
+
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+                }
+            });
+        });
+
+        // #endregion Agregar Costo Carga Rapida
+    });
+</script>

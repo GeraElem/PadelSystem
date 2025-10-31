@@ -1,0 +1,243 @@
+﻿@model DataAccess.Rubros
+@using System
+@using System.Text.Json
+
+<form class="form-horizontal rowAlt" role="form" id="formPrincipal">
+    <div class="panel panel-default">
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-md-1">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Código</label>
+                            <input type="text" class="form-control input-sm" name="codigo" id="codigo" disabled />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Descripción</label><span class="marcaCampoObligatorio"> *</span>
+                            <input type="text" class="form-control input-sm" name="descripcion" id="descripcion" maxlength="100" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label style="display: block;">Activo</label>
+                            <input type="checkbox" name="activo" id="activo" data-on-color="info" data-on-text="SI" data-off-text="NO" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label style="display: block;">Fabricado</label>
+                            <input type="checkbox" name="fabricado" id="fabricado" data-on-color="info" data-on-text="SI" data-off-text="NO" checked="false" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label style="display: block;">Subrubro</label>
+                            <input type="checkbox" name="subrubro" id="subrubro" data-on-color="info" data-on-text="SI" data-off-text="NO" checked="false" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2" id="divUnidadMedida" style="display: none">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Unidad de Medida </label>
+                            <select class="form-control input-sm" style="width: 100%;" id="unidadDeMedida" name="unidadDeMedida">
+                                <option></option>
+                                @foreach (var item in BusinessLogic.UnidadesMedidasAdmin.GetList())
+                                {
+                                    <option value="@item.UnidMed_Id">@item.UnidMed_Nombre</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label>Observación</label>
+                            <textarea rows="2" class="form-control input-sm" name="observacion" id="observacion"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @if (ViewBag.Alta == true)
+            {
+                <div class="pull-left btn-Cont">
+                    <button type="button" class="btn btn-danger btn-rounded pull-right" style="margin-left:5px;" data-bs-toggle="modal" data-bs-target="#confirmDelete" id="btnDelete"><i class="glyphicon glyphicon-trash"></i> Eliminar</button>
+                </div>
+                <div class="pull-right btn-Cont">
+                    <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                </div>
+            }
+        </div>
+    </div>
+</form>
+
+<!-- Modal Eliminar -->
+<div class="modal fade" id="confirmDelete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Eliminar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                ¿Confirma que desea eliminar el registro?
+            </div>
+            <div class="modal-footer">
+                @if (ViewBag.Alta == true)
+                {
+                    <button type="button" class="btn btn-primary btn-rounded delete"><i class="fa fa-check"></i> Confirmar</button>
+                }
+                <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var fv = null;
+    $(function () {
+        $("[name='subrubro']").on('switchChange.bootstrapSwitch', function (event, state) {
+            if (state == false) {
+                $('#divUnidadMedida').show();
+                fv.enableValidator("unidadDeMedida");
+            }
+            else {
+                $('#divUnidadMedida').hide();
+                fv.disableValidator("unidadDeMedida");
+            }
+        });
+
+        $("#unidadDeMedida").select2();
+
+        $('#unidadDeMedida').on("change", function () {
+            fv.revalidateField('unidadDeMedida');
+        });
+
+        fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    descripcion: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    unidadDeMedida: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Rub_Id": $("#rubroId").val(),
+                "Rub_Codigo": $("#codigo").val(),
+                "Rub_Descripcion": $("#descripcion").val(),
+                "Rub_Fabricado": $('[name="fabricado"]').bootstrapSwitch('state'),
+                "Rub_Subrubro": $('[name="subrubro"]').bootstrapSwitch('state'),
+                "UnidMed_Id": $("#divUnidadMedida").css("display") == "block" ? $("#unidadDeMedida").val() : null,
+                "Rub_Activo": $('[name="activo"]').bootstrapSwitch('state'),
+                "Rub_Obs": $("#observacion").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Rubros")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        mostrarNotificacionExito("Registro actualizado exitosamente");
+
+
+                        if ($('[name="subrubro"]').bootstrapSwitch('state'))
+                            $("#liTabSubRubro").show();
+                        else
+                            $("#liTabSubRubro").hide();
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+                }
+            });
+        });
+
+        $('body').off('click', 'button.delete').on('click', 'button.delete', function () {
+            $.ajax({
+                url: '@Url.Action("RubrosDelete")',
+                data: { id: $("#rubroId").val() },
+                success: function (results) {
+                    if (results.success) {
+                        mostrarNotificacionExito('Registro eliminado exitosamente');
+                        window.location.href = '@Url.Action("Buscador")';
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+               },
+                type: "POST"
+            });
+        });
+    });
+</script>
+@if (Model != null)
+{
+    <script>
+        $(function () {
+            $("#codigo").val('@Model.Rub_Codigo');
+            $("#descripcion").val('@Html.Raw(Model.Rub_Descripcion)');
+            $("#observacion").val(@Html.Raw(JsonSerializer.Serialize(Model.Rub_Obs ?? "")));
+
+            if ('@Model.Rub_Activo' == 'True') {
+                $("[name='activo']").bootstrapSwitch('state', true, true);
+            } else {
+                $("[name='activo']").bootstrapSwitch('state', false, true);
+            }
+
+            if ('@Model.Rub_Subrubro' == 'False') {
+                $("[name='subrubro']").bootstrapSwitch('state', false, false);
+                $('#divUnidadMedida').show();
+                fv.enableValidator("unidadDeMedida");
+                $("#unidadDeMedida").val('@Model.UnidMed_Id').change();
+            } else {
+                $("[name='subrubro']").bootstrapSwitch('state', true, true);
+                $('#divUnidadMedida').hide();
+                fv.disableValidator("unidadDeMedida");
+            }
+
+            if ('@Model.Rub_Fabricado' == 'False') {
+                $("[name='fabricado']").bootstrapSwitch('state', false, false);
+            } else {
+                $("[name='fabricado']").bootstrapSwitch('state', true, true);
+            }
+        });
+    </script>
+}

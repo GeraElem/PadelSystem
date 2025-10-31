@@ -1,0 +1,505 @@
+﻿@model DataAccess.Asientos
+@{
+    ViewBag.Title = Model == null ? "Agregar Asiento" : "Editar Asiento";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<!-- Encabezado -->
+<div class="page-header">
+    <h1 class="page-title">@(Model == null ? "Agregar Asiento" : "Editar Asiento")</h1>
+    <div>
+        <a class="btn btn-info btn-rounded volver" href="@Url.Action("AsientosBuscador","Contabilidad")"><i class="fa fa-caret-left"></i> Volver</a>
+    </div>
+</div>
+
+<input type="hidden" id="hiddenId" value="@(Model != null ? Model.Asi_Id.ToString() : "0")" />
+
+<!-- Agregar -->
+<form class="form-horizontal rowAlt" role="form" id="formMovimiento">
+    <div class="card">
+        <div class="card-body">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Número</label>
+                                <input type="text" class="form-control input-sm" id="numero" name="numero" value="@(Model != null ? Model.Asi_Nro : ViewBag.Ultimo)" disabled="disabled" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Fecha <span class="marcaCampoObligatorio"> *</span></label>
+                                <input type="text" class="form-control input-sm bfh-phone datepicker2" id="fecha" value="@(Model != null ? Model.Asi_Fecha.ToString("dd/MM/yyyy") : DateTime.Now.ToString("dd/MM/yyyy"))" name="fecha" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Descripción <span class="marcaCampoObligatorio"> *</span></label>
+                                <textarea rows="3" class="form-control input-sm" id="descripcion" name="descripcion">@(Model != null ? Model.Asi_Desc : "")</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @if (ViewBag.PuedeEditar == true)
+                {
+                    <div class="row" id="divAddDetalle">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Cuenta</label>
+                                    <select class="form-control input-sm" style="width: 100%;" id="cuenta" name="cuenta">
+                                        <option></option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label style="display:block;">Debe/Haber</label>
+                                    <input type="checkbox" name="debeHaber" id="debeHaber" data-on-color="success" data-on-text="Debe" data-off-text="Haber" checked tabindex="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Importe <span class="marcaCampoObligatorio"> *</span></label>
+                                    <input type="text" class="form-control input-sm" id="importe" name="importe" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group" style="padding-top: 15px;">
+                                <div class="col-lg-12">
+                                    <button type="button" class="btn btn-info" id="btnAgregarDetalle"> Agregar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                <div class="row" id="rowTable" style="display:block;">
+                    <div class="col-lg-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-bordered table-hover" id="dataTables-example" style="width: 100%;">
+                                        <tfoot>
+                                            <tr>
+                                                <th style="text-align: right;">Total:</th>
+                                                <th id="sumaDebe" style="text-align: right">@(Model != null ? ViewBag.TotalDebe.ToString().Replace(",", ".") : "0.00")</th>
+                                                <th id="sumaHaber" style="text-align: right">@(Model != null ? ViewBag.TotalHaber.ToString().Replace(",", ".") : "0.00")</th>
+                                                <th></th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @if (Model != null && Model.Asi_Definitivo == false)
+            {
+                <div class="pull-left btn-Cont">
+                    <button type="button" class="btn btn-danger btn-rounded pull-right" style="margin-left:5px;" data-bs-toggle="modal" data-bs-target="#confirmDelete" id="btnDelete"><i class="glyphicon glyphicon-trash"></i> Eliminar</button>
+                </div>
+            }
+            @if (ViewBag.PuedeEditar == true)
+            {
+                <div class="pull-right btn-Cont">
+                    <button type="submit" class="btn btn-success" id="btnGuardar">Generar Asiento</button>
+                </div>
+            }
+        </div>
+    </div>
+</form>
+
+<!-- Modal Eliminar -->
+<div class="modal fade" id="confirmDelete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Eliminar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                ¿Confirma que desea eliminar el registro?
+            </div>
+            <div class="modal-footer">
+                @if (ViewBag.Alta == true)
+                {
+                    <button type="button" class="btn btn-primary btn-rounded delete"><i class="fa fa-check"></i> Confirmar</button>
+                }
+                <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(function () {
+        function generarTabla() {
+            // $('#rowTable').show();
+            $('#dataTables-example').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Asientos detalles'
+                    }
+                ],
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("AsientosDetallesGrilla")',
+                    "data": { id: $('#hiddenId').val() },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "cuenta",
+                        "title": 'Cuenta',
+                        "render": function (data, type, full, meta) {
+                            return "<span>" + data + "</span><input type='hidden' id='hiddenCuenta' value='" + full['cuentaId'] + "'/>";
+                        }
+                    },
+                    {
+                        "sClass": 'textAlignRight',
+                        "data": "debe",
+                        "title": 'Debe',
+                        "render": function (data, type, full, meta) {
+                            return "<span id='debeGrid'>" + data + "</span>";
+                        }
+                    },
+                    {
+                        "sClass": 'textAlignRight',
+                        "data": "haber",
+                        "title": 'Haber',
+                        "render": function (data, type, full, meta) {
+                            return "<span id='haberGrid'>" + data + "</span>";
+                        }
+                    },
+                    {
+                        "data": "id",
+                        "width": '10px',
+                        "visible": ('@ViewBag.PuedeEditar' == 'True' ? true : false),
+                        "render": function (data, type, full, meta) {
+                            return '<button type="button" class="btn btn-danger btn-sm removerDetalle" title="Remover Detalle" id="' + data + '"><span class="glyphicon glyphicon-remove"></span></button>';
+                        }
+                    }
+                ],
+            });
+            // $('#dataTables-example_wrapper .row').remove();
+        }
+
+        $("[name='debeHaber']").bootstrapSwitch('state', false, false);
+
+        function cargarCuentas() {
+            $.ajax({
+                url: '@Url.Action("GetPlanCuentaSelectAsientos", "Contabilidad")',
+                dataType: 'json',
+                type: 'GET',
+                success: function (data) {
+                    $('#cuenta').select2({
+                        data: data,
+                        allowClear: true,
+                        placeholder: 'Seleccione una Cuenta'
+                    });
+                }
+            });
+        }
+
+        cargarCuentas();
+
+        $('#btnAgregarDetalle').on('click', function () {
+            var prntTable = $('#dataTables-example').DataTable();
+            if ($('#cuenta').select2('data') == '') {
+                new PNotify({
+                    title: 'Atención!',
+                    text: 'Seleccione una cuenta',
+                    type: 'warning',
+                    hide: true,
+                    styling: 'bootstrap3',
+                    delay: 2000
+                });
+            } else if ($("#cuenta").select2("data")[0].ultimoNivel == false) {
+                new PNotify({
+                    title: 'Atención!',
+                    text: 'Seleccione el último nivel de la cuenta',
+                    type: 'warning',
+                    hide: true,
+                    styling: 'bootstrap3',
+                    delay: 2000
+                });
+            }
+
+            var importe = parseFloat($('#importe').val());
+
+            if (isNaN(importe)) {
+                new PNotify({
+                    title: 'Atención!',
+                    text: 'Cargue el importe',
+                    type: 'warning',
+                    hide: true,
+                    styling: 'bootstrap3',
+                    delay: 2000
+                });
+            }
+
+            if ($('#cuenta').select2('val') != '' && !isNaN(importe)) {
+                prntTable.row.add({
+                    "cuenta": $("#cuenta").select2("data")[0].cuenta + '-'+$("#cuenta").select2("data")[0].text,
+                    "cuentaId": $("#cuenta").select2("val"),
+                    "debe": $('[name="debeHaber"]').bootstrapSwitch('state') == true ? importe : '',
+                    "haber": $('[name="debeHaber"]').bootstrapSwitch('state') == false ? importe : '',
+                    //"importe": importe,
+                }).draw(false);
+
+                var total = 0;
+                $("#dataTables-example tbody tr td #debeGrid").each(function (index) {
+                    if ($(this).text() != '')
+                        total = total + parseFloat($(this).text());
+                });
+                $('#sumaDebe').html(total.toFixed(2));
+                total = 0;
+                $("#dataTables-example tbody tr td #haberGrid").each(function (index) {
+                    if ($(this).text() != '')
+                        total = total + parseFloat($(this).text());
+                });
+                $('#sumaHaber').html(total.toFixed(2));
+
+                $('#cuenta').select2('data', null);
+                $('#importe').val('');
+                $('#cuenta').select2('open');
+            }
+        });
+
+        $('body').on('click', '.removerDetalle', function () {
+            var table = $('#dataTables-example').DataTable();
+
+            table.row($(this).parents('tr')).remove().draw();
+
+            var total = 0;
+
+            $("#dataTables-example tbody tr td #debeGrid").each(function (index) {
+                if ($(this).text() != '')
+                    total = total + parseFloat($(this).text());
+            });
+
+            $('#sumaDebe').html(total.toFixed(2));
+
+            total = 0;
+
+            $("#dataTables-example tbody tr td #haberGrid").each(function (index) {
+                if ($(this).text() != '')
+                    total = total + parseFloat($(this).text());
+            });
+
+            $('#sumaHaber').html(total.toFixed(2));
+
+            new PNotify({
+                title: 'Éxito',
+                text: 'Detalle removido exitosamente',
+                type: 'success',
+                hide: true,
+                styling: 'bootstrap3',
+                delay: 2000
+            });
+
+            fv.resetForm();
+        });
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formMovimiento'),
+            {
+                fields: {
+                    descripcion: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    fecha: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            date: {
+                                format: 'DD/MM/YYYY',
+                                message: "formato incorrecto"
+                            }
+                        }
+                    },
+                    importe: {
+                        validators: {
+                            numeric: {
+                                message: 'solo números'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                case 'tipo':
+                                case 'detalle':
+                                    return '.form-group';
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Asi_Id": $("#hiddenId").val(),
+                "Asi_Fecha": $("#fecha").val(),
+                "Asi_Desc": $("#descripcion").val(),
+                "Asi_Nro": $("#numero").val(),
+            };
+
+            if (parseFloat($('#sumaDebe').text()) == 0 || parseFloat($('#sumaHaber').text()) == 0) {
+                new PNotify({
+                    title: 'Atención!',
+                    text: 'Debe cargar por lo menos un registro de debe y uno de haber',
+                    type: 'warning',
+                    hide: true,
+                    styling: 'bootstrap3',
+                    delay: 2000
+                });
+                return false;
+            }
+
+            if (parseFloat($('#sumaDebe').text()) != parseFloat($('#sumaHaber').text())) {
+                new PNotify({
+                    title: 'Atención!',
+                    text: 'El debe tiene que quer igual al haber.',
+                    type: 'warning',
+                    hide: true,
+                    styling: 'bootstrap3',
+                    delay: 2000
+                });
+                return false;
+            }
+
+            var items = [];
+            $("#dataTables-example tbody tr").each(function (index) {
+                var item = {
+                    "AsiDet_Id": $(this).find(".removerArticulo").attr('id'),
+                    "Asi_Id": $("#hiddenId").val(),
+                    "PC_Id": $(this).find("#hiddenCuenta").val(),
+                    "AsiDet_Imp": $(this).find("#debeGrid").text() != '' ? parseFloat($(this).find("#debeGrid").text()) : parseFloat($(this).find("#haberGrid").text()),
+                    "AsiDet_DebeHaber": $(this).find("#debeGrid").text() != '' ? 'D' : 'H',
+                }
+                items.push(item);
+            });
+
+            var parameter = {
+                model: sessionData,
+                detalles: items
+            };
+
+            $.ajax({
+                url: '@Url.Action("Asientos")',
+                type: 'POST',
+                data: parameter,
+                success: function (results) {
+                    if (results.success) {
+                        if ($('#hiddenId').val() == 0) {
+                            new PNotify({
+                                title: 'Éxito',
+                                text: 'Asiento generado exitosamente',
+                                type: 'success',
+                                hide: true,
+                                styling: 'bootstrap3',
+                                delay: 2000
+                            });
+
+                            location.href = '@Url.Action("Asientos")';
+                        } else {
+                            new PNotify({
+                                title: 'Éxito',
+                                text: 'Asiento actualizado exitosamente',
+                                type: 'success',
+                                hide: true,
+                                styling: 'bootstrap3',
+                                delay: 2000
+                            });
+                        }
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        // #region Eliminar
+
+        $('body').off('click', 'button.delete').on('click', 'button.delete', function () {
+            $.ajax({
+                url: '@Url.Action("AsientosDelete")',
+                data: { id: $("#hiddenId").val() },
+                success: function (results) {
+                    if (results.success) {
+                        mostrarNotificacionExito("Registro eliminado exitosamente");
+                        window.location.href = '@Url.Action("AsientosBuscador")';
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+               },
+                type: "POST"
+            });
+        });
+
+        // #endregion Eliminar
+
+        generarTabla();
+    });
+</script>

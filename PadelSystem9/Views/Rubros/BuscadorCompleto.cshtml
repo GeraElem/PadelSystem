@@ -1,0 +1,289 @@
+﻿@{
+    ViewData["Title"] = "Rubros Completo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .fila-seleccionada {
+        background-color: #c3f4ff !important;
+    }
+</style>
+
+<div class="page-header">
+    <h1 class="page-title">Rubros - Completo</h1>
+</div>
+
+<!-- Grillas Rubros y Subrubros -->
+<div class="row">
+    <!-- Grilla Rubros -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">Rubro</div>
+            <div class="card-body">
+                <div class="">
+                    <table class="table table-striped table-bordered table-hover" style="cursor: pointer" title="Rubros" id="dataTables-rubros" width="100%">
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Grilla Subrubros -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">Sub-Rubro</div>
+            <div class="card-body">
+                <div class="">
+                    <table class="table table-striped table-bordered table-hover" style="cursor: pointer" title="Subrubros" id="dataTables-subrubros" width="100%">
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Grilla Materiales -->
+<div class="row">
+    <div class="col-lg-10">
+        <div class="card">
+            <div class="card-header">Materiales</div>
+            <div class="card-body">
+                <div class="">
+                    <table class="table table-striped table-bordered table-hover" style="cursor: pointer" title="Materiales" id="dataTables-materiales" width="100%">
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(function() {
+        // #region Grilla Rubros
+
+        function generarTablaRubros(){
+            var oTable = $('#dataTables-rubros').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Listado de Rubros',
+                    }
+                ],
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("RubrosGrilla_Completo")',
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "descripcion",
+                        "title": 'Descripción',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                ],
+                "fnInitComplete": function (oSettings) {
+                    //On click in row, redirect to page Product of ID
+                    $(oTable.fnGetNodes()).click(function () {
+                        // Remover clase de otras filas
+                        $(oTable.fnGetNodes()).removeClass('fila-seleccionada');
+
+                        // Agregar clase a la fila clickeada
+                        $(this).addClass('fila-seleccionada');
+
+                        var iPos = oTable.fnGetPosition(this);
+                        var aData = oSettings.aoData[iPos]._aData;
+
+                        // Cargo la grilla de subrubros
+                        generarTablaSubrubros(aData.id)
+                    });
+                },
+            });
+
+            $('.dataTables_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        generarTablaRubros();
+
+        // #endregion Grilla Rubros
+
+        // #region Grilla Subrubros
+
+        function generarTablaSubrubros(rubroId){
+            var oTable = $('#dataTables-subrubros').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Listado de Subrubros',
+                    }
+                ],
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("SubrubrosGrilla_Completo")',
+                    "data": { id: rubroId },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "descripcion",
+                        "title": 'Descripción',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                ],
+                "fnInitComplete": function (oSettings) {
+                    //On click in row, redirect to page Product of ID
+                    $(oTable.fnGetNodes()).click(function () {
+                        // Remover clase de otras filas
+                        $(oTable.fnGetNodes()).removeClass('fila-seleccionada');
+
+                        // Agregar clase a la fila clickeada
+                        $(this).addClass('fila-seleccionada');
+
+                        var iPos = oTable.fnGetPosition(this);
+                        var aData = oSettings.aoData[iPos]._aData;
+
+                        generarTablaMateriales(aData.id)
+                    });
+                },
+            });
+
+            $('.dataTables_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        // #endregion Grilla Subrubros
+
+        // #region Grilla Materiales
+
+        function generarTablaMateriales(materialId){
+            var oTable = $('#dataTables-materiales').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Listado de Materiales',
+                    }
+                ],
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("MaterialesGrilla_Completo")',
+                    "data": { id: materialId },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "nombre",
+                        "title": 'Código',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "descripcion",
+                        "title": 'Descripción',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                ],
+            });
+
+            $('.dataTables_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        // #endregion Grilla Materiales
+
+    });
+</script>
+
+

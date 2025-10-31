@@ -1,0 +1,804 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <link rel="icon" type="image/png" href="@Url.Content("~/Images/brand/favicon.png")" />
+    <meta content="text/html; charset=utf-8" http-equiv="Content-Type">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-control" content="no-cache">
+    <title>@ViewData["Title"] - Gepeto Amoblamientos</title>
+
+    <link href="@Url.Content("~/css/fileinput.css")" rel="stylesheet">
+    <link href="@Url.Content("~/plugins/bootstrap/css/bootstrap.min.css")" rel="stylesheet">
+    <link href="@Url.Content("~/css/style.css")" rel="stylesheet">
+    <link href="@Url.Content("~/css/plugins.css")" rel="stylesheet">
+    <link href="@Url.Content("~/css/icons.css")" rel="stylesheet">
+    <link href="@Url.Content("~/switcher/css/switcher.css")" rel="stylesheet">
+    @* <link href="@Url.Content("~/Content/bootstrapValidator.css")" rel="stylesheet"> *@
+    <link href="@Url.Content("~/css/formValidation.css")" rel="stylesheet">
+    <link href="@Url.Content("~/css/pnotify.css")" rel="stylesheet">
+    <link href="@Url.Content("~/css/pnotify.buttons.css")" rel="stylesheet">
+    <link href="@Url.Content("~/css/bootstrap-switch.css")" rel="stylesheet">
+    <link href="@Url.Content("~/plugins/Select2/select2.min.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/plugins/Select2/select2-bootstrap-5-theme.min.css")" rel="stylesheet" />
+    
+
+    <script src="@Url.Content("~/js/jquery.min.js")"></script>
+
+    <script src="@Url.Content("~/js/jquery.mask.min.js")"></script>
+    <script src="@Url.Content("~/js/numeral.min.js")"></script>
+    @*<script src="@Url.Content("~/Scripts/bootstrap.min.js")"></script>*@
+    <script src="@Url.Content("~/plugins/bootstrap/js/popper.min.js")"></script>
+    <script src="@Url.Content("~/plugins/bootstrap/js/bootstrap.min.js")"></script>
+    <script src="@Url.Content("~/js/jquery.sparkline.min.js")"></script>
+    <script src="@Url.Content("~/js/sticky.js")"></script>
+
+    @*<script src="@Url.Content("~/Content/Theme Sash/assets/js/form-elements.js")"></script>*@
+    <script src="@Url.Content("~/plugins/datatable/js/jquery.dataTables.min.js")"></script>
+    <script src="@Url.Content("~/plugins/datatable/js/dataTables.bootstrap5.js")"></script>
+    <script src="@Url.Content("~/plugins/datatable/js/dataTables.buttons.min.js")"></script>
+    <script src="@Url.Content("~/plugins/datatable/js/buttons.bootstrap5.min.js")"></script>
+    <script src="@Url.Content("~/plugins/datatable/js/jszip.min.js")"></script>
+    <script src="@Url.Content("~/plugins/datatable/pdfmake/pdfmake.min.js")"></script>
+    <script src="@Url.Content("~/plugins/datatable/pdfmake/vfs_fonts.js")"></script>
+    <script src="@Url.Content("~/plugins/datatable/js/buttons.html5.min.js")"></script>
+
+    @*<script src="@Url.Content("~/Content/Theme Sash/assets/plugins/datatable/js/buttons.print.min.js")"></script>*@
+    @*<script src="@Url.Content("~/Content/Theme Sash/assets/plugins/datatable/js/buttons.colVis.min.js")"></script>*@
+    <script src="@Url.Content("~/plugins/datatable/dataTables.responsive.min.js")"></script>
+    <script src="@Url.Content("~/plugins/datatable/responsive.bootstrap5.min.js")"></script>
+    <script src="@Url.Content("~/js/table-data.js")"></script>
+
+    <script src="@Url.Content("~/plugins/summernote/summernote1.js")"></script>
+    <script src="@Url.Content("~/js/summernote.js")"></script>
+
+    <script src="@Url.Content("~/js/bootstrap-switch.js")"></script>
+
+    @*<script src="@Url.Content("~/Content/Theme Sash/assets/js/custom.js")"></script>*@
+
+    <script src="@Url.Content("~/plugins/notify/js/notifIt.js")"></script>
+    <script src="@Url.Content("~/plugins/notify/js/jquery.growl.js")"></script>
+</head>
+<body class="app sidebar-mini ltr light-mode">
+    @await Html.PartialAsync("_IconoInformacion")
+
+    <style>
+        .datepicker {
+            z-index: 2000 !important;
+        }
+
+        .modal {
+            z-index: 1500 !important;
+        }
+
+        .page-title {
+            color: white;
+        }
+
+        .dataTables_filter {
+            text-align: left !important;
+            display: inline-block;
+        }
+
+        .dataTables_length {
+            display: inline;
+            float: right;
+        }
+
+        .buttons-excel {
+            background-color: #13bfa6 !important;
+            border-color: #35b9a6 !important;
+        }
+
+        .card-header .card-title small {
+            display: inline;
+        }
+
+        .card-header .card-title span {
+            margin-right: 5px
+        }
+
+        .modal-body-visualizar small {
+            display: inline;
+            color: #9aa0ac;
+            font-size: 0.875rem;
+            margin: -0.75rem 0 1rem;
+            line-height: 1.1;
+            font-weight: 400;
+        }
+
+        .modal-body-visualizar span {
+            margin-right: 5px;
+            font-weight: bold
+        }
+
+        .dt-buttons.btn-group {
+            position: relative !important;
+            inset-inline-start: 5px !important;
+        }
+
+        /* Customize the icon's position */
+        .fv-plugins-bootstrap5:not(.fv-plugins-bootstrap5-form-inline) label ~ .fv-plugins-icon {
+            /* top: 32px; */
+            top: 28px !important
+        }
+
+        .fv-plugins-bootstrap5 .row .fv-plugins-icon {
+            /* right: 12px; */
+            right: 0px;
+        }
+
+        .iconoAsteriscoMandatory {
+            color: #1170e4;
+        }
+
+        /*.select2-container--default .select2-selection--multiple .select2-selection__choice{
+            padding: 0 20px !important;
+        }*/
+
+        .marcaCampoObligatorio {
+            color: red;
+            font-weight: bold;
+        }
+
+        .page-header {
+            margin: 0.5rem 0rem 0.5rem
+        }
+
+        .container {
+            max-width: 97% !important;
+        }
+
+        .horizontal .hor-header .container, .horizontal .horizontal-main .container, .horizontal .horizontal-content .container {
+            max-width: 97% !important;
+            padding: 0;
+        }
+
+        .header {
+            padding-block-start: 0.3rem !important;
+            padding-block-end: 0.3rem !important;
+        }
+
+        .modal-xl {
+            width: 90% !important;
+            max-width: 100% !important;
+        }
+
+        .ui-pnotify-fade-in {
+            z-index: 999999 !important;
+        }
+
+        /* Alert Info Color */
+        .custom-notification-alert-info .notification {
+            color: #0c5460;
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+        }
+
+        .form-label {
+            display: contents
+        }
+
+        .ui-pnotify .alert-info {
+            color: #ffffff !important;
+            background-color: #45aaf2 !important;
+        }
+
+        .ui-pnotify .alert-danger {
+            color: #ffffff !important;
+            background-color: #ff002a !important;
+        }
+
+        .ui-pnotify .alert-success {
+            color: #ffffff !important;
+            background-color: #09ad95 !important;
+        }
+
+        .ui-pnotify .alert-warning {
+            color: #ffffff !important;
+            background-color: #f7b731 !important;
+        }
+
+        .enlace {
+            text-decoration: underline
+        }
+
+            .enlace:hover {
+                text-decoration: underline; /* Esto asegura que el subrayado se mantenga incluso cuando pasas el ratón por encima */
+            }
+
+            .enlace:visited {
+                text-decoration: underline;
+            }
+
+            .enlace:active {
+                text-decoration: underline;
+            }
+
+        body *::-webkit-scrollbar {
+            width: 10px !important
+        }
+
+        .grilla-filaroja{
+            background-color: rgb(249 107 107)
+        }
+
+        .grilla-filaamarilla {
+            background-color: rgb(255 249 176)
+        }
+
+        .grilla-filaverde {
+            background-color: rgb(156 229 138);
+        }
+
+        /* #region Menu */
+        
+        .side-menu .side-menu__icon {
+            color: black !important
+        }
+        
+        .side-menu .side-menu__item {
+            color: black !important
+        }
+
+        .botónPDF{
+            background-color: #920606 !important
+        }
+
+        /* #endregion Menu */
+    </style>
+
+    <div class="page">
+        <div class="page-main">
+            <!-- app-Header -->
+            <div class="app-header header sticky" style="@(ViewBag.Produccion == true ? "background-color:#f2905a" : "background-color:red;")">
+                <div class="container-fluid main-container">
+                    <div class="d-flex">
+                        <a aria-label="Hide Sidebar" class="app-sidebar__toggle" data-bs-toggle="sidebar" href="javascript:void(0)"></a>
+                        <!-- sidebar-toggle-->
+                        <a class="logo-horizontal " href="@Url.Action("Index","Home")">
+
+                            <img src="@Url.Content("~/images/brand/logo.png")" class="header-brand-img light-logo1"
+                                 alt="logo" style="height: 25px">
+                        </a>
+
+                        @if (ViewBag.Produccion == false)
+                        {
+                            <!-- Contenedor para centrar el texto -->
+                            <div class="flex-grow-1 d-flex justify-content-center">
+                                <p class="mb-0">@ViewBag.Database</p>
+                            </div>
+                        }
+
+
+                        <!-- LOGO -->
+                        @*<div class="main-header-center ms-3 d-none d-lg-block">
+                                <input type="text" class="form-control" id="typehead" placeholder="Search for results..." autocomplete="off">
+                                <button class="btn px-0 pt-2"><i class="fe fe-search" aria-hidden="true"></i></button>
+                            </div>*@
+                        <div class="d-flex order-lg-2 ms-auto header-right-icons">
+                            <div class="dropdown d-none">
+                                <a href="javascript:void(0)" class="nav-link icon" data-bs-toggle="dropdown">
+                                    <i class="fe fe-search"></i>
+                                </a>
+                                <div class="dropdown-menu header-search dropdown-menu-start">
+                                    <div class="input-group w-100 p-2">
+                                        <input type="text" class="form-control" placeholder="Search....">
+                                        <div class="input-group-text btn btn-primary">
+                                            <i class="fe fe-search" aria-hidden="true"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- SEARCH -->
+                            <button class="navbar-toggler navresponsive-toggler d-lg-none ms-auto collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent-4" aria-controls="navbarSupportedContent-4" aria-expanded="false" aria-label="Toggle navigation">
+                                <span class="navbar-toggler-icon fe fe-more-vertical"></span>
+                            </button>
+                            <div class="navbar navbar-collapse responsive-navbar p-0">
+                                <div class="navbar-collapse collapse" id="navbarSupportedContent-4">
+                                    <div class="d-flex order-lg-2">
+                                        <div class="dropdown d-flex profile-1">
+                                            <a href="javascript:void(0)" data-bs-toggle="dropdown" class="nav-link leading-none d-flex" aria-expanded="false">
+                                                @*<img src="../assets/images/users/21.jpg" alt="profile-user" class="avatar  profile-user brround cover-image">*@
+                                                @*<i class="fe fe-user"></i>*@
+                                                <span class="avatar avatar-sm brround bg-info">@ViewBag.Iniciales</span>
+                                            </a>
+                                            <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                                                <div class="drop-heading">
+                                                    <div class="text-center">
+                                                        <h5 class="text-dark mb-0 fs-14 fw-semibold">Usuario: @ViewBag.Usuario</h5>
+                                                        @*<small class="text-muted">Senior Admin</small>*@
+                                                    </div>
+                                                </div>
+                                                <div class="dropdown-divider m-0"></div>
+                                                <a class="dropdown-item" href="@Url.Action("CambiarPassword", "Account")">
+                                                    <i class="dropdown-icon fa fa-key"></i> Cambiar Contraseña
+                                                </a>
+                                                <a href="@Url.Action("LogOff", "Account")" class="dropdown-item">
+                                                    <i class="dropdown-icon fe fe-alert-circle"></i> Cerrar Sesión
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /app-Header -->
+        </div>
+        <!--APP-SIDEBAR-->
+        <div class="sticky">
+            <div class="app-sidebar__overlay" data-bs-toggle="sidebar"></div>
+            <div class="app-sidebar" style="@(ViewBag.Produccion == true ? "background-color:#f2905a" : "background-color:red;")">
+                <div class="side-header">
+                    @*<a class="header-brand1" href="index.html">
+                            <img src="../assets/images/brand/logo.png" class="header-brand-img desktop-logo" alt="logo">
+                            <img src="../assets/images/brand/logo-1.png" class="header-brand-img toggle-logo" alt="logo">
+                            <img src="../assets/images/brand/logo-2.png" class="header-brand-img light-logo" alt="logo">
+                            <img src="../assets/images/brand/logo-3.png" class="header-brand-img light-logo1" alt="logo">
+                        </a>*@
+                    <!-- LOGO -->
+                </div>
+                <div class="main-sidemenu">
+                    <div class="slide-left disabled" id="slide-left"><svg xmlns="http://www.w3.org/2000/svg" fill="#7b8191" width="24" height="24" viewBox="0 0 24 24"><path d="M13.293 6.293 7.586 12l5.707 5.707 1.414-1.414L10.414 12l4.293-4.293z" /></svg></div>
+                    <ul class="side-menu">
+                        <!-- Perfiles -->
+                        <li class="slide">
+                            <a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0)"><i class="side-menu__icon fe fe-user"></i><span class="side-menu__label">Perfiles</span><i class="angle fe fe-chevron-right"></i></a>
+                            <ul class="slide-menu">
+                                <li class="side-menu-label1"><a href="javascript:void(0)">Perfiles</a></li>
+                                <li><a href="@Url.Action("Buscador", "Personas")" class="slide-item"> Personas</a></li>
+                                <li><a href="@Url.Action("Buscador", "Clientes")" class="slide-item"> Clientes</a></li>
+                                <li><a href="@Url.Action("Buscador", "Proveedores")" class="slide-item"> Proveedores</a></li>
+                                <li><a href="@Url.Action("Buscador", "Empleados")" class="slide-item"> Empleados</a></li>
+                            </ul>
+                        </li>
+                        <!-- Presupuesto -->
+                        <li class="slide">
+                            <a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0)"><i class="side-menu__icon fa fa-calculator"></i><span class="side-menu__label">Presupuesto</span><i class="angle fe fe-chevron-right"></i></a>
+                            <ul class="slide-menu">
+                                <li class="side-menu-label1"><a href="javascript:void(0)">Presupuesto</a></li>
+                                <li><a href="@Url.Action("Buscador", "Presupuestos")" class="slide-item">Presupuestos</a></li>
+                            </ul>
+                        </li>
+                        <!-- Materiales -->
+                        <li class="slide">
+                            <a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0)"><i class="side-menu__icon fe fe-book-open"></i><span class="side-menu__label">Materiales</span><i class="angle fe fe-chevron-right"></i></a>
+                            <ul class="slide-menu">
+                                <li class="side-menu-label1"><a href="javascript:void(0)">Materiales</a></li>
+                                <li><a href="@Url.Action("Buscador", "Materiales")" class="slide-item">Materiales</a></li>
+                                <li><a href="@Url.Action("Buscador", "Rubros")" class="slide-item">Rubros</a></li>
+                                <li><a href="@Url.Action("BuscadorCompleto", "Rubros")" class="slide-item">Rubros Completo</a></li>
+                            </ul>
+                        </li>
+                        <!-- Administracion -->
+                        <li class="slide">
+                            <a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0)"><i class="side-menu__icon fe fe-book"></i><span class="side-menu__label">Administración</span><i class="angle fe fe-chevron-right"></i></a>
+                            <ul class="slide-menu">
+                                <li class="side-menu-label1"><a href="javascript:void(0)">Administración</a></li>
+                                <li><a href="@Url.Action("Buscador", "Ventas")" class="slide-item">Facturación</a></li>
+                                <li><a href="@Url.Action("CajaDiaria", "CajasDiarias")" class="slide-item">Cajas Diarias</a></li>
+                                <li><a href="@Url.Action("Buscador", "Tarjetas")" class="slide-item">Tarjetas</a></li>
+                                <li><a href="@Url.Action("Buscador", "CuentasBancarias")" class="slide-item">Cuentas Bancarias</a></li>
+                                <li><a href="@Url.Action("ChequesRecibidos", "CuentasBancarias")" class="slide-item">Cheques Recibidos</a></li>
+                                <li><a href="@Url.Action("Monederos", "Monedero")" class="slide-item">Monederos</a></li>
+                                <li><a href="@Url.Action("Buscador", "PuntosVentas")" class="slide-item">Puntos de Venta</a></li>
+                            </ul>
+                        </li>
+                        <!-- Contabilidad -->
+                        <li class="slide">
+                            <a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0)"><i class="side-menu__icon fa fa-balance-scale"></i><span class="side-menu__label">Contabilidad</span><i class="angle fe fe-chevron-right"></i></a>
+                            <ul class="slide-menu">
+                                <li class="side-menu-label1"><a href="javascript:void(0)">Contabilidad</a></li>
+                                <li><a href="@Url.Action("AsientosBuscador", "Contabilidad")" class="slide-item">Asientos</a></li>
+                                <li><a href="@Url.Action("PlanCuentas", "Contabilidad")" class="slide-item">Plan de cuentas</a></li>
+                                <li><a href="@Url.Action("Buscador", "Ejercicios")" class="slide-item">Ejercicios</a></li>
+                                <li><a href="@Url.Action("Buscador", "DolaresCotizaciones")" class="slide-item">Cotizaciones</a></li>
+                            </ul>
+                        </li>
+                        <!-- Auxiliares -->
+                        <li class="slide">
+                            <a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0)"><i class="side-menu__icon fe fe-slack"></i><span class="side-menu__label">Auxiliares</span><i class="angle fe fe-chevron-right"></i></a>
+                            <ul class="slide-menu">
+                                <li class="side-menu-label1"><a href="javascript:void(0)">Auxiliares</a></li>
+                                <li><a href="@Url.Action("Consultas", "Exportacion")" class="slide-item">Exportaciones</a></li>
+                                <li><a href="@Url.Action("Index", "Clasificadores")" class="slide-item">Clasificadores</a></li>
+                                <li><a href="@Url.Action("Buscador", "UnidadesMedidas")" class="slide-item">Unidades de Medidas</a></li>
+                                <li><a href="@Url.Action("Buscador", "Segmentos")" class="slide-item">Segmentos</a></li>
+                                <li><a href="@Url.Action("BuscadorTextos", "Presupuestos")" class="slide-item">Presupuestos Textos</a></li>
+                                <li><a href="@Url.Action("CondicionesContratacion", "ParametrosGenerales")" class="slide-item">Condiciones Contratación</a></li>
+                                <li><a href="@Url.Action("Buscador", "CorreosEnviados")" class="slide-item">Correos Enviados</a></li>
+                                <li><a href="@Url.Action("Buscador", "PuntosVentas")" class="slide-item">Puntos de Venta</a></li>
+
+                            </ul>
+                        </li>
+                        <!-- Seguridad -->
+                        <li class="slide">
+                            <a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0)"><i class="side-menu__icon fa fa-shield"></i><span class="side-menu__label">Seguridad</span><i class="angle fe fe-chevron-right"></i></a>
+                            <ul class="slide-menu">
+                                <li class="side-menu-label1"><a href="javascript:void(0)">Seguridad</a></li>
+                                <li><a href="@Url.Action("Usuarios", "Seguridad")" class="slide-item"> Usuarios</a></li>
+                                <li><a href="@Url.Action("Roles", "Seguridad")" class="slide-item"> Roles</a></li>
+                                <li><a href="@Url.Action("Buscador", "Alertas")" class="slide-item"> Alertas</a></li>
+                                <li><a href="@Url.Action("Buscador", "Errores")" class="slide-item"> Errores</a></li>
+
+                            </ul>
+                        </li>
+                        <!-- Favoritos -->
+                        <li class="slide">
+                            <a class="side-menu__item" data-bs-toggle="slide" href="javascript:void(0)"><i class="side-menu__icon glyphicon glyphicon-star"></i><span class="side-menu__label">Favoritos</span><i class="angle fe fe-chevron-right"></i></a>
+                            <ul class="slide-menu" id="ulDropdownFavoritos">
+                                @*ACÁ SE VAN A AGREGAR LAS OPCIONES DINAMICAMENTE*@
+                            </ul>
+                        </li>
+                    </ul>
+                    <div class="slide-right" id="slide-right">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="#7b8191"
+                             width="24" height="24" viewBox="0 0 24 24">
+                            <path d="M10.707 17.707 16.414 12l-5.707-5.707-1.414 1.414L13.586 12l-4.293 4.293z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <!--/APP-SIDEBAR-->
+        </div>
+
+        <!--app-content open-->
+        <div class="main-content app-content mt-0" style="background-color:#7cbfd6">
+            <div class="side-app">
+
+                <!-- container -->
+                <div class="main-container container-fluid">
+                    @RenderBody()
+                </div>
+            </div>
+        </div>
+        <!-- CONTAINER CLOSED -->
+        <!-- FOOTER -->
+        <footer class="footer">
+            <div class="container">
+                <div class="row align-items-center flex-row-reverse">
+                    <div class="col-md-12 col-sm-12 text-center" style="display:none">
+                        Copyright © <span id="year"></span> <a href="#">Sash</a>. Designed with <span class="fa fa-heart text-danger"></span> by <a href="#"> Spruko </a> All rights reserved.
+                    </div>
+                </div>
+            </div>
+        </footer>
+        <!-- FOOTER CLOSED -->
+        @*@Scripts.Render("~/bundles/jquery")*@
+        @RenderSection("scripts", required: false)
+    </div>
+
+
+
+    @*@Scripts.Render("~/bundles/jquery")
+        @RenderSection("scripts", required: false)*@
+
+<script src="@Url.Content("~/plugins/select2/select2.min.js")"></script>
+<script src="@Url.Content("~/plugins/select2/select2_locale_es.js")"></script>
+
+<script src="@Url.Content("~/plugins/sidebar/sidebar.js")"></script>
+    <script src="@Url.Content("~/plugins/p-scroll/perfect-scrollbar.js")"></script>
+    <script src="@Url.Content("~/plugins/sidemenu/sidemenu.js")"></script>
+    <script src="@Url.Content("~/js/custom.js")"></script>
+    <script src="@Url.Content("~/js/custom-swicher.js")"></script>
+    <script src="@Url.Content("~/switcher/js/switcher.js")"></script>
+    <script src="@Url.Content("~/plugins/bootstrap-datepicker/bootstrap-datepicker.js")"></script>
+    <script src="@Url.Content("~/plugins/date-picker/date-picker.js")"></script>
+    <script src="@Url.Content("~/plugins/date-picker/jquery-ui.js")"></script>
+
+
+
+    <script src="@Url.Content("~/js/formValidation.js")"></script>
+    <script src="@Url.Content("~/js/formValidation-Bootstrap5.min.js")"></script>
+    <script src="@Url.Content("~/js/formValidation-mandatory-icon.js")"></script>
+    <script src="@Url.Content("~/js/formValidation-tachyons.js")"></script>
+    <script src="@Url.Content("~/js/pnotify.custom.js")"></script>
+    <script src="@Url.Content("~/js/fileinput.js")"></script>
+    <script src="@Url.Content("~/js/jquery.blockUI.js")"></script>
+    <script src="@Url.Content("~/js/blockUI.build.js")"></script>
+    <script src="@Url.Content("~/js/moments.js")"></script>
+    <script src="@Url.Content("~/js/datetime-moment.js")"></script>
+    @await Html.PartialAsync("_Favoritos")
+
+    <script>
+        var idleTime = 0;
+
+        var languageDatatablesOptions = {
+            "sProcessing": "Procesando...",
+            "sLengthMenu": "Mostrar _MENU_ registros",
+            "sZeroRecords": "No se encontraron resultados",
+            "sEmptyTable": "Ningún dato disponible en esta tabla",
+            "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+            "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+            "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+            "sInfoPostFix": "",
+            "sSearch": "Buscar: ",
+            "sUrl": "",
+            "sInfoThousands": ",",
+            "sLoadingRecords": "Cargando...",
+            "oPaginate": {
+                "sFirst": "Primero",
+                "sLast": "Último",
+                "sNext": "Siguiente",
+                "sPrevious": "Anterior"
+            },
+            "oAria": {
+                "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+            }
+        }
+
+        function blanquearSelect2(elemento, formulario){
+            // Desactivar validación
+            formulario.disableValidator(elemento);
+
+            // Blanquear combo
+            $('#'+ elemento + '').val(null).trigger('change.select2');
+            setTimeout(() => {
+                fv.resetForm();
+            }, 10);
+            // Reactivar validación
+            formulario.enableValidator(elemento);
+        }
+
+        function mostrarNotificacionExito(mensaje){
+            new PNotify({
+                title: 'Éxito',
+                text: mensaje,
+                type: 'success',
+                hide: true,
+                delay: 3000,
+                styling: 'bootstrap3',
+                animation: 'slide'
+            });
+        }
+
+        function mostrarNotificacionAdvertencia(mensaje){
+            new PNotify({
+                title: 'Atención!',
+                text: mensaje,
+                type: 'warning',
+                hide: true,
+                delay: 5000,
+                styling: 'bootstrap3',
+                animation: 'slide'
+            });
+        }
+
+        function mostrarNotificacionError(mensaje){
+            new PNotify({
+                title: 'Error!',
+                text: mensaje,
+                type: 'error',
+                hide: true,
+                delay: 3000,
+                styling: 'bootstrap3',
+                animation: 'slide'
+            });
+        }
+
+        $(function () {
+            // #region Configuraciones Jquery Datatables
+
+            var format = 'DD/MM/YYYY';
+            $.fn.dataTable.moment('DD/MM/YYYY');
+
+            $.fn.dataTable.ext.type.order['moment-' + format + '-pre'] = function (d) {
+                return moment(d, format, true).unix();
+            };
+
+            // #endregion Configuraciones Jquery Datatables
+
+            var format = 'DD/MM/YYYY';
+            //$.fn.dataTable.moment('DD/MM/YYYY');
+
+            //$.fn.dataTable.ext.type.order['moment-' + format + '-pre'] = function (d) {
+            //    return moment(d, format, true).unix();
+            //};
+
+            $('input[type="search"]').focus();
+
+            //$('body').on('focus', '.datepickerEx', function () {
+            //    console.log("flaggg");
+            //    $(this).datepicker({
+            //        format: "dd/mm/yyyy",
+            //        startView: 1,
+            //        todayBtn: "linked",
+            //        language: "es",
+            //        autoclose: true
+            //    });
+            //});
+
+            $('body').on('focus', '.datepicker2', function () {
+
+                $(this).bootstrapdatepicker({
+                    format: "dd/mm/yyyy",
+                    startView: 1,
+                    todayBtn: "linked",
+                    language: "en",
+                    autoclose: true
+                });
+            });
+
+            $('body').on('click', '#btnAgregarFormDoc', function () {
+                $('#docModal').toggle();
+            });
+
+            $('body').on('click', '#btnAgregarForm', function () {
+                $('form[role="form"]:first').toggle();
+            });
+
+            $(document).on('focus',':input',function(){
+                $(this).attr('autocomplete','off');
+            });
+
+            $('body').off('click', '.main-content').on('click', '.main-content', function (event) {
+                $('.slide-menu.open').css('display', 'none');
+            });
+        });
+
+        $.fn.select2.defaults.set("theme", "bootstrap-5");
+        $.fn.select2.defaults.set("language", "es");
+
+        function clasificador(nombre, tabla, fvAux,valida, idGuardado) {
+
+            $('#' + nombre).select2({
+                maximumInputLength: 10,
+                multiple: true,
+                // initSelection: function (element, callback) {
+                //     if ($('#'+nombre).val() > 0) {
+                //         $.ajax({
+                //             type: "POST",
+                //             url: '@@Url.Action("GetClasificadorById", "Clasificadores")',
+                //             dataType: 'json',
+                //             data: { id: $('#'+nombre).val() },
+                //             success: function (data) {
+                //                 callback(data);
+                //             }
+                //         }).done(function () {
+                //             $('#s2id_'+nombre+' .select2-search-choice-close').css("display", "none");
+
+                //             $('#s2id_'+nombre+' .select2-search-field').prev().find('.select2-search-choice-close').css("display", "block");
+                //         });
+                //     }
+                // },
+                ajax: {
+                    url: '@Url.Action("GetClasificador", "Clasificadores")',
+                    dataType: 'json',
+                    type: 'POST',
+                    data: function (q, page) {
+                        if ($('#' + nombre).select2("val").length == 0) {
+                        
+                            return {
+                                tabla: tabla,
+                                term: q.term // search term
+                            };
+                        } else {
+                            return {
+                                tabla: tabla,
+                                term: q.term, // search term
+                                id: $('#' + nombre).select2("val")[$('#' + nombre).select2("val").length - 1]
+                            };
+                        }
+                    },
+                }
+            });
+
+            $('#' + nombre).on("select2:select", function (e) {
+                setTimeout(function() { 
+                    $('#select2-' + nombre +'-container .select2-selection__choice .select2-selection__choice__remove').css("display", "none");
+                    $('#select2-' + nombre + '-container .select2-selection__choice .select2-selection__choice__remove:last').css("display", "block");
+
+                    if ($('#' + nombre).select2("data")[$('#' + nombre).select2("val").length - 1] != null && e.params.data.ultimoNivel == false) {
+                        $('#'+nombre).select2("open");
+                    }
+
+                }, 100);
+
+                if (valida == true) {
+                    if ($(this).select2("data")[$(this).select2("val").length - 1] != null && e.params.data.ultimoNivel == true) {
+                        fvAux.updateFieldStatus(nombre, 'Valid');
+                    } else {
+                        fvAux.updateFieldStatus(nombre, 'Invalid');
+                    }
+                }
+            });
+
+            $('#' + nombre).on("select2:unselect", function (e) {
+                setTimeout(function() { 
+                    $('#select2-' + nombre +'-container .select2-selection__choice .select2-selection__choice__remove').css("display", "none");
+                    $('#select2-' + nombre + '-container .select2-selection__choice .select2-selection__choice__remove:last').css("display", "block");
+
+                    if ($('#' + nombre).select2("data")[$('#' + nombre).select2("val").length - 1] != null && e.params.data.ultimoNivel == false) {
+                        $('#'+nombre).select2("open");
+                    }
+                }, 100);
+
+                if (valida == true) {
+                    if ($(this).select2("data")[$(this).select2("val").length - 1] != null && e.params.data.ultimoNivel == true) {
+                        fvAux.updateFieldStatus(nombre, 'Valid');
+                    } else {
+                        fvAux.updateFieldStatus(nombre, 'Invalid');
+                    }
+                }
+            });
+        
+            if (idGuardado != 'undefined' && idGuardado > 0) {
+                $.ajax({
+                    type: "GET",
+                    url: '@Url.Action("GetClasificadorById", "Clasificadores")',
+                    dataType: 'json',
+                    data: { id: idGuardado },
+                    async:false,
+                    success: function(data) {
+
+                        $.each(data,
+                            function(key, value) {
+                                var option = new Option(value.text, value.id, true, true);
+                                $('#' + nombre).append(option).trigger('change');
+                            });
+
+                        $('#' + nombre).trigger({
+                            type: 'select2:select',
+                            params: {
+                                data: data[data.length-1]
+                            }
+                        });
+
+                    }
+                });
+            }
+        }
+
+        // ! Agregue esto para que cuando se haga click en el select, que se haga foco sobre el input de busqueda!
+        // $('select').on('select2:open', function (e) {
+        //     // Usamos setTimeout porque select2 todavía está renderizando el dropdown
+        //     setTimeout(function () {
+        //         // select2 pone el input de búsqueda con clase .select2-search__field
+        //         const searchField = $('.select2-container--open .select2-search__field');
+        //         if (searchField.length) {
+        //             searchField[0].focus();
+        //         }
+        //     }, 0);
+        // });
+
+        $(document).on('select2:open', function (e) {
+            setTimeout(function () {
+                const searchField = $('.select2-container--open .select2-search__field');
+                if (searchField.length) {
+                    searchField[0].focus();
+                }
+            }, 0);
+        });
+
+        function parseCurrency( num ) {
+            if (num.toString().indexOf(',') != -1)
+                return parseFloat( num.replace( /,/g, '') );
+            else
+                return parseFloat( num );
+        }
+
+        function parseCurrencyCommaSeparator(num) {
+            return parseFloat(num.replace(/\./g, '').replace(',', '.'));
+        }
+
+        function formatNumberCommaSeparator(num) {
+            return num.toLocaleString('es-ES', {
+                style: 'decimal',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+            });
+        }
+
+        function notifyCustom() {
+            notif({
+                msg: "<b>Success:</b> Well done Details Submitted Successfully",
+                type: "warning"
+            });
+        }
+
+    </script>
+</body>
+</html>

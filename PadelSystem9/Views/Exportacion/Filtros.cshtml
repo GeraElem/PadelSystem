@@ -1,0 +1,1112 @@
+﻿@using BusinessLogic
+@if (ViewBag.Alta == true)
+{
+    <form class="form-horizontal rowAlt" role="form" id="formFiltros">
+        <div class="panel panel-default">
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="col-lg-4 form-label-small">Tabla</label>
+                            <div class="col-lg-8">
+                                <select class="select form-control input-sm" style="width: 100%;" id="tabla" name="tabla">
+                                    <option></option>
+                                    @foreach (var item in ExportacionesDetallesAdmin.GetListByPasoAndSector(ViewBag.Exp_Id, "Selección"))
+                                    {
+                                        <option value="@item.Dic_Tablas.Tab_Id">@item.Dic_Tablas.Tab_Nom</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="col-lg-2 form-label-small">Campo</label>
+                            <div class="col-lg-10">
+                                <input type="text" class="form-control input-sm" name="campo" id="campo" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="col-lg-4 form-label-small">Operador/Función</label>
+                            <div class="col-lg-8">
+                                <input type="text" class="form-control input-sm" name="funcion" id="funcion" multiple="multiple"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="" class="col-lg-4 form-label-small">Campo 2</label>
+                            <div class="col-lg-8">
+                                <div class="btn-group btn-group-sm colorActive" data-toggle="buttons">
+                                    <label class="btn btn-default" style="font-size: 12px;">
+                                        <input type="radio" name="comparador" value="TC" id="">
+                                        Tabla/Campo
+                                    </label>
+                                    <label class="btn btn-default" style="font-size: 12px;">
+                                        <input type="radio" name="comparador" value="CN" id="">
+                                        Cons. Número
+                                    </label>
+                                    <label class="btn btn-default" style="font-size: 12px;">
+                                        <input type="radio" name="comparador" value="CT" id="">
+                                        Cons. Texto
+                                    </label>
+                                    <label class="btn btn-default" style="font-size: 12px;">
+                                        <input type="radio" name="comparador" value="VAR" id="">
+                                        Variable
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6" style="display: none" id="optTabla">
+                        <div class="form-group">
+                            <label class="col-lg-2 form-label-small">Tabla</label>
+                            <div class="col-lg-4">
+                                <select class="select form-control input-sm" style="width: 100%;" id="tabla2" name="tabla2">
+                                    <option></option>
+                                    @foreach (var item in ExportacionesDetallesAdmin.GetListByPasoAndSector(ViewBag.Exp_Id, "Selección"))
+                                    {
+                                        <option value="@item.Dic_Tablas.Tab_Id">@item.Dic_Tablas.Tab_Nom</option>
+                                    }
+                                </select>
+                            </div>
+                            <label class="col-lg-2 form-label-small">Campo</label>
+                            <div class="col-lg-4">
+                                <input type="text" class="form-control input-sm" name="campo2" id="campo2" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6" style="display: none" id="optConsNro">
+                        <div class="form-group">
+                            <label class="col-lg-2 form-label-small">Constante Numero</label>
+                            <div class="col-lg-10">
+                                <input type="text" class="form-control input-sm" name="numero" id="numero" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6" style="display: none" id="optConsTxt">
+                        <div class="form-group">
+                            <label class="col-lg-2 form-label-small">Constante Texto</label>
+                            <div class="col-lg-10">
+                                <input type="text" class="form-control input-sm" name="texto" id="texto" maxlength="50" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="col-lg-4 form-label-small">Nexo</label>
+                            <div class="col-lg-8">
+                                <select class="select form-control input-sm" style="width: 100%;" id="nexo" name="nexo">
+                                    <option></option>
+                                    @foreach (var item in ClasificadoresAdmin.GetList("Pasos Nexos"))
+                                    {
+                                        <option value="@item.Clas_Id">@item.Clas_Desc</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                    <div class="pull-right btn-Cont">
+                        <button type="submit" class="btn btn-success" id="btnGuardar">Guardar</button>
+                    </div>
+            </div>
+        </div>
+    </form>
+}
+<div class="row">
+    <div class="col-lg-12">
+        <div class="panel panel-default">
+            <div class="panel-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered table-hover" id="dataTables-example" style="min-width: 800px;">
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal Eliminar-->
+<div class="modal fade" id="confirmDelete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">Close</span></button>
+                <h4 class="modal-title" id="myModalLabel">Eliminar</h4>
+            </div>
+            <div class="modal-body">
+                ¿Confirma que desea eliminar el filtro?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary delete">Confirmar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="confirmEdit" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog" style="width: 90%;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">Close</span></button>
+                    <h4 class="modal-title">Editar</h4>
+                </div>
+                <form class="form-horizontal" id="formEdit" method="post">
+                    <div class="modal-body rowAlt">
+                        <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="col-lg-4 form-label-small">Tabla</label>
+                        <div class="col-lg-8">
+                            <select class="select form-control input-sm" style="width: 100%;" id="tablaEdit" name="tablaEdit">
+                                <option></option>
+                                @foreach (var item in ExportacionesDetallesAdmin.GetListByPasoAndSector(ViewBag.Exp_Id, "Selección"))
+                                {
+                                    <option value="@item.Dic_Tablas.Tab_Id">@item.Dic_Tablas.Tab_Nom</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="col-lg-2 form-label-small">Campo</label>
+                        <div class="col-lg-10">
+                            <input type="text" class="form-control input-sm" name="campoEdit" id="campoEdit" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="col-lg-4 form-label-small">Operador/Función</label>
+                        <div class="col-lg-8">
+                            <input type="text" class="form-control input-sm" name="funcionEdit" id="funcionEdit" multiple="multiple" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="" class="col-lg-4 form-label-small">Campo 2</label>
+                        <div class="col-lg-8">
+                            <div class="btn-group btn-group-sm colorActive" data-toggle="buttons">
+                                <label class="btn btn-default" style="font-size: 12px; ">
+                                    <input type="radio" name="comparadorEdit" value="TC" id="">
+                                    Tabla/Campo
+                                </label>
+                                <label class="btn btn-default" style="font-size: 12px; ">
+                                    <input type="radio" name="comparadorEdit" value="CN" id="">
+                                    Cons. Número
+                                </label>
+                                <label class="btn btn-default" style="font-size: 12px; ">
+                                    <input type="radio" name="comparadorEdit" value="CT" id="">
+                                    Cons. Texto
+                                </label>
+                                <label class="btn btn-default" style="font-size: 12px; ">
+                                    <input type="radio" name="comparadorEdit" value="VAR" id="">
+                                    Variable
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6" style="display:none" id="optTablaEdit">
+                    <div class="form-group">
+                        <label class="col-lg-2 form-label-small">Tabla</label>
+                        <div class="col-lg-4">
+                            <select class="select form-control input-sm" style="width: 100%;" id="tabla2Edit" name="tabla2Edit">
+                                <option></option>
+                                @foreach (var item in ExportacionesDetallesAdmin.GetListByPasoAndSector(ViewBag.Exp_Id, "Selección"))
+                                {
+                                    <option value="@item.Dic_Tablas.Tab_Id">@item.Dic_Tablas.Tab_Nom</option>
+                                }
+                            </select>
+                        </div>
+                        <label class="col-lg-2 form-label-small">Campo</label>
+                        <div class="col-lg-4">
+                            <input type="text" class="form-control input-sm" name="campo2Edit" id="campo2Edit" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6" style="display:none" id="optConsNroEdit">
+                    <div class="form-group">
+                        <label class="col-lg-2 form-label-small">Constante Numero</label>
+                        <div class="col-lg-10">
+                            <input type="text" class="form-control input-sm" name="numeroEdit" id="numeroEdit" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6" style="display:none" id="optConsTxtEdit">
+                    <div class="form-group">
+                        <label class="col-lg-2 form-label-small">Constante Texto</label>
+                        <div class="col-lg-10">
+                            <input type="text" class="form-control input-sm" name="textoEdit" id="textoEdit" maxlength="50" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="col-lg-4 form-label-small">Nexo</label>
+                        <div class="col-lg-8">
+                            <select class="select form-control input-sm" style="width: 100%;" id="nexoEdit" name="nexoEdit">
+                                <option></option>
+                                @foreach (var item in ClasificadoresAdmin.GetList("Pasos Nexos"))
+                                {
+                                    <option value="@item.Clas_Id">@item.Clas_Desc</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                        <div class="clearfix"></div>
+                    </div>
+                    <div class="modal-footer">
+                        @if (ViewBag.Alta == true)
+                        {
+                            <button type="submit" class="btn btn-primary" id="btnEditar">Confirmar</button>
+                        }
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+<script>
+    var id;
+    $(function() {
+
+        function generarTabla() {
+
+            $('#dataTables-example').dataTable({
+                "scrollX": true,
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 25,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("FiltrosGrilla")',
+                    "data": {id:$('#exportacionId').val() },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "tabla1",
+                        "title": 'Tabla',
+                        "render": function(data, type, full, meta) {
+                            return '<span id="tabla1Grid">' + data + '</span><input type="hidden" id="hiddenTab1" value="' + full['tabla1Id'] + '"/>';
+                        }
+                    },
+                    {
+                        "data": "campo1",
+                        "title": 'Campo',
+                        "render": function(data, type, full, meta) {
+                            return '<span id="campo1Grid">' + data + '</span><input type="hidden" id="hiddenCam1" value="' + full['campo1Id'] + '"/>';
+                        }
+                    },
+                    {
+                        "data": "operador",
+                        "title": 'Operador/Función',
+                        "render": function(data, type, full, meta) {
+                            return '<span id="operadorGrid">' + data + '</span><input type="hidden" id="hiddenOpe" value="' + full['operadorId'] + '"/>';
+                        }
+                    },
+                    {
+                        "data": "tabla2",
+                        "title": 'Tabla 2',
+                        "render": function(data, type, full, meta) {
+                            return '<span id="tabla2Grid">' + data + '</span><input type="hidden" id="hiddenTab2" value="' + full['tabla2Id'] + '"/>';
+                        }
+                    },
+                    {
+                        "data": "campo2",
+                        "title": 'Campo 2',
+                        "render": function(data, type, full, meta) {
+                            return '<span id="campo2Grid">' + data + '</span><input type="hidden" id="hiddenCam2" value="' + full['campo2Id'] + '"/>';
+                        }
+                    },
+                    {
+                        "data": "constanteNro",
+                        "title": 'Constante N°',
+                        "render": function(data, type, full, meta) {
+                            return '<span id="numeroGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "constanteTxt",
+                        "title": 'Constante Txt',
+                        "render": function(data, type, full, meta) {
+                            return '<span id="textoGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "variable",
+                        "title": 'Variable',
+                        "render": function(data, type, full, meta) {
+                            return '<span id="variableGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "nexo",
+                        "title": 'Nexo',
+                        "render": function(data, type, full, meta) {
+                            return '<span id="nexoGrid">' + data + '</span><input type="hidden" id="hiddenNex" value="' + full['nexoId'] + '"/>';
+                        }
+                    },
+                    {
+                        "data": "",
+                        "title": 'Acciones',
+                        "class": "claseAlign",
+                        "render": function(data, type, full, meta) {
+                            if ('@ViewBag.Alta' == 'True') {
+                                return '<button type="button" class="btn btn-success btn-sm editarRegistro" title="Editar" id="' + full['id'] + '" data-toggle="modal" data-target="#confirmEdit"><span class="glyphicon glyphicon-pencil"></span></button><button type="button" class="btn btn-success btn-sm preDelete" title="Eliminar" id="' + full['id'] + '" data-toggle="modal" data-target="#confirmDelete"><span class="glyphicon glyphicon-trash"></span></button>';
+                            } else {
+                                return '';
+                            }
+                        }
+                    }
+                ]
+            });
+
+            $('.dataTables_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        $('#tabla,#tabla2,#nexo,#tablaEdit,#tabla2Edit,#nexoEdit').select2();
+
+        $('#campo').select2({
+            allowClear: false,
+            placeholder: "Seleccione una tabla",
+            data: []
+        });
+
+        $('#campo').on("change", function () {
+            fv.revalidateField('campo');
+        });
+
+        $('#campo2').select2({
+            allowClear: false,
+            placeholder: "Seleccione una tabla",
+            data: []
+        });
+
+        $('#campo2').on("change", function () {
+            fv.revalidateField('campo2');
+        });
+
+        $('#funcion').select2({
+            maximumInputLength: 10,
+            placeholder: "Clasificador",
+            multiple: true,
+            ajax: {
+                url: '@Url.Action("GetClasificador", "Clasificadores")',
+                dataType: 'json',
+                type: 'POST',
+                data: function (term, page) {
+                    if ($('#funcion').select2("val").length == 0) {
+                        return {
+                            tabla: 'Pasos Operadores',
+                            q: term // search term
+                        };
+                    } else {
+                        return {
+                            tabla: 'Pasos Operadores',
+                            q: term, // search term
+                            id: $('#funcion').select2("val")[$('#funcion').select2("val").length - 1]
+                        };
+                    }
+                },
+                results: function (data, page) {
+                    return {
+                        results: data
+                    };
+                }
+            }
+        });
+        $('#funcion').on("change", function () {
+
+            $('.select2-search-choice-close').css("display", "none");
+            $('.select2-search-field').prev().find('.select2-search-choice-close').css("display", "block");
+
+            $('#funcion').select2('open');
+
+            //ValidateSelect2Multi($('#funcion').select2("val")[$('#funcion').select2("val").length - 1], $('#formFiltros'), 'funcion');
+        });
+
+        $('body').on('change', 'input[name="comparador"]', function () {
+            switch($('input[name="comparador"]:checked').val()) {
+            case 'TC':
+                $('#optConsNro').hide();
+                $('#optConsTxt').hide();
+                $('#optTabla').show();
+                $('#optAcu').hide();
+                break;
+            case 'CN':
+                $('#optConsNro').show();
+                $('#optConsTxt').hide();
+                $('#optTabla').hide();
+                $('#optAcu').hide();
+                break;
+            case 'CT':
+                $('#optConsNro').hide();
+                $('#optConsTxt').show();
+                $('#optTabla').hide();
+                $('#optAcu').hide();
+                break;
+            case 'VAR':
+                $('#optConsNro').hide();
+                $('#optConsTxt').hide();
+                $('#optTabla').hide();
+                break;
+            }
+        });
+
+        $('#tabla').on('change', function () {
+            fv.resetField('campo', true);
+            $('#campo').select2('destroy').select2({
+                allowClear: false,
+                placeholder: "Seleccione un campo",
+                data: []
+            });
+            $.ajax({
+                url: '@Url.Action("CamposTabla")',
+                type: 'POST',
+                data: { tablaId: $('#tabla').select2('val') },
+                success: function (results) {
+                    if (results.success) {
+                        $('#campo').select2('destroy').select2({
+                            allowClear: false,
+                            placeholder: "Seleccione un campo",
+                            data: results.msg
+                        });
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        $('#tabla2').on('change', function () {
+            fv.resetField('campo2', true);
+            $('#campo2').select2('destroy').select2({
+                allowClear: false,
+                placeholder: "Seleccione un campo",
+                data: []
+            });
+            $.ajax({
+                url: '@Url.Action("CamposTabla")',
+                type: 'POST',
+                data: { tablaId: $('#tabla2').select2('val') },
+                success: function (results) {
+                    if (results.success) {
+                        $('#campo2').select2('destroy').select2({
+                            allowClear: false,
+                            placeholder: "Seleccione un campo",
+                            data: results.msg
+                        });
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formFiltros'),
+            {
+                fields: {
+                    tabla: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    campo: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    funcion: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    numero: {
+                        validators: {
+                            numeric: {
+                                message: 'solo números'
+                            },
+                            notEmpty: {
+                                enabled: false,
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    tabla2: {
+                        enabled: false,
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    campo2: {
+                        enabled: false,
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    texto: {
+                        enabled: false,
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                case 'tabla':
+                                case 'campo':
+                                case 'funcion':
+                                case 'numero':
+                                case 'tabla2':
+                                case 'campo2':
+                                case 'texto':
+                                    return '.form-group';
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Exp_Id": $("#exportacionId").val(),
+                "RutPasDet_TabId": $("#tabla").select2("val"),
+                "RutPasDet_CamId": $("#campo").select2("val"),
+                "RutPasDet_Tab2Id": $("#tabla2").select2("val"),
+                "RutPasDet_Cam2Id": $("#campo2").select2("val"),
+                "RutPasDet_ConsAlf": $("#texto").val(),
+                "RutPasDet_ConsNum": $("#numero").val(),
+                "Clas_PasOpe_Id": $('#funcion').select2("val")[$('#funcion').select2("val").length - 1],
+                "RutPasDet_Var": $('input[name="comparador"]:checked').val() == "VAR",
+                "Clas_PasNex_Id": $('#nexo').select2("val")
+            };
+
+            $.ajax({
+                url: '@Url.Action("Filtros")',
+                type: 'POST',
+                data: JSON.stringify(sessionData),
+                contentType: "application/json",
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Exito!',
+                            text: 'Dato guardado exitosamente',
+                            type: 'success',
+                            hide: true,
+                            styling: 'bootstrap3',
+                            delay: 2000,
+                        });
+
+                        $('#tabla,#tabla2,#campo,#campo2,#nexo,#funcion').select2('data', null);
+                        $('#numero,#texto').val('');
+                        fv.resetForm();
+
+                        generarTabla();
+
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        //**************************
+        //JAVASCRIPT DE ELIMINAR
+        //**************************
+
+        $('body').on('click', 'button.preDelete', function () {
+            id = this.id;
+            $(this).parent().parent().find('td').css('background-color', 'red');
+        });
+
+        $('button.delete').click(function () {
+            $.ajax({
+                url: '@Url.Action("Delete")',
+                data: { id: id },
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Exito!',
+                            text: 'Dato eliminado exitosamente',
+                            type: 'success',
+                            hide: true,
+                            styling: 'bootstrap3',
+                            delay: 2000,
+                        });
+
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                    id = null;
+                    $('#confirmDelete').modal('hide');
+
+                },
+                type: "POST"
+            });
+        });
+
+        $('#confirmDelete,#confirmEdit').on('hidden.bs.modal', function (e) {
+            $('td').css('background-color', '');
+            if (id == null)
+            {
+                generarTabla();
+            }
+        });
+
+        //**************************
+        //FIN JAVASCRIPT DE ELIMINAR
+        //**************************
+
+        $('#campoEdit').select2({
+            allowClear: false,
+            placeholder: "Seleccione una tabla",
+            data: []
+        });
+
+        $('#campoEdit').on("change", function () {
+            fvEdit.revalidateField('campoEdit');
+        });
+
+        $('#campo2Edit').select2({
+            allowClear: false,
+            placeholder: "Seleccione una tabla",
+            data: []
+        });
+
+        $('#campo2Edit').on("change", function () {
+            fvEdit.revalidateField('campo2Edit');
+        });
+
+        $('#funcionEdit').select2({
+            maximumInputLength: 10,
+            multiple: true,
+            ajax: {
+                url: '@Url.Action("GetClasificador", "Clasificadores")',
+                dataType: 'json',
+                type: 'POST',
+                data: function (term, page) {
+                    if ($('#funcionEdit').select2("val").length == 0) {
+                        return {
+                            tabla: 'Pasos Operadores',
+                            q: term // search term
+                        };
+                    } else {
+                        return {
+                            tabla: 'Pasos Operadores',
+                            q: term, // search term
+                            id: $('#funcionEdit').select2("val")[$('#funcionEdit').select2("val").length - 1]
+                        };
+                    }
+                },
+                results: function (data, page) {
+                    return {
+                        results: data
+                    };
+                }
+            }
+        });
+        $('#funcionEdit').on("change", function () {
+
+            $('.select2-search-choice-close').css("display", "none");
+            $('.select2-search-field').prev().find('.select2-search-choice-close').css("display", "block");
+
+            $('#funcionEdit').select2('open');
+
+            ValidateSelect2Multi($('#funcionEdit').select2("val")[$('#funcionEdit').select2("val").length - 1], $('#formEdit'), 'funcionEdit');
+        });
+
+        $('body').on('change', 'input[name="comparadorEdit"]', function () {
+            switch ($('input[name="comparadorEdit"]:checked').val()) {
+            case 'TC':
+                $('#optConsNroEdit').hide();
+                $('#optConsTxtEdit').hide();
+                $('#optTablaEdit').show();
+                $('#optAcuEdit').hide();
+                break;
+            case 'CN':
+                $('#optConsNroEdit').show();
+                $('#optConsTxtEdit').hide();
+                $('#optTablaEdit').hide();
+                $('#optAcuEdit').hide();
+                break;
+            case 'CT':
+                $('#optConsNroEdit').hide();
+                $('#optConsTxtEdit').show();
+                $('#optTablaEdit').hide();
+                $('#optAcuEdit').hide();
+                break;
+            case 'VAR':
+                $('#optConsNroEdit').hide();
+                $('#optConsTxtEdit').hide();
+                $('#optTablaEdit').hide();
+                break;
+            }
+        });
+
+        $('#tablaEdit').on('change', function () {
+            fvEdit.resetField('campoEdit', true);
+            $('#campoEdit').select2('destroy').select2({
+                allowClear: false,
+                placeholder: "Seleccione un campo",
+                data: []
+            });
+            $.ajax({
+                url: '@Url.Action("CamposTabla")',
+                type: 'POST',
+                async: false,
+                data: { tablaId: $('#tablaEdit').select2('val') },
+                success: function (results) {
+                    if (results.success) {
+                        $('#campoEdit').select2('destroy').select2({
+                            allowClear: false,
+                            placeholder: "Seleccione un campo",
+                            data: results.msg
+                        });
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        $('#tabla2Edit').on('change', function () {
+            fvEdit.resetField('campo2Edit', true);
+            $('#campo2Edit').select2('destroy').select2({
+                allowClear: false,
+                placeholder: "Seleccione un campo",
+                data: []
+            });
+            $.ajax({
+                url: '@Url.Action("CamposTabla")',
+                type: 'POST',
+                async: false,
+                data: { tablaId: $('#tabla2Edit').select2('val') },
+                success: function (results) {
+                    if (results.success) {
+                        $('#campo2Edit').select2('destroy').select2({
+                            allowClear: false,
+                            placeholder: "Seleccione un campo",
+                            data: results.msg
+                        });
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        const fvEdit = FormValidation.formValidation(
+            document.getElementById('formEdit'),
+            {
+                fields: {
+                    tablaEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    campoEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    funcionEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    numeroEdit: {
+                        validators: {
+                            numeric: {
+                                message: 'solo números'
+                            },
+                            notEmpty: {
+                                enabled: false,
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    tabla2Edit: {
+                        enabled: false,
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    campo2Edit: {
+                        enabled: false,
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    textoEdit: {
+                        enabled: false,
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                case 'tablaEdit':
+                                case 'campoEdit':
+                                case 'funcionEdit':
+                                case 'numeroEdit':
+                                case 'tabla2Edit':
+                                case 'campo2Edit':
+                                case 'textoEdit':
+                                    return '.form-group';
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "ExpDet_Id": id,
+                "Exp_Id": $("#exportacionId").val(),
+                "RutPasDet_TabId": $("#tablaEdit").select2("val"),
+                "RutPasDet_CamId": $("#campoEdit").select2("val"),
+                "RutPasDet_Tab2Id": $("#tabla2Edit").select2("val"),
+                "RutPasDet_Cam2Id": $("#campo2Edit").select2("val"),
+                "RutPasDet_ConsAlf": $("#textoEdit").val(),
+                "RutPasDet_ConsNum": parseFloat($("#numeroEdit").val()),
+                "Clas_PasOpe_Id": $('#funcionEdit').select2("val")[$('#funcionEdit').select2("val").length - 1],
+                "RutPasDet_Var": $('input[name="comparador"]:checked').val() == "VAR",
+                "Clas_PasNex_Id": $('#nexoEdit').select2("val")
+            };
+
+            $.ajax({
+                url: '@Url.Action("Filtros")',
+                type: 'POST',
+                data: JSON.stringify(sessionData),
+                contentType: "application/json",
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Exito!',
+                            text: 'Dato guardado exitosamente',
+                            type: 'success',
+                            hide: true,
+                            styling: 'bootstrap3',
+                            delay: 2000,
+                        });
+
+                        $('#tablaEdit,#tabla2Edit,#campoEdit,#campo2Edit,#nexoEdit,#funcionEdit').select2('data', null);
+                        $('#numeroEdit,#textoEdit').val('');
+                        fvEdit.resetForm();
+
+                        generarTabla();
+
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: false,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        $('body').off('click', '#dataTables-example .editarRegistro').on('click', '#dataTables-example .editarRegistro', function () {
+            id = this.id;
+            $(this).parent().parent().find('td').css('background-color', 'yellow');
+
+
+            $('#tablaEdit').select2('val', '' + $(this).parents('tr').find('#hiddenTab1').val() + '');
+            $('#tablaEdit').change();
+            $('#campoEdit').select2('val', '' + $(this).parents('tr').find('#hiddenCam1').val() + '');
+
+            if ($(this).parents('tr').find('#hiddenOpe').val() != '') {
+                $.ajax({
+                    type: "POST",
+                    url: '@Url.Action("GetClasificadorById", "Clasificadores")',
+                    dataType: 'json',
+                    data: { id: $(this).parents('tr').find('#hiddenOpe').val(), tabla: 'Pasos Operadores' },
+                    success: function (data) {
+                        $('#funcionEdit').select2('data', data);
+                    }
+                }).done(function () {
+                    $('.select2-search-choice-close').css("display", "none");
+
+                    $('.select2-search-field').prev().find('.select2-search-choice-close').css("display", "block");
+                });
+            }
+
+            if ($(this).parents('tr').find('#numeroGrid').text() != '') {
+                $('input[name="comparadorEdit"][value="TC"]').parent().removeClass('active');
+                $('input[name="comparadorEdit"][value="CT"]').parent().removeClass('active');
+                $('input[name="comparadorEdit"][value="ACU"]').parent().removeClass('active');
+                $('input[name="comparadorEdit"][value="CN"]').prop('checked', true);
+                $('input[name="comparadorEdit"][value="CN"]').parent().addClass('active');
+                $('input[name="comparadorEdit"]').change();
+                $('#numeroEdit').val($(this).parents('tr').find('#numeroGrid').text());
+
+            } else if ($(this).parents('tr').find('#textoGrid').text() != '') {
+                $('input[name="comparadorEdit"][value="TC"]').parent().removeClass('active');
+                $('input[name="comparadorEdit"][value="CN"]').parent().removeClass('active');
+                $('input[name="comparadorEdit"][value="VAR"]').parent().removeClass('active');
+                $('input[name="comparadorEdit"][value="CT"]').prop('checked', true);
+                $('input[name="comparadorEdit"][value="CT"]').parent().addClass('active');
+                $('input[name="comparadorEdit"]').change();
+                $('#textoEdit').val($(this).parents('tr').find('#textoGrid').text());
+
+            } else if ($(this).parents('tr').find('#hiddenTab2').val() != '') {
+                $('input[name="comparadorEdit"][value="CN"]').parent().removeClass('active');
+                $('input[name="comparadorEdit"][value="CT"]').parent().removeClass('active');
+                $('input[name="comparadorEdit"][value="VAR"]').parent().removeClass('active');
+                $('input[name="comparadorEdit"][value="TC"]').prop('checked', true);
+                $('input[name="comparadorEdit"][value="TC"]').parent().addClass('active');
+                $('input[name="comparadorEdit"]').change();
+
+                $('#tabla2Edit').select2('val', '' + $(this).parents('tr').find('#hiddenTab2').val() + '');
+                $('#tabla2Edit').change();
+                $('#campo2Edit').select2('val', '' + $(this).parents('tr').find('#hiddenCam2').val() + '');
+
+            } else if ($(this).parents('tr').find('#hiddenAcu').val() != '') {
+                $('input[name="comparadorEdit"][value="CN"]').parent().removeClass('active');
+                $('input[name="comparadorEdit"][value="CT"]').parent().removeClass('active');
+                $('input[name="comparadorEdit"][value="TC"]').parent().removeClass('active');
+                $('input[name="comparadorEdit"][value="VAR"]').prop('checked', true);
+                $('input[name="comparadorEdit"][value="VAR"]').parent().addClass('active');
+                $('input[name="comparadorEdit"]').change();
+            }
+
+            $('#nexoEdit').select2('data', null);
+            if ($(this).parents('tr').find('#hiddenNex').val() != '') {
+                $('#nexoEdit').select2('val', '' + $(this).parents('tr').find('#hiddenNex').val() + '');
+            }
+        });
+
+        generarTabla();
+    });
+</script>

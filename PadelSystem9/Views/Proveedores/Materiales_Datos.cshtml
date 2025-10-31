@@ -1,0 +1,145 @@
+﻿@model DataAccess.ProveedoresMateriales
+@using System
+<form class="form-horizontal rowAlt" role="form" id="formPrincipal">
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Material <span class="marcaCampoObligatorio"> *</span></label>
+                            <select class="form-control input-sm" style="width: 100%;" id="material" name="material">
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Código Proveedor</label>
+                            <input type="text" class="input-sm form-control" id="codigo" name="codigo" maxlength="50" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <div class="col-lg-12">
+                            <label class="form-label">Observación</label>
+                            <textarea rows="2" class="form-control input-sm" name="observacion" id="observacion"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="pull-right btn-Cont">
+                <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+    $(function () {
+        function cargarMateriales() {
+            $.ajax({
+                url: '@Url.Action("GetMaterialesSinAsociarAlProveedor", "Materiales")',
+                "data": {
+                    id: $('#provId').val(),
+                    materialId: $("#materialId").val(),
+                },
+                dataType: 'json',
+                type: 'GET',
+                success: function (data) {
+                    $('#material').empty().trigger("change.select2");
+
+                    $('#material').select2({
+                        data: data,
+                    });
+                    $("#material").val('@Model.Mat_Id').trigger('change.select2');
+                }
+            });
+        }
+
+        cargarMateriales();
+
+        $('#material').on("change", function () {
+            fv.revalidateField('material');
+        });
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    material: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "ProvMat_Id": $("#provMatId").val(),
+                "Prov_Id": $("#provId").val(),
+                "Mat_Id": $("#material").val(),
+                "ProvMat_CodigoProveedor": $("#codigo").val(),
+                "ProvMat_Activo": 1,
+                "ProvMat_Obs": $("#observacion").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Materiales")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Éxito',
+                            text: "Registro actualizado exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                        fv.resetForm();
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+    });
+</script>
+@if (Model != null)
+{
+    <script>
+        $(function () {
+            
+            $("#codigo").val('@(Model.ProvMat_CodigoProveedor ?? "")');
+            $("#observacion").val('@Html.Raw(Model.ProvMat_Obs ?? "")');
+        });
+    </script>
+}

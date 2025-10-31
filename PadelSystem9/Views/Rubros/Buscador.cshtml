@@ -1,0 +1,302 @@
+﻿@{
+    ViewData["Title"] = "Rubros";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="page-header">
+    <h1 class="page-title">Rubros</h1>
+    <div>
+        <button type="button" class="btn btn-info  btn-block" id="btnAgregarForm"><i class="fa fa-plus"></i> Agregar</button>
+    </div>
+</div>
+
+<!-- Formulario Agregar -->
+@if (ViewBag.Alta == true)
+{
+    <form class="form-horizontal rowAlt" role="form" id="formPrincipal" style="display: none">
+
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-1">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Código</label>
+                                <input type="text" class="form-control input-sm" name="codigo" id="codigo" value="@ViewBag.ProximoCodigoAGuardar" disabled />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Descripción</label><span class="marcaCampoObligatorio"> *</span>
+                                <input type="text" class="form-control input-sm" name="descripcion" id="descripcion" maxlength="100"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-1">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label style="display: block;">Fabricado</label>
+                                <input type="checkbox" name="fabricado" id="fabricado" data-on-color="info" data-on-text="SI" data-off-text="NO" checked="false" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-1">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label style="display: block;">Subrubro</label>
+                                <input type="checkbox" name="subrubro" id="subrubro" data-on-color="info" data-on-text="SI" data-off-text="NO" checked="false" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2" id="divUnidadMedida">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label class="form-label">Unidad de Medida </label>
+                                <select class="form-control input-sm" style="width: 100%;" id="unidadDeMedida" name="unidadDeMedida">
+                                    <option></option>
+                                    @foreach (var item in BusinessLogic.UnidadesMedidasAdmin.GetList())
+                                    {
+                                        <option value="@item.UnidMed_Id">@item.UnidMed_Nombre</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Observación</label>
+                                <textarea rows="2" class="form-control input-sm" name="observacion" id="observacion"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="pull-right btn-Cont">
+                    <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+
+                </div>
+            </div>
+        </div>
+    </form>
+}
+
+<!-- Grilla -->
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="">
+                    <table class="table table-striped table-bordered table-hover" style="cursor: pointer" title="Editar" id="dataTables-example" width="100%">
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(function() {
+        // #region Grilla
+
+        function generarTabla(){
+            var oTable = $('#dataTables-example').dataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Listado de Rubros',
+                    }
+                ],
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("BuscadorGrilla")',
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "codigo",
+                        "title": 'Código',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "descripcion",
+                        "title": 'Descripción',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "unidadMedida",
+                        "title": 'Unid. Med.',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "subrubro",
+                        "title": 'Subrubro',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fabricado",
+                        "title": 'Fabricado',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "activo",
+                        "title": 'Act.',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "observaciones",
+                        "title": 'Observaciones',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                ],
+                "fnInitComplete": function (oSettings) {
+                    //On click in row, redirect to page Product of ID
+                    $(oTable.fnGetNodes()).click(function () {
+                        var iPos = oTable.fnGetPosition(this);
+                        var aData = oSettings.aoData[iPos]._aData;
+                        //redirect
+                        document.location.href = "@Url.Action("Index")/?id=" + aData.id;
+                    });
+                },
+            });
+
+            $('.dataTables_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        // #endregion Grilla
+
+        // #region Agregar
+
+        $("[name='subrubro'], [name='fabricado']").bootstrapSwitch('state', false, false);
+
+        $("[name='subrubro']").on('switchChange.bootstrapSwitch', function (event, state) {
+            if (state == false) {
+                $('#divUnidadMedida').show();
+                fv.enableValidator("unidadDeMedida");
+            }
+            else {
+                $('#divUnidadMedida').hide();
+                fv.disableValidator("unidadDeMedida");
+            }
+        });
+
+        $("#unidadDeMedida").select2();
+
+        $('#unidadDeMedida').on("change", function () {
+            fv.revalidateField('unidadDeMedida');
+        });
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    descripcion: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    unidadDeMedida: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Rub_Codigo": $("#codigo").val(),
+                "Rub_Descripcion": $("#descripcion").val(),
+                "Rub_Subrubro": $('[name="subrubro"]').bootstrapSwitch('state'),
+                "Rub_Fabricado": $('[name="fabricado"]').bootstrapSwitch('state'),
+                "UnidMed_Id": $("#divUnidadMedida").css("display") == "block" ? $("#unidadDeMedida").val() : null,
+                "Rub_Activo": 1,
+                "Rub_Obs": $("#observacion").val(),
+            };
+            $.ajax({
+                url: '@Url.Action("Rubros")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        mostrarNotificacionExito("Registro guardado exitosamente");
+                        document.location.href = "@Url.Action("Index")/?id=" + results.rubId;
+
+                    } else {
+                        mostrarNotificacionError(results.msg);
+                    }
+                }
+            });
+        });
+
+        fv.enableValidator("unidadDeMedida");
+
+        // #endregion Agregar
+
+        generarTabla();
+    });
+</script>
+
+

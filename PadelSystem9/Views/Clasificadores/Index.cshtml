@@ -1,0 +1,690 @@
+﻿@{
+    ViewData["Title"] = "Clasificadores";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@using BusinessLogic
+<div class="page-header">
+    <h1 class="page-title">Clasificadores</h1>
+</div>
+
+<form class="form-horizontal rowAlt" role="form" id="formUsuarios">
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="@(ViewBag.Alta == true ? "col-lg-10" : "col-lg-12")">
+                    <div class="form-group">
+
+                        <label class="form-label">Clasificador</label>
+                        <select class="form-control form-select" id="tablas">
+                            <option></option>
+                            @foreach (var item in ClasificadoresAdmin.GetTablas())
+                            {
+                                <option value="@item">@item</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                @if (ViewBag.Alta == true)
+                {
+                    <div class="col-lg-2" id="btnNuevo" @*style="display : none;"*@>
+                        <button type="button" style="margin-top:22px;" class="btn btn-info verFormClasif"><span class="glyphicon glyphicon-plus"></span></button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</form>
+
+
+<div class="card contentHide" style="display:none">
+    <div class="card-body">
+        <form class="form-horizontal rowAlt" id="formClasificador" method="post">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label class="form-label">Descripción <span class="marcaCampoObligatorio"> *</span></label>
+                        <input class="form-control input-sm" name="desc" id="desc" maxlength="100">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label class="form-label">Abreviatura <span class="marcaCampoObligatorio"> *</span></label>
+                        <input class="form-control input-sm" id="abrev" name="abrev" maxlength="5">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label class="form-label">Depende de</label>
+                        @*<select class="form-control form-select" id="padre" name="padre" multiple="multiple" style="width:100%"></select>*@
+                        @* <input type="text" style="width: 100%;" class="form-control input-sm" tabindex="3" id="padre" name="padre" multiple="multiple" /> *@
+                        <select class="input-sm form-control" id="padre" name="padre"></select>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label class="form-label">F. Baja</label>
+                        @*<input type="text" class="input-sm form-control datepicker" id="fechaBaja" name="fechaBaja" />*@
+                        <input type="text" class="form-control datepicker2" id="fechaBaja" name="fechaBaja" />
+                    </div>
+                </div>
+            </div>
+            <div class="pull-right btn-Cont">
+                <button type="submit" class="btn btn-info btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                <button type="button" class="btn btn-default btn-rounded verFormClasif"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row" id="divTablaClasificadores" style="display:none">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered border-bottom dataTable no-footer" id="dataTables-example"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Edit-->
+<div class="modal fade" id="confirmEdit" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" style="width: 90%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Editar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <form class="form-horizontal rowAlt" id="formEdit" method="post">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="form-label">Descripción <span class="marcaCampoObligatorio"> *</span></label>
+                                <input class="form-control" name="descEdit" id="descEdit" maxlength="100">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="form-label">Abreviatura <span class="marcaCampoObligatorio"> *</span></label>
+                                <input class="form-control" id="abrevEdit" name="abrevEdit" maxlength="5">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="form-label">Depende de</label>
+                                @*<select class="form-control form-select" id="padreEdit" name="padreEdit" multiple="multiple" style="width:100%"></select>*@
+                                @* <input type="text" style="width: 100%;" class="form-control input-sm" tabindex="11" id="padreEdit" name="padreEdit" /> *@
+                                <select class="input-sm form-control" id="padreEdit" name="padreEdit"></select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="form-label">F. Baja</label>
+                                <input type="text" class="input-sm form-control datepicker2" id="fechaBajaEdit" name="fechaBajaEdit" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    @if (ViewBag.Alta == true)
+                    {
+                        <button type="submit" class="btn btn-info btn-rounded" id="btnEditar"><i class="fa fa-check"></i> Confirmar</button>
+                    }
+                    <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="confirmDelete" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Eliminar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                Confirma que desea eliminar el registro?
+            </div>
+            <div class="modal-footer">
+                @if (ViewBag.Alta == true)
+                {
+                    <button type="button" class="btn btn-info btn-rounded deleteConfirmar"><i class="fa fa-check"></i> Confirmar</button>
+                }
+                <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    var id;
+    $(function () {
+        function generarTabla() {
+
+            $('#dataTables-example').DataTable({
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Listado de Clasificadores',
+                    }
+                ],
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 25,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("Grilla")',
+                    "data": { tabla: $('#tablas').select2('val') },
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "desc",
+                        "title": 'Descripción',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="descGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "abrev",
+                        "title": 'Abrev.',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="abrevGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "depende",
+                        "title": 'Depende de',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="dependeGrid">' + data + '</span><input type="hidden" id="hiddenDepende" value="' + full['dependeId'] + '"/>';
+                        }
+                    },
+                    {
+                        "data": "ultimoNivel",
+                        "title": 'Ultimo Nivel',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="datoObligGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fechaAlta",
+                        "title": 'Fecha Alta',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="fechaAltaGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "fechaBaja",
+                        "title": 'Fecha Baja',
+                        "render": function (data, type, full, meta) {
+                            return '<span id="fechaBajaGrid">' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "",
+                        "title": 'Acciones',
+                        "class": "claseAlign",
+                        "render": function (data, type, full, meta) {
+
+                            if ('@ViewBag.Alta' == 'True' && full['interno'] == false){
+                                return '<button type="button" class="btn btn-success btn-sm editarRegistro" title="Editar" id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#confirmEdit"><span class="glyphicon glyphicon-pencil"></span></button>' +
+                                    '<button type="button" class="btn btn-danger btn-sm preDelete" title="Eliminar" id="' + full['id'] + '" data-bs-toggle="modal" data-bs-target="#confirmDelete"><span class="glyphicon glyphicon-trash"></span></button>';
+                            }
+                            return '';
+                        }
+                    }
+                ],
+            });
+
+            $('.dataTables_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        $('.verFormClasif').on('click', function () {
+            $('.contentHide').toggle();
+            $('#desc').focus();
+        });
+
+        // #region Agregar
+
+        $('#fechaBaja').on("change", function () {
+            fv.revalidateField('fechaBaja');
+        });
+
+        $("#tablas").select2({
+            placeholder: "Seleccione una tabla",
+            allowClear: false
+        });
+
+        $('#tablas').change(function () {
+            fv.resetForm();
+
+            $('.contentHide').hide();
+            $('#btnNuevo').show();
+            $('#divTablaClasificadores').show();
+            generarTabla();
+
+            if ($(this).val() == 'Bancos') {
+                $('#abrev').attr('maxlength', '3');
+                //$('#formClasificador').bootstrapValidator('enableFieldValidators', 'abrev', true);
+                fv.enableValidator("abrev");
+            } else {
+                $('#abrev').attr('maxlength', '5');
+                //$('#formClasificador').bootstrapValidator('enableFieldValidators', 'abrev', false);
+                fv.disableValidator("abrev");
+            }
+            $('#padre').empty().trigger("change.select2");
+            clasificador('padre', $('#tablas').select2('data')[0].text, fv, false);
+        });
+
+        // $("#padre").select2({
+        //     //maximumInputLength: 10,
+        //     //placeholder: "Clasificador",
+        //     //multiple: true,
+        //     ajax: {
+        //         url: '@Url.Action("GetClasificador", "Clasificadores")',
+        //         dataType: 'json',
+        //         type: 'POST',
+        //         data: function (term, page) {
+        //             if ($("#padre").select2("val").length == 0) {
+        //                 return {
+        //                     tabla: $('#tablas').select2('val'),
+        //                     q: term // search term
+        //                 };
+        //             } else {
+        //                 return {
+        //                     tabla: $('#tablas').select2('val'),
+        //                     q: term, // search term
+        //                     id: $("#padre").select2("val")[$("#padre").select2("val").length - 1]
+        //                 };
+        //             }
+        //         },
+        //         results: function (data, page) {
+        //             return {
+        //                 results: data
+        //             };
+        //         }
+        //     }
+        // });
+
+        $('#padre').on("change", function () {
+            $('.select2-search-choice-close').css("display", "none");
+            $('.select2-search-field').prev().find('.select2-search-choice-close').css("display", "block");
+            $('#padre').select2('open');
+            //$('#formClasificador').data('bootstrapValidator').updateStatus('padre', 'NOT_VALIDATED', null).validateField('padre');
+            fv.revalidateField('fechaBaja');
+        });
+
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formClasificador'),
+            {
+                fields: {
+                    desc: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    abrev: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'Solo números'
+                            }
+
+                        }
+                    },
+                    fechaBaja: {
+                        validators: {
+                            date: {
+                                min: '@DateTime.Now.ToShortDateString()',
+                                format: 'DD/MM/YYYY',
+                                message: "La fecha debe ser superior a la fecha de hoy"
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                case 'desc':
+                                case 'abrev':
+                                case 'fechaBaja':
+                                    return '.form-group';
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+                var sessionData = {
+                    "Clas_Padre": $("#padre").select2("val")[$("#padre").select2("val").length - 1],
+                    "Clas_Tabla": $("#tablas").select2('val'),
+                    "Clas_Desc": $("#desc").val(),
+                    "Clas_Abrev": $('#abrev').val(),
+                    "Clas_FecBaja": $('#fechaBaja').val()
+                };
+                $.ajax({
+                    url: '@Url.Action("Index")',
+                    type: 'POST',
+                    data: sessionData,
+                    success: function (results) {
+                        if (results.success) {
+                            new PNotify({
+                                title: 'Exito!',
+                                text: 'Clasificador guardado exitosamente',
+                                type: 'success',
+                                hide: true,
+                                styling: 'bootstrap3',
+                                delay: 3000
+                            });
+
+                            $('#abrev,#desc,#fechaBaja').val('');
+                            $('#padre').empty().trigger("change.select2");
+                            $('#desc').focus();
+
+                            fv.resetForm();
+
+                            generarTabla();
+                        } else {
+                            new PNotify({
+                                title: 'Error!',
+                                text: results.msg,
+                                type: 'danger',
+                                hide: false,
+                                styling: 'bootstrap3'
+                            });
+                        }
+                    }
+                });
+        });
+
+        // #endregion Agregar
+
+        // #region Editar
+
+        $('#fechaBajaEdit').on("change", function () {
+
+            //$('#formEdit').data('bootstrapValidator')
+            //    // Mark the field as not validated, so it'll be re-validated when the user change date
+            //    .updateStatus('fechaBajaEdit', 'NOT_VALIDATED', null)
+            //    // Validate the field
+            //    .validateField('fechaBajaEdit');
+            fvEdit.revalidateField('fechaBajaEdit');
+        });
+
+        // $("#padreEdit").select2({
+        //     maximumInputLength: 10,
+        //     multiple: true,
+        //     ajax: {
+        //         url: '@Url.Action("GetClasificador", "Clasificadores")',
+        //         dataType: 'json',
+        //         type: 'POST',
+        //         data: function (term, page) {
+        //             if ($("#padreEdit").select2("val").length == 0) {
+        //                 return {
+        //                     tabla: $('#tablas').select2('val'),
+        //                     q: term, // search term
+        //                     idPropio: id
+        //                 };
+        //             } else {
+        //                 return {
+        //                     tabla: $('#tablas').select2('val'),
+        //                     q: term, // search term
+        //                     id: $("#padreEdit").select2("val")[$("#padreEdit").select2("val").length - 1],
+        //                     idPropio: id
+        //                 };
+        //             }
+        //         },
+        //         results: function (data, page) {
+        //             return {
+        //                 results: data
+        //             };
+        //         }
+        //     }
+        // });
+
+        // $('#padreEdit').on("change", function () {
+        //     $('.select2-search-choice-close').css("display", "none");
+        //     $('.select2-search-field').prev().find('.select2-search-choice-close').css("display", "block");
+        //     $('#padreEdit').select2('open');
+        // });
+
+        const fvEdit = FormValidation.formValidation(
+            document.getElementById('formEdit'),
+            {
+                fields: {
+                    descEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    abrevEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            },
+                            numeric: {
+                                message: 'Solo números'
+                            }
+
+                        }
+                    },
+                    fechaBajaEdit: {
+                        validators: {
+                            date: {
+                                min: '',
+                                format: 'DD/MM/YYYY',
+                                message: "La fecha debe ser superior a la fecha de alta"
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                case 'descEdit':
+                                case 'abrevEdit':
+                                case 'fechaBajaEdit':
+                                    return '.form-group';
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (e) {
+                var sessionData = {
+                    "Clas_Id": id,
+                    "Clas_Padre": $("#padreEdit").select2("val")[$("#padreEdit").select2("val").length - 1],
+                    "Clas_Tabla": $("#tablas").select2('val'),
+                    "Clas_Desc": $("#descEdit").val(),
+                    "Clas_Abrev": $('#abrevEdit').val(),
+                    "Clas_FecBaja": $('#fechaBajaEdit').val()
+                };
+                $.ajax({
+                    url: '@Url.Action("Index")',
+                    type: 'POST',
+                    data: sessionData,
+                    success: function (results) {
+                        if (results.success) {
+                            new PNotify({
+                                title: 'Exito!',
+                                text: 'Clasificador actualizado exitosamente',
+                                type: 'success',
+                                hide: true,
+                                styling: 'bootstrap3',
+                                delay: 3000
+                            });
+                            $('#descEdit,#abrevEdit,#fechaBajaEdit').val('');
+                            $('#padreEdit').select2('data', null);
+                            //$('#formEdit').bootstrapValidator('resetForm');
+                            fvEdit.resetForm();
+                            id = null;
+                            $('#confirmEdit').modal('hide');
+                        } else {
+                            new PNotify({
+                                title: 'Error!',
+                                text: results.msg,
+                                type: 'danger',
+                                hide: false,
+                                styling: 'bootstrap3'
+                            });
+                        }
+                    }
+                });
+        });
+
+        $('body').off('click', '.editarRegistro').on('click', '.editarRegistro', function () {
+            $(this).parent().parent().find('td').css('background-color', 'yellow');
+            id = this.id;
+
+            $('#descEdit').val($(this).parents('tr').find('#descGrid').text());
+            $('#abrevEdit').val($(this).parents('tr').find('#abrevGrid').text());
+            $('#fechaBajaEdit').val($(this).parents('tr').find('#fechaBajaGrid').text());
+
+            //$('#formEdit').bootstrapValidator('updateOption', 'fechaBajaEdit', 'date', 'min', $(this).parents('tr').find('#fechaAltaGrid').text());
+            fvEdit.updateValidatorOption("fechaBajaEdit", "date", "min", $(this).parents('tr').find('#fechaAltaGrid').text());
+            console.log($(this).parents('tr').find('#hiddenDepende').val());
+            var dependeDeId = $(this).parents('tr').find('#hiddenDepende').val();
+            $('#padreEdit').empty().trigger("change.select2");
+
+            if ($(this).parents('tr').find('#hiddenDepende').val() != '') {
+                // $.ajax({
+                //     type: "POST",
+                //     url: '@Url.Action("GetClasificadorById", "Clasificadores")',
+                //     dataType: 'json',
+                //     data: { id: $(this).parents('tr').find('#hiddenDepende').val() },
+                //     success: function (data) {
+                //         $('#padreEdit').select2('data', data);
+                //     }
+                // }).done(function () {
+                //     $('.select2-search-choice-close').css("display", "none");
+                //     $('.select2-search-field').prev().find('.select2-search-choice-close').css("display", "block");
+                // });
+
+                clasificador('padreEdit', $('#tablas').select2('data')[0].text, fvEdit, false, dependeDeId);
+            }
+
+            if ($('#tablas').val() == 'Bancos') {
+                $('#abrevEdit').attr('maxlength', '3');
+                //$('#formEdit').bootstrapValidator('enableFieldValidators', 'abrevEdit', true);
+                fvEdit.enableValidator("abrevEdit");
+            } else {
+                $('#abrevEdit').attr('maxlength', '5');
+                //$('#formEdit').bootstrapValidator('enableFieldValidators', 'abrevEdit', false);
+                fvEdit.disableValidator("abrevEdit");
+            }
+        });
+
+        // #endregion Editar
+
+
+        $('#confirmDelete, #confirmEdit').on('hidden.bs.modal', function (e) {
+            $('td').css('background-color', '');
+            $('#padreEdit').select2("val", "");
+            if (id == null)
+                generarTabla();
+        });
+
+        $('body').on('click', 'button.preDelete', function () {
+            $(this).parent().parent().find('td').css('background-color', 'red');
+
+            var table = $('#dataTables-example').DataTable();
+            var aData = table.row($(this).parents('tr')).data();
+            id = aData.id;
+            //id = this.id;
+        });
+
+        $('body').off('click', '.deleteConfirmar').on('click', '.deleteConfirmar', function () {
+            $.ajax({
+                url: '@Url.Action("Delete")',
+                data: { id: id },
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: ':)',
+                            text: 'Registro eliminado exitosamente',
+                            type: 'success',
+                            hide: true,
+                            styling: 'bootstrap3',
+                            delay: 2000
+                        });
+                        $('#confirmDelete').modal('hide');
+                        generarTabla();
+
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'danger',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                },
+                type: "POST"
+            });
+        });
+
+        $('#confirmDelete').on('hidden.bs.modal', function (e) {
+            id = null;
+            $('td').css('background-color', '');
+        });
+
+    });
+</script>

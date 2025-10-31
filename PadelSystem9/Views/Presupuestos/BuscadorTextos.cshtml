@@ -1,0 +1,445 @@
+﻿@{
+    ViewData["Title"] = "Presupuestos Textos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="page-header">
+    <h1 class="page-title">Presupuestos Textos</h1>
+    <div>
+        <button type="button" class="btn btn-info  btn-block" id="btnAgregarForm"><i class="fa fa-plus"></i> Agregar</button>
+    </div>
+</div>
+
+<!-- Formulario Agregar -->
+@if (ViewBag.Alta == true)
+{
+    <form class="form-horizontal rowAlt" role="form" id="formPrincipal" style="display: none">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Texto</label>
+                                <input type="text" class="form-control input-sm" name="texto" id="texto" maxlength="50" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Dato</label>
+                                <input type="text" class="form-control input-sm" name="dato" id="dato" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-1">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Orden</label>
+                                <input type="text" class="form-control input-sm" name="orden" id="orden" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <div class="col-lg-12">
+                                <label>Observaciones</label>
+                                <textarea rows="2" class="form-control input-sm" name="observaciones" id="observaciones"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="pull-right btn-Cont">
+                    <button type="submit" class="btn btn-success btn-rounded" id="btnGuardar"><i class="fa fa-check"></i> Guardar</button>
+                </div>
+            </div>
+        </div>
+    </form>
+}
+
+<!-- Grilla -->
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-striped table-bordered table-hover" style="cursor: pointer" title="Editar" id="dataTables-example" width="100%">
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar-->
+<div class="modal fade" id="confirmEdit" style="display:none" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title"> Editar</h4>
+                <button class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">x</span>
+                </button>
+            </div>
+            <form id="formEdit" class="form-horizontal" method="post">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Texto</label>
+                                    <input type="text" class="form-control input-sm" name="textoEdit" id="textoEdit" maxlength="50" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Dato</label>
+                                    <input type="text" class="form-control input-sm" name="datoEdit" id="datoEdit" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-1">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Orden</label>
+                                    <input type="text" class="form-control input-sm" name="ordenEdit" id="ordenEdit" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label style="display: block;">Activo</label>
+                                    <input type="checkbox" name="activoEdit" id="activoEdit" data-on-color="info" data-on-text="SI" data-off-text="NO" checked />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <div class="col-lg-12">
+                                    <label>Observaciones</label>
+                                    <textarea rows="2" class="form-control input-sm" name="observacionesEdit" id="observacionesEdit"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    @if (ViewBag.Alta == true)
+                    {
+                        <button type="submit" class="btn btn-primary btn-rounded" id="btnEditar"><i class="fa fa-check"></i> Confirmar</button>
+                    }
+                    <button type="button" class="btn btn-default btn-rounded" data-bs-dismiss="modal"><i class="fa fa-times"></i> Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    var fv = null;
+    var id = null;
+    $(function() {
+        // #region Grilla
+
+        function generarTabla(){
+            var oTable = $('#dataTables-example').dataTable({
+                "stateSave": true,
+                dom: 'fBlrtip',
+                buttons: [
+                    {
+                        extend: 'excel',
+                        text: 'Excel',
+                        title: 'Listado de Presupuestos Textos',
+                    }
+                ],
+                "language": {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sInfoPostFix": "",
+                    "sSearch": "Buscar: ",
+                    "sUrl": "",
+                    "sInfoThousands": ",",
+                    "sLoadingRecords": "Cargando...",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": Activar para ordenar la columna de manera ascendente",
+                        "sSortDescending": ": Activar para ordenar la columna de manera descendente"
+                    }
+                },
+                "destroy": true,"iDisplayLength": 100,
+                "ajax": {
+                    "type": "GET",
+                    "url": '@Url.Action("BuscadorTextosGrilla")',
+                    "dataType": 'json',
+                    "dataSrc": ""
+                },
+                "ordering": false,
+                "autoWidth": true,
+                "columns": [
+                    {
+                        "data": "texto",
+                        "title": 'Textos',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "dato",
+                        "title": 'Dato',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "orden",
+                        "title": 'Orden',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "activo",
+                        "title": 'Act.',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                    {
+                        "data": "observaciones",
+                        "title": 'Observaciones',
+                        "render": function (data, type, full, meta) {
+                            return '<span>' + data + '</span>';
+                        }
+                    },
+                ],
+                "fnInitComplete": function (oSettings) {
+                    var api = this.api();
+
+                    var datos = api.rows().data().toArray();
+                    var ordenes = datos.map(function (x) { return Number(x.orden) || 0; });
+
+                    var maxOrden = ordenes.length > 0 ? Math.max.apply(null, ordenes) + 1 : 1;
+
+                    $("#orden").val(maxOrden);
+
+                    $(oTable.fnGetNodes()).click(function () {
+                        $("#confirmEdit").modal('show');
+
+                        var iPos = oTable.fnGetPosition(this);
+                        var aData = oSettings.aoData[iPos]._aData;
+
+                        id = aData.id;
+                        $('#textoEdit').val(aData.texto);
+                        $('#datoEdit').val(aData.dato);
+                        $('#ordenEdit').val(aData.orden);
+                        $('#observacionesEdit').val(aData.observaciones);
+                        if (aData.activo == 'SI')
+                            $("[name='activoEdit']").bootstrapSwitch('state', true, false);
+                        else
+                            $("[name='activoEdit']").bootstrapSwitch('state', false, true);
+                    });
+                },
+            });
+
+            $('.dataTables_wrapper .row:first .col-sm-6:first-child').css('float', 'right');
+        }
+
+        generarTabla();
+
+        // #endregion Grilla
+
+        // #region Agregar
+
+        const fv = FormValidation.formValidation(
+            document.getElementById('formPrincipal'),
+            {
+                fields: {
+                    texto: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    orden: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido',
+                            },
+                            integer: {
+                                message: 'solo números',
+                            },
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Pres_Id": null,
+                "PresTexto_Texto": $("#texto").val(),
+                "PresTexto_Dato": $("#dato").val(),
+                "PresTexto_Orden": $("#orden").val(),
+                "PresTexto_Permanente": true,
+                "PresTexto_Activo": true,
+                "PresTexto_Obs": $("#observaciones").val(),
+            };
+
+            $.ajax({
+                url: '@Url.Action("BuscadorTextos")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Éxito',
+                            text: "Registro guardado exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+
+                        $("#texto, #dato, #orden, #observaciones").val("");
+                        
+                        generarTabla();
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        // #endregion Agregar
+
+        // #region Editar
+
+        $("[name='activoEdit']").bootstrapSwitch();
+
+        const fvEdit = FormValidation.formValidation(
+            document.getElementById('formEdit'),
+            {
+                fields: {
+                    textoEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido'
+                            }
+                        }
+                    },
+                    ordenEdit: {
+                        validators: {
+                            notEmpty: {
+                                message: 'campo requerido',
+                            },
+                            integer: {
+                                message: 'solo números',
+                            },
+                        }
+                    },
+                },
+                plugins: {
+                    trigger: new FormValidation.plugins.Trigger(),
+                    submitButton: new FormValidation.plugins.SubmitButton(),
+                    bootstrap5: new FormValidation.plugins.Bootstrap5({
+                        rowSelector: function (field, ele) {
+                            // field is the field name
+                            // ele is the field element
+                            switch (field) {
+                                default:
+                                    return '.row';
+                            }
+                        }
+                    }),
+                },
+            }
+        ).on('core.form.valid', function (event) {
+            var sessionData = {
+                "Pres_Id": null,
+                "PresTexto_Id": id,
+                "PresTexto_Texto": $("#textoEdit").val(),
+                "PresTexto_Dato": $("#datoEdit").val(),
+                "PresTexto_Orden": $("#ordenEdit").val(),
+                "PresTexto_Permanente": true,
+                "PresTexto_Activo": $('[name="activoEdit"]').bootstrapSwitch('state'),
+                "PresTexto_Obs": $("#observacionesEdit").val(),
+            };
+
+            $.ajax({
+                url: '@Url.Action("BuscadorTextos")',
+                type: 'POST',
+                data: sessionData,
+                success: function (results) {
+                    if (results.success) {
+                        new PNotify({
+                            title: 'Éxito',
+                            text: "Registro actualizado exitosamente",
+                            type: 'success',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+
+                        $("#confirmEdit").modal('hide');
+                        fvEdit.resetForm();
+
+                        generarTabla();
+                    } else {
+                        new PNotify({
+                            title: 'Error!',
+                            text: results.msg,
+                            type: 'warning',
+                            hide: true,
+                            delay: 3000,
+                            styling: 'bootstrap3',
+                            animation: 'slide'
+                        });
+                    }
+                }
+            });
+        });
+
+        // #endregion Editar
+
+    });
+</script>
+
+

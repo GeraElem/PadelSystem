@@ -1,0 +1,8 @@
+﻿@using Azure.Core
+@{
+    ViewBag.Title = "Acceso Denegado";
+    var isAjax = Context.Request.Headers["X-Requested-With"] == "XMLHttpRequest";
+    Layout = isAjax ? null : "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Acceso Denegado - Permiso Requerido: [ @ViewBag.Permiso ]</h2>
